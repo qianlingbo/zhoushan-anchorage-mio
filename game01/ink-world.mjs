@@ -1,12 +1,13 @@
 import { CHAPTERS } from './journey.mjs';
 import { PAINTED_CHAPTERS } from './painted-chapters.mjs';
-import { REGION_IDS, createScrollState, advanceScrollState, regionAt, nearestNpc, npcEncounter, beginCloud } from './scroll-world.mjs';
+import { REGION_IDS, createScrollState, advanceScrollState, regionAt, nearestNpc, npcEncounter, beginCloud, beginTumble, beginClones } from './scroll-world.mjs';
 
 // Playable paintings: positions are fractions of each horizontal path.
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const RIGHT = ['KeyD', 'KeyW', 'ArrowRight', 'ArrowUp'];
 const LEFT = ['KeyA', 'KeyS', 'ArrowLeft', 'ArrowDown'];
 const TRANSITION_WIDTH = .18;
+const PEACHES = [.59,.70,.81];
 export function transitionOpacity(progress) { const t = clamp(progress,0,1); return t * t * (3 - 2 * t); }
 export function sceneBlend(u) {
   const boundary = Math.round(u);
@@ -29,6 +30,7 @@ export class InkWorld {
     this.document = canvas.ownerDocument; this.window = this.document.defaultView; this.state = createInkState();
     this.keys = new Set(); this.input = { x: 0, z: 0, run: false }; this.removers = []; this.paused = true;
     this.ctx = canvas.getContext('2d'); this.ready = false; this.disposed = false; this.near = null; this.generation = 0;
+    this.peaches = new Set(); this.feastUntil = 0;
     if (!this.ctx) { queueMicrotask(() => this.fail('无法启动绘画场景。')); return; }
     this.resize(); this.bindInput();
     this.common = this.loadImage('./assets/ink/journey-figures-v1.png').then(figures => {
@@ -69,7 +71,7 @@ export class InkWorld {
   }
   listen(target, type, fn) { target.addEventListener(type, fn); this.removers.push(() => target.removeEventListener(type, fn)); }
   bindInput() {
-    const clear = () => { this.keys.clear(); this.input = { x: 0, z: 0, run: false }; this.state.destination = null; this.approachNpc = false; this.pointer = null; };
+    const clear = () => { this.keys.clear(); this.input = { x: 0, z: 0, run: false }; this.state.destination = null; this.approachNpc = false; this.approachPeach = null; this.pointer = null; };
     this.clearInput = clear;
     this.listen(this.window, 'keydown', event => {
       if (event.metaKey || event.ctrlKey || event.altKey || /^(Meta|Alt|Control)/.test(event.code)) { clear(); return; }
@@ -99,6 +101,8 @@ export class InkWorld {
       if (this.state.flight) return;
       const localX = (event.clientX - rect.left) * this.width / (rect.width || this.width);
       let target = clamp((localX + layout.camera) / layout.segmentWidth, .035, REGION_IDS.length - .035);
+      this.approachPeach = PEACHES.find(u => !this.peaches.has(u) && Math.abs(target - u) < .025) ?? null;
+      if (this.approachPeach !== null) target = this.approachPeach;
       const npc = this.state.npcs.find(item => Math.abs(target - item.u) < .025);
       this.approachNpc = npc?.key || false;
       if (npc) target = npc.u + (this.state.u < npc.u ? -.045 : .045);
@@ -166,15 +170,17 @@ export class InkWorld {
   setSensitivity() {}
   updateAccessibleLabel() { this.canvas.setAttribute?.('aria-label', `${this.chapter.realm} · ${this.art.style}连续长卷探索，点击地面行走，靠近来客交谈，空格跳跃，可驾筋斗云往来各境`); }
   setMoveInput(x, z, run = false) { if (!this.paused) this.input = { x: Number(x) || 0, z: Number(z) || 0, run: !!run }; }
-  requestJump() { if (!this.paused && this.ready && !this.state.flight && !this.state.height && !this.state.velocity) this.state.velocity = .78; }
+  requestJump() { if (!this.paused && this.ready && !this.state.flight && !this.state.roll && !this.state.height && !this.state.velocity) this.state.velocity = .78; }
   castCloud(chapter) {
     if (this.paused || !this.ready || !beginCloud(this.state, chapter)) return false;
     this.clearInput(); this.near = null; this.callbacks.onNear?.(null); return true;
   }
   castFreeze() { if (this.paused || !this.ready) return false; this.state.freeze = 5; return true; }
+  castTumble() { if (this.paused || !this.ready || !beginTumble(this.state)) return false; this.clearInput(); return true; }
+  castClones() { if (this.paused || !this.ready) return false; return beginClones(this.state); }
   interact() {
     const npc = nearestNpc(this.state);
-    if (this.paused || !this.ready || this.pendingEncounter || this.state.flight || !npc) return;
+    if (this.paused || !this.ready || this.pendingEncounter || this.state.flight || this.state.roll || !npc) return;
     this.state.destination = null; this.approachNpc = false; this.pendingEncounter = npc.key; this.near = null; this.callbacks.onNear?.(null);
     this.callbacks.onInteract?.(npcEncounter(npc));
   }
@@ -182,17 +188,21 @@ export class InkWorld {
     const keyboard = Number(RIGHT.some(key => this.keys.has(key))) - Number(LEFT.some(key => this.keys.has(key)));
     const axis = keyboard || this.input.x - this.input.z;
     if (axis) this.approachNpc = false;
+    if (axis) this.approachPeach = null;
     if (this.approachNpc) {
       const npc = this.state.npcs.find(item => item.key === this.approachNpc);
       if (!npc || Math.abs(this.state.u - npc.u) <= .055) { this.approachNpc = false; this.state.destination = null; }
       else this.state.destination = npc.u + (this.state.u < npc.u ? -.045 : .045);
     }
     advanceInkState(this.state, dt, { paused: this.paused, axis, run: this.input.run || this.keys.has('ShiftLeft') || this.keys.has('ShiftRight'), reducedMotion: this.reducedMotion });
+    if (!this.paused && this.approachPeach !== null && this.approachPeach !== undefined && !this.state.flight && !this.state.roll && Math.abs(this.state.u - this.approachPeach) < .025) {
+      this.peaches.add(this.approachPeach); this.approachPeach = null; this.state.destination = null; this.feastUntil = this.state.time + 1.8;
+    }
     const chapter = CHAPTERS[regionAt(this.state.u)];
     if (chapter.id !== this.chapter.id) { this.chapter = chapter; this.art = PAINTED_CHAPTERS[chapter.id]; this.updateAccessibleLabel(); this.callbacks.onRegion?.({ chapter: chapter.id }); }
     const l = this.layout(), cameraSpeed = this.state.flight ? 24 : 7;
     this.camera = this.reducedMotion || this.camera === undefined ? l.target : this.camera + (l.target - this.camera) * (1 - Math.exp(-Math.min(dt,.05) * cameraSpeed));
-    const npc = !this.pendingEncounter && !this.state.flight ? nearestNpc(this.state) : null, near = npc ? npcEncounter(npc) : null;
+    const npc = !this.pendingEncounter && !this.state.flight && !this.state.roll ? nearestNpc(this.state) : null, near = npc ? npcEncounter(npc) : null;
     if (near?.npcId !== this.near?.npcId || near?.id !== this.near?.id) { this.near = near; this.callbacks.onNear?.(near); }
   }
   draw() {
@@ -200,14 +210,23 @@ export class InkWorld {
     const c = this.ctx, s = this.state, l = this.layout(), h = this.height, w = this.width;
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, w, h);
     this.drawPanorama(c,l);
+    for (const u of PEACHES) if (!this.peaches.has(u)) {
+      const x = u * l.segmentWidth - l.camera;
+      c.save(); c.translate(x,l.floor - 12); c.strokeStyle = '#a97c60'; c.lineWidth = .7;
+      const flesh = c.createLinearGradient(-12,-12,13,10); flesh.addColorStop(0,'rgba(255,228,172,1)'); flesh.addColorStop(.5,'rgba(239,161,124,1)'); flesh.addColorStop(1,'rgba(180,100,87,1)'); c.fillStyle = flesh;
+      c.beginPath(); c.moveTo(0,-12); c.bezierCurveTo(-18,-17,-19,9,-2,12); c.bezierCurveTo(17,14,18,-8,0,-12); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(0,-10); c.bezierCurveTo(5,-4,3,5,0,10); c.stroke();
+      c.fillStyle = '#6c864c'; c.beginPath(); c.ellipse(5,-14,8,3,-.5,0,Math.PI * 2); c.fill(); c.restore();
+    }
     if (!this.reducedMotion) for (const layer of sceneBlend(s.u)) {
       c.save(); c.globalAlpha = layer.opacity;
       this.drawWeather(c, s.time, w, h, PAINTED_CHAPTERS[REGION_IDS[layer.index]].weather); c.restore();
     }
-    const sprite = (u, row, moving, distance, direction, jump = 0) => {
+    const sprite = (u, row, moving, distance, direction, jump = 0, rotation = 0, alpha = 1) => {
       const x = u * l.segmentWidth - l.camera, size = h * .15;
-      c.save(); c.translate(x, l.floor); c.fillStyle = 'rgba(31,47,39,.22)'; c.beginPath(); c.ellipse(0, 0, size * .19, size * .035, 0, 0, Math.PI * 2); c.fill();
+      c.save(); c.globalAlpha = alpha; c.translate(x, l.floor); c.fillStyle = 'rgba(31,47,39,.22)'; c.beginPath(); c.ellipse(0, 0, size * .19, size * .035, 0, 0, Math.PI * 2); c.fill();
       c.translate(0, -jump * h); c.scale(direction, 1);
+      if (rotation) { c.translate(0,-size * .5); c.rotate(rotation); c.translate(0,size * .5); }
       const sw = this.figures.naturalWidth / 4, sh = this.figures.naturalHeight / 2, frame = moving ? 1 + Math.floor(distance / .009) % 3 : 0;
       const crop = this.spriteBounds?.[row] || { x: 0, y: 0, width: sw, height: sh }, width = size * crop.width / crop.height;
       c.drawImage(this.figures, frame * sw + crop.x, row * sh + crop.y, crop.width, crop.height, -width / 2, -size, width, size); c.restore();
@@ -227,10 +246,30 @@ export class InkWorld {
     }
     if (s.flight) {
       const x = s.u * l.segmentWidth - l.camera;
+      // Wind ribbons follow the cloud; no persistent particle objects are needed.
+      c.save(); c.translate(x,l.floor - s.height * h); c.scale(s.direction,1);
+      for (let i = 0; i < 6; i++) {
+        const phase = ((this.reducedMotion ? 0 : s.time * 1.4) + i / 6) % 1, length = 65 + phase * 150;
+        c.globalAlpha = (1 - phase) * .6; c.strokeStyle = i % 2 ? '#fff8dd' : '#e4b963'; c.lineWidth = i % 2 ? 1 : 2;
+        c.beginPath(); c.moveTo(-15,-10 - i * 7); c.bezierCurveTo(-length * .35,-35 - i * 4,-length * .7,15 - i * 9,-length,-8 - i * 5); c.stroke();
+      }
+      c.restore();
       c.save(); c.translate(x,l.floor - s.height * h - 1); c.fillStyle = 'rgba(255,242,208,.92)';
       for (let i = -2; i <= 2; i++) { c.beginPath(); c.ellipse(i * 13,-Math.abs(i) * 2,23,8,0,0,Math.PI * 2); c.fill(); } c.restore();
     }
-    sprite(s.u, 0, s.moving && !s.flight, s.distance, s.direction, s.height);
+    const turn = s.roll && !this.reducedMotion ? s.roll.elapsed / s.roll.duration * Math.PI * 2 : 0;
+    if (s.clones) {
+      const fade = Math.min(1,s.clones.remaining / .6,(s.clones.duration - s.clones.remaining) / .25);
+      for (let i = 0; i < s.clones.count; i++) {
+        const offset = (i + 1) * .04 * -s.direction;
+        sprite(clamp(s.u + offset,.035,REGION_IDS.length - .035),0,s.moving,s.distance + i * .008,s.direction,s.height,turn,fade * .65);
+      }
+    }
+    sprite(s.u, 0, s.moving && !s.flight && !s.roll, s.distance, s.direction, s.height,turn);
+    if (s.time < this.feastUntil) {
+      c.textAlign = 'center'; c.font = '17px "Songti SC", serif'; c.fillStyle = '#fff0b6'; c.shadowColor = '#493826'; c.shadowBlur = 6;
+      c.fillText('仙桃入口，万事不愁。',s.u * l.segmentWidth - l.camera,l.floor - h * .19); c.shadowBlur = 0;
+    }
     if (s.destination !== null) {
       const x = s.destination * l.segmentWidth - l.camera;
       c.strokeStyle = 'rgba(245,226,177,.85)'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x, l.floor, 6, 2.4, -.1, .15, Math.PI * 1.9); c.stroke();
