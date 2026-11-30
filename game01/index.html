@@ -1,129 +1,394 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111b35">
-  <meta name="description" content="大圣跑关：在西游绘画长卷中自由行走，驾筋斗云、翻跟斗、施展猴毛分身，与巡游人物交谈。">
-  <title>大圣跑关 · 南天门船代记</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='28'%3E✦%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=scroll-play-20261129">
-  <script type="importmap">
-    {"imports":{"./ink-world.mjs":"./ink-world.mjs?v=scroll-play-20261129","./scroll-world.mjs":"./scroll-world.mjs?v=scroll-play-20261129","./painted-chapters.mjs":"./painted-chapters.mjs?v=scroll-play-20261129","./journey.mjs":"./journey.mjs?v=scroll-play-20261129"}}
-  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>西游·释厄卷 — 石生 · 石压 · 血痂成金</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%2316181c'/><circle cx='32' cy='32' r='22' fill='none' stroke='%23d4a650' stroke-width='3'/><text x='32' y='41' text-anchor='middle' font-size='28' fill='%23d4a650' font-family='serif'>石</text></svg>" />
+  <link rel="stylesheet" href="./css/styles.css?v=7" />
 </head>
-<body data-screen="cover">
-  <main>
-    <section id="cover" aria-labelledby="cover-title">
-      <div class="cover-copy">
-        <p class="cover-eyebrow">THE SEVENTY-THIRD TRANSFORMATION</p>
-        <h1 id="cover-title"><span class="cover-name">大圣跑关</span><span class="cover-subtitle">南天门船代记</span></h1>
-        <p class="cover-quote">第七十三变，变得靠谱。</p>
+<body>
+  <!-- 封面：破石展卷 -->
+  <section id="cover" class="screen active" aria-label="游戏封面">
+    <canvas id="cover-canvas"></canvas>
+    <div class="cover-vignette"></div>
+    <div class="cover-inner">
+      <div class="cover-seal" aria-hidden="true">释厄长卷</div>
+      <h1 class="cover-title">西游 · 释厄卷</h1>
+      <p class="cover-subtitle">从一块石头蹦出来，又被一块石头压了五百年</p>
+      <p class="cover-epigraph">
+        袈裟原是坏色衣，金身原是血结痂。<br />
+        冥冥之中推你走完十万八千里的，究竟是谁的手？
+      </p>
+      <div class="cover-actions">
+        <button id="btn-start" class="btn-primary">
+          <span class="btn-seal">破</span>
+          <span>破石 · 展卷</span>
+        </button>
+        <button id="btn-continue" class="btn-ghost hidden">续展旧卷</button>
       </div>
-      <button id="begin" class="begin-button" type="button"><span>踏云 · 入南天门</span><span class="begin-star" aria-hidden="true">✦</span></button>
-      <div id="file-preview-hint" hidden>
-        <p class="file-preview-note">这份绘画探索需要通过网页地址运行。<br><a href="http://localhost:8033/">打开本机预览</a>（本机预览服务运行时可用），或进入在线游戏。</p>
-        <a class="begin-button" href="https://www.zsagent01.com/game01/">打开在线游戏 <span aria-hidden="true">↗</span></a>
+      <div class="cover-hint">
+        横向长卷 · 点击人物或异象自动展开大屏剧场 · 支持自由探索与四重开放结局
       </div>
-      <footer class="cover-credit">架空西游船代故事 · 非真实办事系统</footer>
-    </section>
+    </div>
+  </section>
 
-    <section id="atlas" aria-labelledby="atlas-title" hidden>
-      <header class="atlas-heading">
-        <button id="back-cover" class="text-button atlas-back" type="button" aria-label="收起长卷导览">← 回到画中</button>
-        <p class="eyebrow">BEYOND THE CELESTIAL GATE</p>
-        <h2 id="atlas-title">西游长卷 · 八方往来</h2>
-        <p class="atlas-invitation">一卷相连，步行可达 · 点击地名，驾筋斗云前往</p>
-        <div id="seal-progress" class="seal-progress" aria-label="四天王印记"></div>
-      </header>
-      <div id="chapter-grid" class="chapter-grid" aria-label="选择自由探访的地点：南天门、关天王、海天王、边天王、交天王、云海锚地、安小王、避台云湾"></div>
-      <div class="chapter-summary">
-        <p id="chapter-progress" class="chapter-progress">四方印记 · 0 / 4</p>
-        <h3 id="chapter-title">南天门 · 大圣接单</h3>
-        <p id="chapter-style" class="chapter-style">金箔油画</p>
-        <p id="chapter-description">一个筋斗能翻十万八千里，一张证却不能少核。</p>
-        <p class="simulation-note">架空职责与模拟情境，不作为实际申报依据</p>
-      </div>
-      <span class="paper-star paper-star-one" aria-hidden="true">✧</span>
-      <span class="paper-star paper-star-two" aria-hidden="true">✦</span>
-    </section>
+  <!-- 主长卷游玩界面 -->
+  <main id="play" class="screen" aria-label="西游长卷">
+    <canvas id="scroll-canvas"></canvas>
 
-    <section id="play" aria-label="南天门探索" hidden>
-      <canvas id="ink-world" aria-label="可点击行走、与巡游仙人交谈的八境绘画长卷" tabindex="0"></canvas>
-      <header class="play-heading">
-        <p id="chapter-label" class="chapter-label">南天门 · 大圣接单</p>
-        <p id="goal-text" class="goal-text">先听太白金星把委托说完。</p>
-      </header>
-      <nav class="play-toolbar" aria-label="天宫探索菜单">
-        <button id="open-map" class="hud-button" type="button" aria-label="打开长卷导览"><span aria-hidden="true">卷</span><span>长卷</span></button>
-        <button id="open-log" class="hud-button" type="button" aria-label="打开通关簿"><span aria-hidden="true">冊</span><span>通关簿</span></button>
-        <button id="open-settings" class="hud-button" type="button" aria-label="打开设置"><span aria-hidden="true">⚙</span><span>设置</span></button>
-      </nav>
-      <p id="play-hint" class="play-hint">点击画中道路 · 行走 <span>← → · 移动</span><span>靠近巡游仙人 · E 交谈</span><span>空格 · 跳跃</span></p>
-      <button id="interact-button" class="interact-button" type="button" hidden><span class="interact-key" aria-hidden="true">E</span><span id="interaction-label">靠近，了解情况</span></button>
-      <button id="jump-button" class="desktop-jump" type="button" aria-label="跳跃">跳跃</button>
-      <nav class="spell-controls" aria-label="悟空法术">
-        <button id="cloud-button" type="button" aria-label="筋斗云，飞往下一境，快捷键 Q"><span aria-hidden="true">☁</span> 筋斗云 <kbd>Q</kbd></button>
-        <button id="freeze-button" type="button" aria-label="定身术，暂驻附近人物，快捷键 F"><span aria-hidden="true">定</span> 定身术 <kbd>F</kbd></button>
-        <button id="tumble-button" type="button" aria-label="翻跟斗，快捷键 R"><span aria-hidden="true">跃</span> 翻跟斗 <kbd>R</kbd></button>
-        <button id="clone-button" type="button" aria-label="猴毛分身，快捷键 H"><span aria-hidden="true">分</span> 猴毛分身 <kbd>H</kbd></button>
-      </nav>
-      <div class="touch-controls" aria-label="触屏行走控制">
-        <div class="touch-directions">
-          <button type="button" data-move="forward" aria-label="向前走">↑</button>
-          <button type="button" data-move="left" aria-label="向左走">←</button>
-          <button type="button" data-move="back" aria-label="向后走">↓</button>
-          <button type="button" data-move="right" aria-label="向右走">→</button>
+    <!-- 顶部 HUD -->
+    <header id="hud-top">
+      <div class="realm-plaque" id="realm-plaque">
+        <div class="realm-seal" id="realm-seal">序</div>
+        <div class="realm-meta">
+          <div class="realm-title-row">
+            <span id="realm-name">花果山巅 · 仙石</span>
+            <span class="realm-movement" id="realm-movement">乐章·矛盾</span>
+          </div>
+          <div class="realm-desc" id="realm-desc">补天顽石裂纹隐现，轻触石身以破混沌</div>
         </div>
-        <button id="touch-jump" type="button" aria-label="跳跃">跃</button>
       </div>
-    </section>
+
+      <div class="hud-stats">
+        <button class="stat-pill rank-pill" id="btn-treasures" title="点击查看已获得的稀世法宝与修为境界">
+          <span class="rank-seal" id="rank-seal">凡</span>
+          <span class="rank-text"><strong id="rank-title">初生石猴</strong> · <em id="power-val">100</em></span>
+        </button>
+        <button class="stat-pill" id="btn-clues" title="画外墨痕：揭开背后推手的线索">
+          <span class="stat-dot clue"></span>
+          <span>墨痕 <strong id="clue-count">0</strong>/5</span>
+        </button>
+        <button class="stat-pill" id="btn-scabs" title="查看斗战胜佛金身之下的血痂记忆">
+          <span class="stat-dot scab"></span>
+          <span>金痂 <strong id="scab-count">0</strong>/5</span>
+        </button>
+        <button class="stat-pill" id="btn-bag" title="查看已爆出的稀世法宝与加成">
+          <span class="stat-dot orb"></span>
+          <span>法宝 <strong id="treasure-count">0</strong>/8</span>
+        </button>
+        <div class="balance-bar" title="野性反骨 vs 宿命结痂">
+          <span class="bal-label wild">野</span>
+          <div class="bal-track">
+            <div class="bal-fill" id="balance-fill" style="width: 50%"></div>
+          </div>
+          <span class="bal-label fate">命</span>
+        </div>
+      </div>
+
+      <nav class="hud-toolbar" aria-label="长卷工具栏">
+        <button class="tool-btn" id="btn-atlas" title="展开长卷目录">
+          <span class="tool-glyph">卷</span>
+          <span class="tool-label">目录</span>
+        </button>
+        <button class="tool-btn" id="btn-audio" title="音乐与声律">
+          <span class="tool-glyph" id="audio-glyph">乐</span>
+          <span class="tool-label" id="audio-label">声律</span>
+        </button>
+        <button class="tool-btn" id="btn-help" title="操作与秘籍">
+          <span class="tool-glyph">诀</span>
+          <span class="tool-label">操作</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- 长卷迷你进度条（五指山后会隐现佛掌轮廓） -->
+    <div id="scroll-minimap" aria-label="长卷进度">
+      <div class="minimap-track" id="minimap-track">
+        <div class="minimap-palm" id="minimap-palm" aria-hidden="true"></div>
+        <div class="minimap-nodes" id="minimap-nodes"></div>
+        <div class="minimap-cursor" id="minimap-cursor"></div>
+      </div>
+    </div>
+
+    <!-- 歌词与心声飘带 -->
+    <div id="lyric-bar" aria-live="polite">
+      <div class="lyric-movement" id="lyric-movement-tag"></div>
+      <div class="lyric-line" id="lyric-line"></div>
+    </div>
+
+    <!-- 近身入画提示按钮 -->
+    <button id="interact-prompt" class="hidden" aria-label="展开大屏入画">
+      <span class="prompt-ring"></span>
+      <span class="prompt-text" id="interact-prompt-text">点击展开 · 仙石崩裂</span>
+      <span class="prompt-key">E</span>
+    </button>
+
+    <!-- 右下法术栏 -->
+    <aside id="spell-dock" aria-label="大圣法术">
+      <button class="spell-btn" id="spell-strike" data-spell="strike" title="金箍横扫 (J)：挥棒破敌、震飞火灵或轻敲人物触发彩蛋反应">
+        <span class="spell-key">J</span>
+        <span class="spell-name">金箍横扫</span>
+        <span class="spell-sub">互动</span>
+      </button>
+      <button class="spell-btn" id="spell-cloud" data-spell="cloud" title="筋斗云 (Q)：腾云俯瞰，云下尘世朦胧淡入淡出">
+        <span class="spell-key">Q</span>
+        <span class="spell-name">筋斗云</span>
+        <span class="spell-sub" id="spell-cloud-sub">待悟</span>
+      </button>
+      <button class="spell-btn" id="spell-flip" data-spell="flip" title="破空翻跃 (R)：筋斗疾行">
+        <span class="spell-key">R</span>
+        <span class="spell-name">翻跟斗</span>
+        <span class="spell-sub">疾行</span>
+      </button>
+      <button class="spell-btn" id="spell-eye" data-spell="eye" title="火眼金睛 (F)：窥破画外墨痕与血痂真相">
+        <span class="spell-key">F</span>
+        <span class="spell-name">火眼金睛</span>
+        <span class="spell-sub" id="spell-eye-sub">待炼</span>
+      </button>
+    </aside>
+
+    <!-- 左下移动端/触控方向键（触屏或窄屏显示） -->
+    <div id="touch-pad" aria-label="方向控制">
+      <button class="pad-btn" id="pad-left" aria-label="向左走">←</button>
+      <button class="pad-btn" id="pad-jump" aria-label="跳跃">跃</button>
+      <button class="pad-btn" id="pad-right" aria-label="向右走">→</button>
+    </div>
+
+    <!-- 轻提示 Toast -->
+    <div id="toast" class="hidden" role="status"></div>
+
+    <!-- 爽感连击计数器 -->
+    <div id="combo-badge" class="hidden" aria-live="polite">
+      <div class="combo-num" id="combo-num">3</div>
+      <div class="combo-meta">
+        <span class="combo-word" id="combo-word">连击 · 破风</span>
+        <span class="combo-mult" id="combo-mult">道行 ×1.5</span>
+      </div>
+    </div>
+
+    <!-- 短剧式高能反转 / 爆出稀世法宝 / 境界突破横幅 -->
+    <div id="reward-banner" class="hidden" aria-live="polite">
+      <div class="reward-kicker" id="reward-kicker">⚡ 反转打脸 · 稀世法宝</div>
+      <div class="reward-title" id="reward-title">获得【如意金箍棒】</div>
+      <div class="reward-sub" id="reward-sub">道行 +680 · 解锁盘龙金箍棒三段连招</div>
+    </div>
   </main>
 
-  <dialog id="dialogue" aria-labelledby="dialogue-title" aria-describedby="dialogue-speaker dialogue-text">
-    <div id="dialogue-portrait" class="dialogue-portrait" aria-hidden="true"></div>
-    <button id="dialogue-close" class="dialog-close" type="button" aria-label="结束对话">×</button>
-    <p class="dialogue-flourish" aria-hidden="true">✧</p>
-    <p id="dialogue-speaker"></p>
-    <h2 id="dialogue-title">天宫里的一件事</h2>
-    <p id="dialogue-text"></p>
-    <div id="dialogue-options" aria-label="选择处理方式"></div>
-    <p id="decision-feedback" role="status" aria-live="polite" hidden></p>
-    <button id="dialogue-next" class="text-button dialogue-next" type="button">继续 <span aria-hidden="true">→</span></button>
-  </dialog>
+  <!-- 全屏展开剧场（点击人物/异象自动镜头推进并展开） -->
+  <section id="stage-overlay" class="overlay hidden" aria-modal="true" role="dialog" aria-label="剧情剧场">
+    <canvas id="stage-canvas"></canvas>
+    <div class="stage-letterbox top">
+      <div class="stage-header-left">
+        <span class="stage-chapter-tag" id="stage-chapter-tag">序幕</span>
+        <h2 class="stage-title" id="stage-title">仙石崩裂</h2>
+      </div>
+      <div class="stage-header-right">
+        <span class="stage-hint-badge" id="stage-hint-badge"></span>
+        <button class="stage-close-btn" id="stage-exit-btn" title="暂退回长卷 (Esc)">收卷 · 返回</button>
+      </div>
+    </div>
 
-  <dialog id="settings" aria-labelledby="settings-title">
-    <button id="settings-close" class="dialog-close" type="button" aria-label="关闭设置">×</button>
-    <p class="eyebrow">A BREATH BETWEEN THE CLOUDS</p>
-    <h2 id="settings-title">漫游设置</h2>
-    <div class="setting-row"><label for="volume">云海配乐</label><input id="volume" type="range" min="0" max="1" step="0.05" value="0.35"></div>
-    <p class="settings-note">航行日志与设置，仅保存在这台设备的本地浏览器中。</p>
-    <p class="settings-note">八境连成一幅二维长卷，可步行或驾筋斗云往来。四位天王的冠饰、甲胄与法器参考传统造像，人物与场景重新绘制。</p>
-    <button id="reset-progress" class="text-button reset-progress" type="button">重接这一航次</button>
-  </dialog>
-  <dialog id="voyage-dialog" aria-labelledby="voyage-title">
-    <button id="voyage-close" class="dialog-close" type="button" aria-label="合上通关簿">×</button>
-    <p class="eyebrow">THE VOYAGE LEDGER</p>
-    <h2 id="voyage-title">南天门通关簿</h2>
-    <p id="voyage-summary"></p>
-    <ul id="voyage-details"></ul>
-    <p class="ledger-note">筋斗云能跑腿，不能替事实盖章。</p>
-  </dialog>
-  <dialog id="ending" aria-labelledby="ending-title">
-    <p class="eyebrow">THE SEVENTY-THIRD TRANSFORMATION</p>
-    <p class="ending-seal" aria-hidden="true">齐天<br>大代</p>
-    <h2 id="ending-title">第七十三变，变得靠谱。</h2>
-    <p>筋斗云号驶过南天门。大圣收起金箍棒，留下一本每件事都有回音的航行日志。</p>
-    <button id="ending-close" class="enter-button" type="button">继续漫游 <span aria-hidden="true">→</span></button>
-  </dialog>
-  <div id="loading-status" class="loading-status" aria-live="polite" hidden>正在拨开云海……</div>
-  <div id="toast" class="toast" aria-live="polite" hidden></div>
-  <script>
-    if (location.protocol === 'file:') {
-      document.getElementById('begin').hidden = true;
-      document.getElementById('file-preview-hint').hidden = false;
-    }
-  </script>
-  <script type="module" src="./main.js?v=scroll-play-20261129"></script>
+    <!-- 专属微交互浮动区（点击裂石、三敲计数、托举五指山、双重视角切换等） -->
+    <div id="stage-action-zone" class="hidden">
+      <button id="stage-action-btn" class="stage-action-btn">
+        <span class="action-ripple"></span>
+        <span id="stage-action-label">震裂顽石</span>
+      </button>
+      <div class="stage-progress-wrap hidden" id="stage-progress-wrap">
+        <div class="stage-progress-bar" id="stage-progress-bar"></div>
+      </div>
+      <p class="stage-action-tip" id="stage-action-tip"></p>
+    </div>
+
+    <!-- 底部电影字幕与抉择区 -->
+    <div class="stage-letterbox bottom">
+      <div class="stage-dialogue-box" id="stage-dialogue-box">
+        <div class="stage-speaker-row">
+          <span class="stage-speaker" id="stage-speaker">旁白</span>
+          <span class="stage-speaker-role" id="stage-speaker-role"></span>
+          <span class="stage-clue-tag hidden" id="stage-clue-tag">✦ 发现画外墨痕</span>
+        </div>
+        <p class="stage-text" id="stage-text"></p>
+        <div class="stage-choices hidden" id="stage-choices"></div>
+        <div class="stage-footer">
+          <span class="stage-page-dots" id="stage-page-dots"></span>
+          <button class="btn-advance" id="stage-next-btn">继续 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 奇珍开箱 / 稀世宝藏仪式感特写卡 -->
+  <section id="loot-reveal-overlay" class="modal-overlay hidden" aria-modal="true" role="dialog" aria-label="获得奇珍异宝">
+    <div class="loot-reveal-card">
+      <div class="loot-sunburst" aria-hidden="true"></div>
+      <div class="loot-rarity-tag" id="loot-rarity-tag">✦ 天品奇遇 · 破封而出</div>
+      <div class="loot-art-stage">
+        <canvas id="loot-reveal-canvas" width="240" height="240"></canvas>
+      </div>
+      <h2 class="loot-reveal-title" id="loot-reveal-title">九千年蟠桃仙珍</h2>
+      <p class="loot-reveal-power" id="loot-reveal-power">道行暴涨 +420</p>
+      <p class="loot-reveal-desc" id="loot-reveal-desc"></p>
+      <button id="btn-loot-claim" class="btn-primary loot-claim-btn">
+        <span class="btn-seal">收</span>
+        <span>收入囊中 ✦</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 稀世法宝与境界图鉴 -->
+  <section id="treasure-drawer" class="modal-overlay hidden" aria-modal="true" role="dialog" aria-label="稀世法宝囊">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="modal-kicker">破境爆装 · 战力飞升</span>
+          <h2>大圣法宝囊 · 境界修为</h2>
+        </div>
+        <button class="modal-close" data-close="treasure-drawer">✕</button>
+      </div>
+      <p class="modal-lead" id="treasure-lead">
+        沿卷一棒砸开鎏金秘宝匣、打飞巡游妖灵或完成各境高能反转，皆可暴涨道行、爆出稀世法宝并获得永久强化！
+      </p>
+      <div class="treasure-grid" id="treasure-grid"></div>
+    </div>
+  </section>
+
+  <!-- 斗战胜佛 · 金身血痂图鉴 -->
+  <section id="scab-drawer" class="modal-overlay hidden" aria-modal="true" role="dialog" aria-label="金身血痂图鉴">
+    <div class="modal-card scab-card">
+      <div class="modal-head">
+        <div>
+          <span class="modal-kicker">袈裟即结痂 · 血凝金甲</span>
+          <h2>斗战胜佛 · 金身解剖</h2>
+        </div>
+        <button class="modal-close" data-close="scab-drawer">✕</button>
+      </div>
+      <p class="modal-lead">
+        世人只见佛身金光万丈，却不知每一片金甲之下，都是未曾消散的旧伤与血痂。点击已凝结的甲片，揭开金箔下的往事。
+      </p>
+      <div class="scab-layout">
+        <div class="scab-figure-wrap">
+          <canvas id="scab-figure-canvas" width="280" height="360"></canvas>
+          <div class="scab-figure-caption" id="scab-figure-caption">点击右侧甲片剥离金箔</div>
+        </div>
+        <div class="scab-list" id="scab-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 画外墨痕（悬疑推手档案） -->
+  <section id="clue-drawer" class="modal-overlay hidden" aria-modal="true" role="dialog" aria-label="画外墨痕">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="modal-kicker">悬疑暗线 · 冥冥中的推手</span>
+          <h2>画外墨痕 · 五处破绽</h2>
+        </div>
+        <button class="modal-close" data-close="clue-drawer">✕</button>
+      </div>
+      <p class="modal-lead">
+        老猴子为何通晓东海神针与海外仙踪？菩提为何授艺即逐？蟠桃园真是疏忽吗？集齐五处破绽，即可在灵山拆穿执卷真相。
+      </p>
+      <div class="clue-list" id="clue-list"></div>
+    </div>
+  </section>
+
+  <!-- 长卷目录（快速跳转已解锁章节） -->
+  <section id="atlas-drawer" class="modal-overlay hidden" aria-modal="true" role="dialog" aria-label="长卷目录">
+    <div class="modal-card atlas-card">
+      <div class="modal-head">
+        <div>
+          <span class="modal-kicker">十四境连卷 · 随心往返</span>
+          <h2>西游长卷目录</h2>
+        </div>
+        <button class="modal-close" data-close="atlas-drawer">✕</button>
+      </div>
+      <p class="modal-lead" id="atlas-lead">
+        点击任意已展开之境即可腾云直达。结局后所有境域完全开放，可随时重赴五指山或灵山改写宿命。
+      </p>
+      <div class="atlas-grid" id="atlas-grid"></div>
+    </div>
+  </section>
+
+  <!-- 声律与操作设置 -->
+  <section id="audio-drawer" class="modal-overlay hidden" aria-modal="true" role="dialog" aria-label="声律与设置">
+    <div class="modal-card compact-card">
+      <div class="modal-head">
+        <div>
+          <span class="modal-kicker">三段式动态配乐</span>
+          <h2>声律 · 《矛盾 / 一天 / 放手》</h2>
+        </div>
+        <button class="modal-close" data-close="audio-drawer">✕</button>
+      </div>
+      <div class="setting-row">
+        <label for="vol-music">配乐音量</label>
+        <input id="vol-music" type="range" min="0" max="1" step="0.05" value="0.65" />
+      </div>
+      <div class="setting-row">
+        <label for="vol-sfx">音效音量</label>
+        <input id="vol-sfx" type="range" min="0" max="1" step="0.05" value="0.75" />
+      </div>
+      <div class="setting-row">
+        <label for="toggle-lyrics">卷面同步歌词</label>
+        <input id="toggle-lyrics" type="checkbox" checked />
+      </div>
+      <div class="song-arc-card">
+        <div class="song-arc-title">当前动态乐章结构</div>
+        <div class="song-arc-pills">
+          <span class="arc-pill" id="arc-1">一 · 矛盾</span>
+          <span class="arc-pill" id="arc-2">二 · 一天</span>
+          <span class="arc-pill" id="arc-3">三 · 放手</span>
+        </div>
+        <p class="song-arc-note">
+          前十二境按剧情自动切换变奏分轨；抵达结局时，三段碎片旋律与歌词将完整合流为一首完整的歌。
+        </p>
+      </div>
+      <div class="setting-actions">
+        <button id="btn-reset-save" class="btn-danger-ghost">重置长卷进度</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 操作诀要 -->
+  <section id="help-drawer" class="modal-overlay hidden" aria-modal="true" role="dialog" aria-label="操作诀要">
+    <div class="modal-card compact-card">
+      <div class="modal-head">
+        <div>
+          <span class="modal-kicker">行卷指南</span>
+          <h2>操作与心法</h2>
+        </div>
+        <button class="modal-close" data-close="help-drawer">✕</button>
+      </div>
+      <ul class="help-list">
+        <li><strong>行走 / 漫游</strong>：<code>A / D</code> 或 <code>← / →</code>，也可直接点击长卷任意地面自动行至该处。</li>
+        <li><strong>金箍横扫 (J)</strong>：在长卷上挥棒打飞巡游天兵与火灵、收集漂浮灵韵仙桃，轻敲人物还会触发隐藏二次元互动反应！</li>
+        <li><strong>展开大屏入画</strong>：走近人物或点击画中角色（或按 <code>E</code>），镜头推近并展开全屏剧场——内含节奏聚气环、三敲印记、雾江划筏、斩破火球天兵、五指山角力、火眼破妄镜与剥金见血等专属互动玩法。</li>
+        <li><strong>跳跃 / 翻跟斗</strong>：<code>Space</code> 纵跃，<code>R</code> 破空翻跟斗疾行。</li>
+        <li><strong>筋斗云 (Q)</strong>：三星洞悟道后解锁。腾空时下方山河自动模糊淡出，体验云端俯瞰尘世之境。</li>
+        <li><strong>火眼金睛 (F)</strong>：八卦炉突破后解锁。可照见隐藏在画卷里的【画外墨痕】与角色血痂。</li>
+        <li><strong>开放结局</strong>：你的每一次抉择都会影响【野性】与【宿命】天平；在五指山与灵山均可自主决定自由或被压五百年。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 终章：完整乐章与开放结局 -->
+  <section id="ending-overlay" class="overlay hidden" aria-modal="true" role="dialog" aria-label="终章结局">
+    <canvas id="ending-canvas"></canvas>
+    <div class="ending-content">
+      <div class="ending-seal" id="ending-seal">终局</div>
+      <h1 class="ending-title" id="ending-title">大圣自在</h1>
+      <p class="ending-subtitle" id="ending-subtitle"></p>
+      <div class="ending-narrative" id="ending-narrative"></div>
+
+      <div class="ending-song-panel">
+        <div class="ending-song-head">
+          <span class="song-pulse"></span>
+          <span>完整乐章合流：《矛盾 · 一天 · 放手》</span>
+        </div>
+        <div class="ending-lyrics" id="ending-lyrics"></div>
+      </div>
+
+      <div class="ending-badges" id="ending-badges"></div>
+
+      <div class="ending-actions">
+        <button id="btn-ending-roam" class="btn-primary">回卷 · 自由自在漫游</button>
+        <button id="btn-ending-wuzhi" class="btn-ghost">重赴五指山</button>
+        <button id="btn-ending-lingshan" class="btn-ghost">重赴灵山换结局</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./js/main.mjs?v=7"></script>
 </body>
 </html>
