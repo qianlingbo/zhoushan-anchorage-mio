@@ -1,11 +1,11 @@
 {
   "status": "更新完成",
-  "lastUpdated": "2026-11-30 17:49:37",
-  "lastChecked": "2026-11-30 17:49:37",
-  "lastSuccessfulFetch": "2026-11-30 17:49:37",
-  "updateWindow": "2026-11-30T15:00+08:00",
-  "publishTime": "2026年11月30日16时",
-  "publishCode": "2026113016",
+  "lastUpdated": "2026-11-30 23:26:07",
+  "lastChecked": "2026-11-30 23:26:07",
+  "lastSuccessfulFetch": "2026-11-30 23:26:07",
+  "updateWindow": "2026-11-30T21:00+08:00",
+  "publishTime": "2026年11月30日19时",
+  "publishCode": "2026113019",
   "source": "https://www.zs121.com.cn/Portarea/Portarea",
   "apiBase": "https://www.zs121.com.cn/gh/SubjectiveForecast/groundAnchorageNew",
   "sourceUnavailable": false,
@@ -255,8 +255,8 @@
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天、明天晴到多云。后天多云，下午转阴到多云局部小雨。3日阴局部小雨，上午转多云。4日多云，半夜转阴局部小雨。<br><br>",
-      "Time": "2026113016",
-      "PreciseForecastTime": "2026年11月30日16时"
+      "Time": "2026113019",
+      "PreciseForecastTime": "2026年11月30日19时"
     },
     "虾峙门外锚地": {
       "PreciseForecast": [
@@ -503,8 +503,8 @@
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天、明天晴到多云。后天多云，下午转阴到多云局部小雨。3日阴局部小雨，上午转多云。4日多云，半夜转阴局部小雨。<br><br>",
-      "Time": "2026113016",
-      "PreciseForecastTime": "2026年11月30日16时"
+      "Time": "2026113019",
+      "PreciseForecastTime": "2026年11月30日19时"
     },
     "马峙锚地": {
       "PreciseForecast": [
@@ -751,8 +751,8 @@
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天、明天晴到多云。后天多云，下午转阴到多云局部小雨。3日阴局部小雨，上午转多云。4日多云，半夜转阴局部小雨。<br><br>",
-      "Time": "2026113016",
-      "PreciseForecastTime": "2026年11月30日16时"
+      "Time": "2026113019",
+      "PreciseForecastTime": "2026年11月30日19时"
     },
     "秀山东锚地": {
       "PreciseForecast": [
@@ -999,8 +999,8 @@
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天、明天晴到多云。后天多云，下午转阴到多云局部小雨。3日阴局部小雨，上午转多云。4日多云，半夜转阴局部小雨。<br><br>",
-      "Time": "2026113016",
-      "PreciseForecastTime": "2026年11月30日16时"
+      "Time": "2026113019",
+      "PreciseForecastTime": "2026年11月30日19时"
     }
   }
 }
