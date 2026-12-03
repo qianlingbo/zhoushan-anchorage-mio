@@ -2051,6 +2051,21 @@ body {
 .stage-letterbox.bottom { background: linear-gradient(0deg, rgba(242, 234, 214, 0.96), rgba(242, 234, 214, 0.72) 65%, transparent); }
 .stage-title { text-shadow: none; font-weight: 500; }
 .stage-dialogue-box { border-top: 2px solid #8d8062; }
+.action-led .stage-dialogue-box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 10px 18px;
+  pointer-events: none;
+}
+.action-led .stage-speaker-row { margin: 0; flex-shrink: 0; }
+.action-led .stage-speaker { font-size: 13px; }
+.action-led .stage-speaker-role,
+.action-led .stage-footer { display: none; }
+.action-led .stage-text { min-height: 0; margin: 0; font-size: 14px; line-height: 1.5; }
+.action-led .stage-letterbox.bottom { padding: 18px 20px; }
 .stage-text { color: #343d33; }
 .stage-speaker { color: var(--cinnabar); }
 .stage-speaker-role,

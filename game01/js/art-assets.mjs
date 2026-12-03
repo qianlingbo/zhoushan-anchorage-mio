@@ -102,8 +102,8 @@ export const ENTITY_SPRITES = {
 };
 
 export const SHEET_META = {
-  wukongGrowth: { src: './assets/sprites/wukong-growth-v1.webp', cols: 4, rows: 4 },
-  inkFigures: { src: './assets/sprites/ink-figures-v1.webp', cols: 4, rows: 4 },
+  wukongGrowth: { src: './assets/sprites/wukong-growth-v1.webp', fallbackSrc: './assets/sprites/wukong-growth-v1.png', cols: 4, rows: 4 },
+  inkFigures: { src: './assets/sprites/ink-figures-v1.webp', fallbackSrc: './assets/sprites/ink-figures-v1.png', cols: 4, rows: 4 },
   journey: { src: './assets/sprites/journey-figures.webp', cols: 4, rows: 2 },
   visitors: { src: './assets/sprites/scroll-visitors.webp', cols: 4, rows: 2 },
   kings: { src: './assets/sprites/four-kings.webp', cols: 2, rows: 2 },
@@ -182,15 +182,26 @@ export class ArtAssets {
   loadSheet(key) {
     const meta = SHEET_META[key];
     if (!meta || this.sheets[key]) return;
-    const sheet = { img: new Image(), cols: meta.cols, rows: meta.rows, loaded: false, crops: null };
+    const sheet = { img: new Image(), cols: meta.cols, rows: meta.rows, loaded: false, failed: false, crops: null };
+    this.sheets[key] = sheet;
     sheet.img.decoding = 'async';
     sheet.img.onload = () => {
       sheet.crops = this.computeTightCrops(sheet.img, meta.cols, meta.rows);
       sheet.loaded = true;
+      sheet.failed = false;
+      if (this.onUpdate) this.onUpdate();
+    };
+    let triedFallback = false;
+    sheet.img.onerror = () => {
+      if (meta.fallbackSrc && !triedFallback) {
+        triedFallback = true;
+        sheet.img.src = meta.fallbackSrc;
+        return;
+      }
+      sheet.failed = true;
       if (this.onUpdate) this.onUpdate();
     };
     sheet.img.src = meta.src;
-    this.sheets[key] = sheet;
   }
 
   computeTightCrops(img, cols, rows) {
@@ -299,7 +310,8 @@ export class ArtAssets {
     const crop = sheet.crops[row]?.[col];
     if (!crop) return false;
 
-    const { flip = false, alpha = 1, rotate = 0, scaleX = 1, scaleY = 1, glowColor = null, shadow = true } = opts;
+    const { flip = false, alpha = 1, rotate = 0, scaleX = 1, scaleY = 1, glowColor = null, shadow = true,
+      readable = sheetKey === 'wukongGrowth' || sheetKey === 'inkFigures' } = opts;
     const drawH = targetHeight;
     const drawW = drawH * (crop.sw / crop.sh);
 
@@ -324,6 +336,12 @@ export class ArtAssets {
 
     if (flip) ctx.scale(-1, 1);
     if (alpha < 1) ctx.globalAlpha = alpha;
+    // 淡彩人物与繁密山水分层；保留原画，不给角色套现代霓虹描边。
+    if (readable) {
+      ctx.filter = 'contrast(1.35) saturate(1.12)';
+      ctx.shadowColor = 'rgba(255, 248, 224, 0.9)';
+      ctx.shadowBlur = 3;
+    }
     if (glowColor) {
       ctx.shadowColor = glowColor;
       ctx.shadowBlur = 22;

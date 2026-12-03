@@ -55,3 +55,26 @@ test('重开按钮子文字与继续按钮不被封面冒泡重复执行', () =>
     t.dom.window.close();
   }
 });
+
+test('音频不可用时实际入卷流程仍切换画面并初始化游戏', () => {
+  for (const failingMethod of ['start', 'playSfx']) {
+    const t = setup(true);
+    const play = t.dom.window.document.createElement('main');
+    t.app.elPlay = play;
+    t.app.audio = { start() {}, playSfx() {} };
+    t.app.audio[failingMethod] = () => { throw new Error('Audio unavailable'); };
+    let resized = false;
+    let synced = false;
+    t.app.renderer = { resize() { resized = true; } };
+    t.app.syncHud = () => { synced = true; };
+    t.app.pushNextLyric = () => {};
+    delete t.app.enterPlay;
+    t.app.elCover.querySelector('h1').click();
+    assert.equal(t.app.screen, 'play');
+    assert.equal(play.classList.contains('active'), true);
+    assert.equal(resized, true);
+    assert.equal(synced, true);
+    assert.equal(t.app.state.power, 900);
+    t.dom.window.close();
+  }
+});

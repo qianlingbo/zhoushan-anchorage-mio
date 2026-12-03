@@ -4,12 +4,12 @@
  */
 
 import { REALMS, CLUES, SCABS, MOVEMENTS, ENDINGS, TREASURES, POWER_RANKS } from './story-data.mjs?v=12';
-import { AudioDirector } from './audio-director.mjs?v=7';
-import { ArtAssets, ENTITY_SPRITES, getWukongAppearance } from './art-assets.mjs?v=11';
-import { ScrollRenderer } from './scroll-renderer.mjs?v=11';
-import { StageDirector } from './stage-director.mjs?v=11';
-import { bindKeyboardControls } from './input-controls.mjs?v=8';
-import { bindScreenAccess } from './screen-access.mjs?v=8';
+import { AudioDirector } from './audio-director.mjs?v=14';
+import { ArtAssets, ENTITY_SPRITES, getWukongAppearance } from './art-assets.mjs?v=13';
+import { ScrollRenderer } from './scroll-renderer.mjs?v=13';
+import { StageDirector } from './stage-director.mjs?v=13';
+import { bindKeyboardControls } from './input-controls.mjs?v=13';
+import { bindScreenAccess } from './screen-access.mjs?v=14';
 import { smoothMoveVelocity } from './player-motion.mjs?v=9';
 
 const SAVE_KEY = 'xiyou-shie-scroll-v2';
@@ -193,6 +193,7 @@ class GameApp {
     this.lastTime = performance.now();
     this.elapsed = 0;
     this.hitstopTimer = 0;
+    this.strikeBufferTimer = 0;
     this.toastTimer = null;
     this.rewardTimer = null;
     this.lyricTimer = 0;
@@ -276,6 +277,7 @@ class GameApp {
       if (!raw) return createDefaultState();
       const parsed = JSON.parse(raw);
       const base = createDefaultState();
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return base;
       const openedChestIds = new Set(
         (Array.isArray(parsed.worldChests) ? parsed.worldChests : [])
           .filter(chest => chest?.opened === true)
@@ -284,6 +286,11 @@ class GameApp {
       return {
         ...base,
         ...parsed,
+        completed: parsed.completed && typeof parsed.completed === 'object' && !Array.isArray(parsed.completed) ? parsed.completed : {},
+        clues: Array.isArray(parsed.clues) ? parsed.clues : [],
+        scabs: Array.isArray(parsed.scabs) ? parsed.scabs : [],
+        endingsSeen: Array.isArray(parsed.endingsSeen) ? parsed.endingsSeen : [],
+        peeledScabs: parsed.peeledScabs && typeof parsed.peeledScabs === 'object' && !Array.isArray(parsed.peeledScabs) ? parsed.peeledScabs : {},
         treasures: Array.isArray(parsed.treasures) ? parsed.treasures : [],
         power: typeof parsed.power === 'number' ? parsed.power : 100,
         rankIndex: typeof parsed.rankIndex === 'number' ? parsed.rankIndex : 0,
@@ -297,7 +304,7 @@ class GameApp {
         comboTimer: 0,
         lootPitch: 0,
         unlockedSpells: { ...base.unlockedSpells, ...(parsed.unlockedSpells || {}) },
-        player: { ...base.player, ...(parsed.player || {}), destU: null, vx: 0, jumpY: 0, jumpVy: 0, flipProgress: 0, strikeTimer: 0, strikeCombo: 0, comboResetTimer: 0 }
+        player: { ...base.player, ...(parsed.player || {}), u: Number.isFinite(parsed.player?.u) ? parsed.player.u : base.player.u, facing: parsed.player?.facing === -1 ? -1 : 1, destU: null, vx: 0, jumpY: 0, jumpVy: 0, flipProgress: 0, strikeTimer: 0, strikeCombo: 0, comboResetTimer: 0 }
       };
     } catch {
       return createDefaultState();
@@ -508,14 +515,19 @@ class GameApp {
   }
 
   enterPlay(isFresh) {
-    this.audio.start();
-    this.audio.playSfx('stone_crack');
     this.screen = 'play';
     this.elCover.classList.remove('active');
     this.elPlay.classList.add('active');
     this.renderer.resize();
     this.syncHud();
     this.pushNextLyric(true);
+    // 音频是可选增强，设备禁用声音时也必须能够正常入卷。
+    try {
+      this.audio.start();
+      this.audio.playSfx('stone_crack');
+    } catch {
+      // Continue silently when the browser cannot initialize audio.
+    }
 
     // 新开局直接自动推镜展开“序幕 · 仙石崩裂”！
     if (isFresh && !this.state.completed.stone) {
@@ -567,8 +579,16 @@ class GameApp {
   }
 
   triggerStrike() {
+    if (this.screen !== 'play' || this.stage.active || this.zoomAnim || this.hasOpenModal()) {
+      this.strikeBufferTimer = 0;
+      return;
+    }
     const p = this.state.player;
-    if (p.strikeTimer > 0.12) return;
+    if (p.strikeTimer > 0.12 || this.hitstopTimer > 0) {
+      this.strikeBufferTimer = 0.22;
+      return;
+    }
+    this.strikeBufferTimer = 0;
     const { hasRod } = getWukongAppearance(this.state);
 
     // 三段连招节奏：1横劈 → 2上挑 → 3旋棍暴长重击
@@ -635,6 +655,18 @@ class GameApp {
         const ex = this.renderer.uToWorldX(near.npc.u);
         this.renderer.addWorldBurst(ex, floorY - this.renderer.height * 0.14, '#7ee3da', 12);
       }
+    }
+  }
+
+  updateStrikeBuffer(dt) {
+    if (this.screen !== 'play' || this.stage.active || this.zoomAnim || this.hasOpenModal()) {
+      this.strikeBufferTimer = 0;
+      return;
+    }
+    this.strikeBufferTimer = Math.max(0, (this.strikeBufferTimer || 0) - dt);
+    if (this.strikeBufferTimer > 0 && this.state.player.strikeTimer <= 0.12 && this.hitstopTimer <= 0) {
+      this.strikeBufferTimer = 0;
+      this.triggerStrike();
     }
   }
 
@@ -1019,6 +1051,7 @@ class GameApp {
 
   updatePlay(dt) {
     const p = this.state.player;
+    if (this.zoomAnim || this.stage.active || this.hasOpenModal()) this.strikeBufferTimer = 0;
 
     // 推镜动画更新
     if (this.zoomAnim) {
@@ -1047,6 +1080,7 @@ class GameApp {
     // 打击顿帧微停，增强暴击肉感
     if (this.hitstopTimer > 0) {
       this.hitstopTimer = Math.max(0, this.hitstopTimer - dt);
+      this.updateStrikeBuffer(dt);
       return;
     }
 
@@ -1075,6 +1109,7 @@ class GameApp {
     if (p.comboResetTimer > 0) {
       p.comboResetTimer = Math.max(0, p.comboResetTimer - dt);
     }
+    this.updateStrikeBuffer(dt);
     for (const key of Object.keys(this.state.pokeBubbles)) {
       this.state.pokeBubbles[key].timer -= dt;
       if (this.state.pokeBubbles[key].timer <= 0) delete this.state.pokeBubbles[key];

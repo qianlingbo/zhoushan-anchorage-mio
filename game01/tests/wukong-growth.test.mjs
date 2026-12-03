@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { getWukongAppearance, SHEET_META } from '../js/art-assets.mjs?v=11';
-import { ScrollRenderer } from '../js/scroll-renderer.mjs?v=11';
+import { getWukongAppearance, SHEET_META } from '../js/art-assets.mjs?v=13';
+import { ScrollRenderer } from '../js/scroll-renderer.mjs?v=13';
 
 const state = (completed = {}, u = 0.4) => ({
   completed, player: { u, vx: 0, facing: 1, jumpY: 0, cloudBlend: 0, strikeTimer: 0 },

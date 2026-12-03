@@ -75,18 +75,27 @@ export class AudioDirector {
     this.bar = 0;
     this.finaleCycle = 0;
     this.running = false;
+    this.unavailable = false;
   }
 
   ensureContext() {
-    if (this.ctx) {
-      if (this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
-      }
-      return true;
-    }
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return false;
+    if (this.unavailable) return false;
     try {
+      if (this.ctx) {
+        if (this.ctx.state === 'closed') {
+          this.disableAudio();
+          return false;
+        }
+        if (this.ctx.state === 'suspended') {
+          Promise.resolve(this.ctx.resume()).catch(() => this.disableAudio());
+        }
+        return true;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) {
+        this.disableAudio();
+        return false;
+      }
       this.ctx = new AC();
       this.masterGain = this.ctx.createGain();
       this.musicGain = this.ctx.createGain();
@@ -106,9 +115,24 @@ export class AudioDirector {
 
       this.noiseBuffer = this.createNoiseBuffer();
       this.applyVolumes();
-      return true;
+      return !this.unavailable;
     } catch {
+      this.disableAudio();
       return false;
+    }
+  }
+
+  disableAudio() {
+    // 音频是可选增强：设备失败后本页保持静音，不能阻断入口或反复创建上下文。
+    this.unavailable = true;
+    this.stop();
+    const ctx = this.ctx;
+    this.ctx = null;
+    this.masterGain = this.musicGain = this.sfxGain = this.reverbNode = this.noiseBuffer = null;
+    try {
+      if (ctx && ctx.state !== 'closed') Promise.resolve(ctx.close()).catch(() => {});
+    } catch {
+      // 设备关闭失败也不影响游戏。
     }
   }
 
@@ -139,12 +163,16 @@ export class AudioDirector {
 
   applyVolumes() {
     if (!this.ctx) return;
+    try {
     const now = this.ctx.currentTime;
     const duck = this.inStage ? 0.76 : 1.0;
     const mVol = this.muted ? 0 : this.musicVolume * 0.42 * duck;
     const sVol = this.muted ? 0 : this.sfxVolume * 0.55;
     this.musicGain.gain.setTargetAtTime(mVol, now, 0.12);
     this.sfxGain.gain.setTargetAtTime(sVol, now, 0.04);
+    } catch {
+      this.disableAudio();
+    }
   }
 
   setMusicVolume(v) {
@@ -198,6 +226,7 @@ export class AudioDirector {
 
   scheduleNext() {
     if (!this.running || !this.ctx) return;
+    try {
     const style = this.getActiveStyle();
     const eighthMs = style === 1 ? 410 : style === 2 ? 315 : 340;
 
@@ -212,6 +241,9 @@ export class AudioDirector {
     }
 
     this.timer = setTimeout(() => this.scheduleNext(), eighthMs);
+    } catch {
+      this.disableAudio();
+    }
   }
 
   playBeat(style, chordIdx, sub) {
@@ -426,6 +458,7 @@ export class AudioDirector {
   /* ==================== 剧情与交互音效 ==================== */
   playSfx(type, pitchStep = 0) {
     if (!this.ensureContext() || this.muted || this.sfxVolume <= 0.01) return;
+    try {
     const now = this.ctx.currentTime;
 
     switch (type) {
@@ -522,6 +555,9 @@ export class AudioDirector {
         this.chime(now, [523.25], 0.22, 0.12);
         break;
       }
+    }
+    } catch {
+      this.disableAudio();
     }
   }
 

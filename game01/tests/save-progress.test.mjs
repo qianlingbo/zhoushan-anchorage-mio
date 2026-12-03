@@ -71,3 +71,18 @@ test('older saves without chest progress retain newly defined unopened chests', 
     assert.ok(app.state.worldChests.every(chest => !chest.opened));
   }
 });
+
+test('invalid legacy collections cannot prevent startup and valid progress is retained', () => {
+  const { app } = createApp({ started: true, power: 900, completed: null, clues: null, scabs: {}, endingsSeen: null, peeledScabs: null, player: { u: null, facing: 0 } });
+  assert.equal(app.state.started, true);
+  assert.equal(app.state.power, 900);
+  assert.deepEqual(Object.keys(app.state.completed), []);
+  for (const key of ['clues', 'scabs', 'endingsSeen']) assert.equal(Array.isArray(app.state[key]), true);
+  assert.equal(app.state.player.u, 0.34);
+  assert.equal(app.state.player.facing, 1);
+  const { app: valid } = createApp({ started: true, completed: { stone: true }, clues: ['old_monkey'], scabs: ['stone'], endingsSeen: ['free'], player: { u: 2, facing: -1 } });
+  assert.equal(valid.state.completed.stone, true);
+  assert.equal(valid.state.clues[0], 'old_monkey');
+  assert.equal(valid.state.player.u, 2);
+  assert.equal(valid.state.player.facing, -1);
+});

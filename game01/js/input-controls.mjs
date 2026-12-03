@@ -1,6 +1,6 @@
 // 连续移动保留按键状态；法术只响应一次真实按下，失焦后不保留移动。
 export function bindKeyboardControls(app, win = window, doc = document) {
-  const clearKeys = () => { app.keys = {}; };
+  const clearKeys = () => { app.keys = {}; app.strikeBufferTimer = 0; };
   win.addEventListener('blur', clearKeys);
   doc.addEventListener('visibilitychange', () => {
     if (doc.hidden) clearKeys();

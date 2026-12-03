@@ -8,7 +8,7 @@ export function bindScreenAccess(doc = document) {
   const controls = (root) => [...root.querySelectorAll('button, input, select, textarea, [tabindex="0"], a[href]')]
     .filter((el) => !el.disabled && !el.closest('.hidden') && !el.closest('[inert]'));
   const sync = () => {
-    const dialog = dialogs.findLast((el) => !el.classList.contains('hidden')) || null;
+    const dialog = dialogs.slice().reverse().find((el) => !el.classList.contains('hidden')) || null;
     const playing = play.classList.contains('active');
     cover.inert = playing || !!dialog;
     play.inert = !playing || !!dialog;
@@ -38,7 +38,7 @@ export function bindScreenAccess(doc = document) {
     if (event.key !== 'Tab' || !current) return;
     const items = controls(current);
     const first = items[0];
-    const last = items.at(-1);
+    const last = items[items.length - 1];
     if (!first) { event.preventDefault(); return; }
     if (!items.includes(doc.activeElement) || (event.shiftKey ? doc.activeElement === first : doc.activeElement === last)) {
       event.preventDefault();

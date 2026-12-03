@@ -8,12 +8,12 @@
  */
 
 import { REALMS } from './story-data.mjs?v=12';
-import { ENTITY_SPRITES, getWukongAppearance } from './art-assets.mjs?v=11';
+import { ENTITY_SPRITES, getWukongAppearance } from './art-assets.mjs?v=13';
 import { drawCloudMount } from './characters.mjs?v=7';
 import { getStridePose } from './player-motion.mjs?v=9';
 import { drawInkLandscape } from './ink-landscape.mjs?v=10';
 import { drawInkStrike } from './ink-combat.mjs?v=10';
-import { drawInkBirthStone } from './stage-director.mjs?v=11';
+import { drawInkBirthStone } from './stage-director.mjs?v=13';
 
 function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
@@ -22,6 +22,10 @@ function clamp(v, min, max) {
 function smoothstep(t) {
   const c = clamp(t, 0, 1);
   return c * c * (3 - 2 * c);
+}
+
+export function getReadableHeroHeight(height, scale) {
+  return clamp(height * scale, Math.min(142, height * 0.27), height * 0.30);
 }
 
 export class ScrollRenderer {
@@ -276,7 +280,7 @@ export class ScrollRenderer {
       const fireEye = state.player.fireEyeTimer > 0;
       const breathe = 1 + Math.sin(time * 2.2 + i) * 0.008;
 
-      const baseH = h * (spec ? spec.scale : realm.npc.scale) * breathe;
+      const baseH = Math.max(Math.min(124, h * 0.26), h * (spec ? spec.scale : realm.npc.scale)) * breathe;
       const raftBob = realm.id === 'raft' ? Math.sin(time * 3.1) * 7 : 0;
       const floatLift = (spec?.floatY ? h * spec.floatY + Math.sin(time * 1.8) * 10 : 0) - raftBob;
       const ey = floorY - floatLift;
@@ -341,12 +345,12 @@ export class ScrollRenderer {
 
         if (realm.npc.type === 'stone') {
           drawInkBirthStone(ctx, ex, ey, baseH * 1.2, completed ? 0.45 : 0);
-        } else this.assets.drawSprite(ctx, spec.sheet, spec.col, spec.row, ex + inkGlitch, ey, baseH, {
+        } else if (!this.assets.drawSprite(ctx, spec.sheet, spec.col, spec.row, ex + inkGlitch, ey, baseH, {
           flip: spec.flip,
           alpha: ghostFlicker ? 0.54 : isOldMonkey && pokeActive ? 0.72 : 1,
           glowColor: null,
           shadow: !spec.floatY && realm.id !== 'raft'
-        });
+        })) this.drawCharacterLoadState(ctx, spec.sheet, ex, ey, baseH);
       }
 
       this.entityHitboxes.push({
@@ -691,7 +695,7 @@ export class ScrollRenderer {
 
     const raftSway = inRaftRiver ? Math.sin(time * 3.2) * 7 : 0;
     const wy = floorY - p.jumpY * h - cloudLift - flipLift + raftSway;
-    const targetH = h * this.getWukongScale(p.u) * 0.76;
+    const targetH = getReadableHeroHeight(h, this.getWukongScale(p.u));
     const stride = getStridePose(p, targetH);
     const bob = onCloud
       ? Math.sin(time * 4.2) * 6
@@ -814,11 +818,24 @@ export class ScrollRenderer {
     }
 
     if (!drawn) {
-      ctx.fillStyle = 'rgba(244, 211, 138, 0.65)';
-      ctx.beginPath();
-      ctx.arc(wx, wy - targetH * 0.4, 12, 0, Math.PI * 2);
-      ctx.fill();
+      this.drawCharacterLoadState(ctx, sheetKey, wx, wy, targetH);
     }
+  }
+
+  drawCharacterLoadState(ctx, sheetKey, x, footY, height) {
+    const failed = this.assets.sheets[sheetKey]?.failed;
+    ctx.save();
+    ctx.fillStyle = 'rgba(249, 239, 213, 0.94)';
+    ctx.fillRect(x - 62, footY - height * 0.65 - 24, 124, 48);
+    ctx.fillStyle = '#743f2c';
+    ctx.font = '14px serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(failed ? '人物载入失败' : '人物入画中…', x, footY - height * 0.65 - 4);
+    if (failed) {
+      ctx.font = '11px serif';
+      ctx.fillText('请刷新后重试', x, footY - height * 0.65 + 14);
+    }
+    ctx.restore();
   }
 
   /**

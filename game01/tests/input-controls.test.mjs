@@ -24,16 +24,20 @@ test('长按 Q 只切换一次筋斗云', () => {
   for (let i = 0; i < 5; i++) press('q', { repeat: true });
   assert.deepEqual(calls, ['toggleCloud']);
 });
-test('失焦和切换标签页会清除移动键', () => {
+test('失焦和切换标签页会清除移动键与待发连击', () => {
   const { win, doc, app, press } = setup();
   press('d');
   assert.equal(app.keys.d, true);
+  app.strikeBufferTimer = 0.22;
   win.dispatchEvent(new Event('blur'));
   assert.deepEqual(app.keys, {});
+  assert.equal(app.strikeBufferTimer, 0);
   press('a');
+  app.strikeBufferTimer = 0.22;
   doc.hidden = true;
   doc.dispatchEvent(new Event('visibilitychange'));
   assert.deepEqual(app.keys, {});
+  assert.equal(app.strikeBufferTimer, 0);
 });
 test('浏览器组合键不触发法术', () => {
   const { press, calls, app } = setup();

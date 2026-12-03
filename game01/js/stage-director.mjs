@@ -9,10 +9,11 @@
  * - scab_peel   : 直接点击斗战胜佛身上甲片剥金见血（灵山真相）
  */
 
-import { ENTITY_SPRITES, getWukongAppearance } from './art-assets.mjs?v=11';
+import { ENTITY_SPRITES, getWukongAppearance } from './art-assets.mjs?v=13';
 import { drawInkLandscape } from './ink-landscape.mjs?v=10';
 import { drawInkStrike } from './ink-combat.mjs?v=10';
 import { createFateEmotion, triggerDefiance, updateFateEmotion, getEmotionPose, drawFateEmotion } from './fate-emotion.mjs?v=11';
+import { hasStageChoice, getStageEntry, getStageOutcome, briefStageText } from './stage-action-flow.mjs?v=13';
 
 const SCENE_MODE_MAP = {
   stone_birth: 'timing_ring',
@@ -191,10 +192,12 @@ export class StageDirector {
   }
 
   open(realm, gameState) {
+    this.cancelAutoFlow();
+    clearTimeout(this.closeTimer);
     this.realm = realm;
     this.gameState = gameState;
     this.active = true;
-    this.beatIndex = 0;
+    this.beatIndex = getStageEntry(realm.stage.beats);
     this.actionCount = 0;
     this.actionDone = false;
     this.choicePicked = false;
@@ -215,7 +218,13 @@ export class StageDirector {
     this.elHint.textContent = realm.stage.hintBadge || '';
 
     this.overlay.classList.remove('hidden');
-    requestAnimationFrame(() => this.overlay.classList.add('visible'));
+    const version = this.flowVersion;
+    requestAnimationFrame(() => {
+      if (!this.active || this.realm !== realm || this.flowVersion !== version) return;
+      this.overlay.classList.add('visible');
+      // 等对话框焦点隔离完成后再落到操作键，空格不能误按“返回”。
+      this.focusCurrentControl();
+    });
     this.audio.setStageMode(true);
     this.audio.playSfx('ui');
 
@@ -257,16 +266,52 @@ export class StageDirector {
 
   close(completed) {
     if (!this.active) return;
+    this.cancelAutoFlow();
     this.active = false;
     this.canvas.classList.remove('interactive-stage');
     this.overlay.classList.remove('visible');
     this.audio.setStageMode(false);
     const closedRealm = this.realm;
     const endingId = this.pendingEnding;
-    setTimeout(() => {
+    const version = this.flowVersion;
+    this.closeTimer = setTimeout(() => {
+      if (this.flowVersion !== version || this.active) return;
       this.overlay.classList.add('hidden');
       this.callbacks.onStageClosed(closedRealm, completed, endingId);
     }, 420);
+  }
+
+  cancelAutoFlow() {
+    this.flowVersion = (this.flowVersion || 0) + 1;
+    clearTimeout(this.autoFlowTimer);
+    this.autoFlowTimer = null;
+  }
+
+  scheduleAutoFlow(callback, delay) {
+    this.cancelAutoFlow();
+    const version = this.flowVersion;
+    const realm = this.realm;
+    this.autoFlowTimer = setTimeout(() => {
+      if (!this.active || this.flowVersion !== version || this.realm !== realm) return;
+      this.autoFlowTimer = null;
+      callback();
+    }, delay);
+  }
+
+  revealOutcome() {
+    const outcome = getStageOutcome(this.realm.stage.beats, this.beatIndex);
+    if (outcome.reveals.length && this.realm.stage.clueId) {
+      this.callbacks.onDiscoverClue(this.realm.stage.clueId);
+      this.audio.playSfx('clue');
+    }
+    if (outcome.index < 0) this.close(true);
+    else {
+      const next = this.realm.stage.beats[outcome.index];
+      this.beatIndex = outcome.index;
+      this.choicePicked = false;
+      if (next.requireAction) { this.actionDone = false; this.actionCount = 0; }
+      this.renderBeat();
+    }
   }
 
   currentBeat() {
@@ -277,6 +322,13 @@ export class StageDirector {
     return this.realm ? SCENE_MODE_MAP[this.realm.stage.sceneType] || 'tap' : 'tap';
   }
 
+  focusCurrentControl() {
+    const beat = this.currentBeat();
+    if (beat?.requireAction && !this.actionDone) this.elActionBtn.focus({ preventScroll: true });
+    else if (hasStageChoice(beat) && !this.choicePicked) this.elChoices.querySelector('button')?.focus({ preventScroll: true });
+    else if (!this.elNext.classList.contains('hidden')) this.elNext.focus({ preventScroll: true });
+  }
+
   renderBeat() {
     const stage = this.realm.stage;
     const beat = this.currentBeat();
@@ -284,10 +336,13 @@ export class StageDirector {
       this.close(true);
       return;
     }
+    this.overlay.classList.toggle('action-led', !hasStageChoice(beat));
 
     this.elSpeaker.textContent = beat.speaker;
     this.elRole.textContent = beat.role || '';
-    this.elText.textContent = beat.text;
+    this.elText.textContent = beat.requireAction && stage.interaction && !this.actionDone
+      ? stage.interaction.label : briefStageText(beat.text);
+    if (beat.requireAction && !this.actionDone) this.elRole.textContent = '点击画面 · 行动推进';
 
     if (beat.revealClue && stage.clueId) {
       this.elClueTag.classList.remove('hidden');
@@ -298,7 +353,8 @@ export class StageDirector {
     }
 
     this.elDots.innerHTML = '';
-    stage.beats.forEach((_, idx) => {
+    stage.beats.forEach((item, idx) => {
+      if (!item.requireAction && !hasStageChoice(item)) return;
       const dot = document.createElement('span');
       dot.className = 'page-dot' + (idx === this.beatIndex ? ' active' : '');
       this.elDots.appendChild(dot);
@@ -338,6 +394,7 @@ export class StageDirector {
       const isLast = this.beatIndex >= stage.beats.length - 1;
       this.elNext.textContent = isLast ? '收卷 · 回到长卷 →' : '继续 →';
     }
+    this.focusCurrentControl();
   }
 
   getModeTip(mode, fallback) {
@@ -473,6 +530,7 @@ export class StageDirector {
   }
 
   pickChoice(ch) {
+    if (this.choicePicked) return;
     if (ch.lockedHint) {
       this.audio.playSfx('headband');
       this.callbacks.onToast('尚缺画外墨痕线索，可先体验其他结局，或通过目录重访收集！');
@@ -482,11 +540,11 @@ export class StageDirector {
     this.audio.playSfx(ch.triggerEnding === 'free' ? 'cudgel' : ch.triggerEnding === 'scroll_keeper' ? 'clue' : 'scab');
     this.callbacks.onApplyChoice(ch.wild || 0, ch.fate || 0);
     if (ch.triggerEnding) this.pendingEnding = ch.triggerEnding;
-    this.elText.textContent = ch.reply;
+    this.elText.textContent = briefStageText(ch.reply);
     this.elChoices.classList.add('hidden');
-    this.elNext.classList.remove('hidden');
-    this.elNext.textContent = this.pendingEnding ? '奏响完整乐章 · 进入结局 ✦' : '收卷 · 回到长卷 →';
+    this.elNext.classList.add('hidden');
     this.flash = 0.65;
+    this.scheduleAutoFlow(() => this.close(true), 1200);
   }
 
   handleAction(x = window.innerWidth * 0.5, y = window.innerHeight * 0.46, fromButton = false, forceGain = null, customPopup = null) {
@@ -653,21 +711,23 @@ export class StageDirector {
         this.addPopup(window.innerWidth * 0.5, window.innerHeight * 0.36, stamp, '#fff3b8');
         this.audio.playSfx('fanfare');
       }
-      setTimeout(() => {
-        if (this.active) this.advance();
-      }, 650);
+      this.elSpeaker.textContent = '孙悟空';
+      this.elRole.textContent = '行动已成';
+      this.elText.textContent = stamp || '此境已破。';
+      this.elActionZone.classList.add('hidden');
+      this.elNext.classList.add('hidden');
+      this.scheduleAutoFlow(() => this.revealOutcome(), stage.sceneType === 'stone_birth' ? 1500 : 1000);
     }
   }
 
   advance() {
     if (!this.active) return;
+    if (hasStageChoice(this.currentBeat()) && !this.choicePicked) return;
+    if (this.currentBeat()?.requireAction && !this.actionDone) return;
+    this.cancelAutoFlow();
     this.audio.playSfx('ui');
-    this.beatIndex++;
-    if (this.beatIndex >= this.realm.stage.beats.length) {
-      this.close(true);
-    } else {
-      this.renderBeat();
-    }
+    if (this.choicePicked) this.close(true);
+    else this.revealOutcome();
   }
 
   spawnSparks(x, y, count) {
