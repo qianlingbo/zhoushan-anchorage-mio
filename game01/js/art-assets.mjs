@@ -1,6 +1,6 @@
 /**
  * 渐进式流式 WebP 资源与透明人物精灵裁切引擎
- * - 融合原版精美精灵图 + 全新国风二次元立绘（唐僧、八戒、沙僧、红孩儿、通背老猴、菩提祖师、白骨夫人、血痂金身大圣）
+ * - 国画人物统一使用淡彩勾线图谱，物件保留各自精灵资源
  * - 透明通道紧致裁切，确保脚底精准对齐地平线与合理体型层级
  */
 
@@ -22,18 +22,17 @@ export const REALM_ART = {
 };
 
 /**
- * 每境角色精灵映射（原版手绘 + 全新国风二次元角色 + 近身气泡与挥棒彩蛋台词）
- * sheets: 'journey'(4x2) | 'visitors'(4x2) | 'kings'(2x2) | 'heroes2d'(2x2) | 'mythic2d'(2x2)
+ * 每境角色精灵映射；inkFigures 为 4×4 国画人物图谱。
  */
 export const ENTITY_SPRITES = {
   stone: {
-    sheet: 'visitors', col: 2, row: 1, flip: false, scale: 0.155,
+    sheet: 'inkFigures', col: 3, row: 3, flip: false, scale: 0.14,
     greet: '山巅仙石在发烫，快去震裂它！',
     poke: '哎哟别敲我脑袋，去敲那块大石头呀！'
   },
   old_monkey: {
-    sheet: 'mythic2d', col: 0, row: 0, flip: true, scale: 0.215,
-    companion: { sheet: 'visitors', col: 2, row: 1, offsetX: 0.56, scale: 0.135, flip: true },
+    sheet: 'inkFigures', col: 0, row: 1, flip: true, scale: 0.19,
+    companion: { sheet: 'inkFigures', col: 3, row: 3, offsetX: 0.56, scale: 0.12, flip: true },
     greet: '大王，生死簿可绕不过去……',
     poke: '（老猴身形如墨迹般微微抖散）……大王火气莫急，机缘在海外。'
   },
@@ -43,70 +42,68 @@ export const ENTITY_SPRITES = {
     poke: '竹筏在浪涛里剧烈摇晃，乌云后似有一只巨手正顺水推舟……'
   },
   bodhi: {
-    sheet: 'mythic2d', col: 1, row: 0, flip: false, scale: 0.235,
+    sheet: 'inkFigures', col: 1, row: 1, flip: false, scale: 0.21,
     greet: '斜月三星，悟者自来。',
     poke: '戒尺轻轻一挡：“泼猴，倒敢拿空拳来试为师？”'
   },
   dragon_king: {
-    sheet: 'dragonProps', col: 0, row: 0, flip: false, scale: 0.305,
+    sheet: 'inkFigures', col: 2, row: 1, flip: false, scale: 0.27,
     companion: { sheet: 'dragonProps', col: 1, row: 0, offsetX: -0.62, scale: 0.33, flip: false, hideWhenDone: true },
     greet: '上仙请进，灵鲤引路，神针正在海藏发光……',
     poke: '老龙王龙须轻颤，暗中摸了摸袖底早已备好的《奏玉帝表》！'
   },
   bull_king: {
-    sheet: 'visitors', col: 2, row: 0, flip: true, scale: 0.30,
-    companion: { sheet: 'visitors', col: 3, row: 1, offsetX: 0.58, scale: 0.21, flip: true },
+    sheet: 'inkFigures', col: 3, row: 1, flip: true, scale: 0.265,
     greet: '哈哈贤弟！酒温好了，来干一碗！',
     poke: '牛魔王大笑格开金箍棒：“好力道！今日不打架，只拼酒！”'
   },
   official: {
-    sheet: 'visitors', col: 3, row: 0, flip: true, scale: 0.23,
-    companion: { sheet: 'visitors', col: 0, row: 1, offsetX: 0.55, scale: 0.205, flip: true },
+    sheet: 'inkFigures', col: 0, row: 2, flip: true, scale: 0.205,
     greet: '大圣，蟠桃只可看守，莫要越矩啊。',
     poke: '仙官脸色骤变，袖中暗账险些滑落：“大胆妖猴，竟敢动武！”'
   },
   furnace: {
-    sheet: 'kings', col: 0, row: 0, flip: false, scale: 0.30,
-    companion: { sheet: 'kings', col: 1, row: 1, offsetX: 0.62, scale: 0.29, flip: true },
+    sheet: 'inkFigures', col: 1, row: 2, flip: false, scale: 0.265,
+    companion: { sheet: 'inkFigures', col: 0, row: 2, offsetX: 0.62, scale: 0.255, flip: true },
     greet: '妖猴休走，速入八卦丹炉伏法！',
     poke: '金铁交鸣！雷将大喝：“好硬的棒子，布阵困他！”'
   },
   buddha: {
-    sheet: 'visitors', col: 1, row: 0, flip: false, scale: 0.39, floatY: 0.11,
+    sheet: 'inkFigures', col: 2, row: 2, flip: false, scale: 0.345, floatY: 0.11,
     greet: '你那筋斗云，可曾飞出过掌心？',
     poke: '金光纹丝不动，反震出一圈宏大禅音：“顽石，回头看脚下。”'
   },
   tang_monk: {
-    sheet: 'heroes2d', col: 0, row: 0, flip: false, scale: 0.23,
+    sheet: 'inkFigures', col: 3, row: 2, flip: false, scale: 0.205,
     greet: '五百年雪尽，贫僧来替你揭符。',
     poke: '唐僧合掌微叹：“悟空，莫再造杀孽，紧箍虽痛亦是护心。”'
   },
   companions: {
-    sheet: 'heroes2d', col: 1, row: 0, flip: false, scale: 0.245,
-    companion: { sheet: 'heroes2d', col: 0, row: 1, offsetX: 0.62, scale: 0.235, flip: true },
+    sheet: 'inkFigures', col: 0, row: 3, flip: false, scale: 0.215,
+    companion: { sheet: 'inkFigures', col: 1, row: 3, offsetX: 0.62, scale: 0.21, flip: true },
     greet: '猴哥！老猪和沙师弟都在等你开路呢！',
     poke: '八戒捂着耳朵嚷道：“哎呀猴哥别拿棒戳我，我这就牵白龙马去！”'
   },
   bull_angry: {
-    sheet: 'visitors', col: 2, row: 0, flip: true, scale: 0.31,
-    companion: { sheet: 'heroes2d', col: 1, row: 1, offsetX: 0.56, scale: 0.21, flip: false },
+    sheet: 'inkFigures', col: 3, row: 1, flip: true, scale: 0.275,
     greet: '孙悟空！还我红孩儿来！',
     poke: '红孩儿火尖枪一横，火星四溅：“休碰我父王，吃我三昧真火！”'
   },
   white_bone: {
-    sheet: 'mythic2d', col: 0, row: 1, flip: false, scale: 0.225,
+    sheet: 'inkFigures', col: 2, row: 3, flip: false, scale: 0.20,
     greet: '长老慈悲，小女子送些斋饭来……',
     poke: '（画皮骤裂一瞬，森白骨影闪过！）“咯咯……你打呀，看你师父信不信你。”'
   },
   old_monkey_final: {
-    sheet: 'mythic2d', col: 0, row: 0, flip: true, scale: 0.215,
-    companion: { sheet: 'mythic2d', col: 1, row: 1, offsetX: 0.64, scale: 0.275, flip: false },
+    sheet: 'inkFigures', col: 0, row: 1, flip: true, scale: 0.19,
     greet: '大王，长卷走到尽头了，请看池中金身。',
     poke: '老猴轻轻抬起腰间古卷：“那一棒，如今你还挥得下去吗？”'
   }
 };
 
-const SHEET_META = {
+export const SHEET_META = {
+  wukongGrowth: { src: './assets/sprites/wukong-growth-v1.webp', cols: 4, rows: 4 },
+  inkFigures: { src: './assets/sprites/ink-figures-v1.webp', cols: 4, rows: 4 },
   journey: { src: './assets/sprites/journey-figures.webp', cols: 4, rows: 2 },
   visitors: { src: './assets/sprites/scroll-visitors.webp', cols: 4, rows: 2 },
   kings: { src: './assets/sprites/four-kings.webp', cols: 2, rows: 2 },
@@ -119,18 +116,31 @@ const SHEET_META = {
 };
 
 /**
- * 根据当前所处境域与剧情进度，精准判定孙悟空的成长外观：
- * - 'wild'   : 仙石初生 / 花果山（衣不遮体野石猴，草叶裙、赤足、无金箍棒）
- * - 'ragged' : 孤筏渡海 / 三星洞（破衣烂衫求道猴，粗布补丁、草鞋、无金箍棒）
- * - 'armored': 龙宫夺棒后（披挂齐天大圣，扛如意金箍棒）
+ * 外观只跟随已完成的剧情成长，不由当前位置、战力或结局奖励解锁。
+ * 初生猴毛 → 入门布衣 → 学成青衫 → 天庭披甲；龙宫取棒独立判断。
  */
-export function getWukongForm(state, realmIndex = null) {
-  const idx = realmIndex !== null ? realmIndex : Math.floor(state.player.u);
-  if (idx <= 1 && !state.completed.dragon_palace) return 'wild';
-  if (idx <= 3 && !state.completed.dragon_palace) return 'ragged';
-  if (idx === 4 && !state.completed.dragon_palace) return 'ragged';
-  if (idx <= 1 && state.endingsSeen.length === 0) return 'wild';
-  return 'armored';
+export function getWukongAppearance(state, { sceneType = null, actionDone = false } = {}) {
+  const done = state.completed || {};
+  let row = done.dragon_palace && done.peach_garden ? 3 : done.bodhi || done.dragon_palace ? 2 : done.raft ? 1 : 0;
+  let hasRod = !!done.dragon_palace;
+
+  // 早期剧情重看采用当时的装束，不能把后期装备带回出世与拜师。
+  if (['stone_birth', 'waterfall', 'raft'].includes(sceneType)) {
+    row = 0;
+    hasRod = false;
+  } else if (sceneType === 'bodhi_knocks') {
+    row = actionDone ? 2 : 1;
+    hasRod = false;
+  } else if (sceneType === 'dragon_palace') {
+    row = 2;
+    hasRod = actionDone;
+  }
+
+  return { sheet: 'wukongGrowth', row, hasRod, stage: ['birth', 'disciple', 'trained', 'armored'][row] };
+}
+
+export function getWukongForm(state) {
+  return ['wild', 'ragged', 'trained', 'armored'][getWukongAppearance(state).row];
 }
 
 export class ArtAssets {

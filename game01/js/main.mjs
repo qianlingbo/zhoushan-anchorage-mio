@@ -3,11 +3,14 @@
  * 串联：封面、长卷引擎、镜头推拉、大屏剧场、动态配乐与同步歌词、金身血痂图鉴、四重开放结局
  */
 
-import { REALMS, CLUES, SCABS, MOVEMENTS, ENDINGS, TREASURES, POWER_RANKS } from './story-data.mjs?v=7';
+import { REALMS, CLUES, SCABS, MOVEMENTS, ENDINGS, TREASURES, POWER_RANKS } from './story-data.mjs?v=12';
 import { AudioDirector } from './audio-director.mjs?v=7';
-import { ArtAssets, ENTITY_SPRITES, getWukongForm } from './art-assets.mjs?v=7';
-import { ScrollRenderer } from './scroll-renderer.mjs?v=7';
-import { StageDirector } from './stage-director.mjs?v=7';
+import { ArtAssets, ENTITY_SPRITES, getWukongAppearance } from './art-assets.mjs?v=11';
+import { ScrollRenderer } from './scroll-renderer.mjs?v=11';
+import { StageDirector } from './stage-director.mjs?v=11';
+import { bindKeyboardControls } from './input-controls.mjs?v=8';
+import { bindScreenAccess } from './screen-access.mjs?v=8';
+import { smoothMoveVelocity } from './player-motion.mjs?v=9';
 
 const SAVE_KEY = 'xiyou-shie-scroll-v2';
 
@@ -174,7 +177,7 @@ class GameApp {
     this.state = this.loadState();
     this.audio = new AudioDirector();
     this.assets = new ArtAssets();
-    this.coverImgEntry = this.assets.loadImage('./assets/bg/cover.webp');
+    this.coverImgEntry = this.assets.loadImage('./assets/bg/ink-handscroll-v1.webp');
     this.assets.preloadAround(REALMS, 0);
     this.renderer = new ScrollRenderer(document.getElementById('scroll-canvas'), this.assets);
     this.stage = new StageDirector(this.audio, this.assets, {
@@ -202,6 +205,7 @@ class GameApp {
     this.cacheDom();
     this.buildMinimapNodes();
     this.bindEvents();
+    bindScreenAccess();
     this.initCoverCanvas();
     this.updateCoverButtons();
     this.syncHud();
@@ -272,6 +276,11 @@ class GameApp {
       if (!raw) return createDefaultState();
       const parsed = JSON.parse(raw);
       const base = createDefaultState();
+      const openedChestIds = new Set(
+        (Array.isArray(parsed.worldChests) ? parsed.worldChests : [])
+          .filter(chest => chest?.opened === true)
+          .map(chest => chest.id)
+      );
       return {
         ...base,
         ...parsed,
@@ -279,7 +288,7 @@ class GameApp {
         power: typeof parsed.power === 'number' ? parsed.power : 100,
         rankIndex: typeof parsed.rankIndex === 'number' ? parsed.rankIndex : 0,
         worldOrbs: base.worldOrbs,
-        worldChests: base.worldChests,
+        worldChests: base.worldChests.map(chest => ({ ...chest, opened: openedChestIds.has(chest.id) })),
         worldMobs: base.worldMobs,
         lootDrops: [],
         windWaves: [],
@@ -314,7 +323,7 @@ class GameApp {
   }
 
   updateCoverButtons() {
-    if (this.state.started && Object.keys(this.state.completed).length > 0) {
+    if (this.state.started) {
       this.elBtnContinue.classList.remove('hidden');
     } else {
       this.elBtnContinue.classList.add('hidden');
@@ -332,17 +341,29 @@ class GameApp {
     });
   }
 
-  bindEvents() {
-    // 封面按钮
-    this.elBtnStart.addEventListener('click', () => {
+  startFromCover(fresh) {
+    if (this.screen !== 'cover') return;
+    if (fresh || !this.state.started) {
       this.state = createDefaultState();
       this.state.started = true;
       this.saveState();
       this.enterPlay(true);
-    });
-    this.elBtnContinue.addEventListener('click', () => {
+    } else {
       this.enterPlay(false);
+    }
+  }
+
+  bindCoverEvents() {
+    this.elBtnStart.addEventListener('click', () => this.startFromCover(true));
+    this.elBtnContinue.addEventListener('click', () => this.startFromCover(false));
+    this.elCover.addEventListener('click', (event) => {
+      if (event.target.closest('button, a, input, select, textarea')) return;
+      this.startFromCover(false);
     });
+  }
+
+  bindEvents() {
+    this.bindCoverEvents();
 
     // 窗口缩放
     window.addEventListener('resize', () => {
@@ -350,31 +371,7 @@ class GameApp {
       if (this.stage.active) this.stage.resize();
     });
 
-    // 键盘控制
-    window.addEventListener('keydown', (e) => {
-      if (this.screen !== 'play' || this.stage.active || this.hasOpenModal()) return;
-      const k = e.key.toLowerCase();
-      this.keys[k] = true;
-      if (k === ' ' || k === 'arrowup' || k === 'w') {
-        e.preventDefault();
-        this.triggerJump();
-      } else if (k === 'q') {
-        this.toggleCloud();
-      } else if (k === 'j') {
-        this.triggerStrike();
-      } else if (k === 'r') {
-        this.triggerFlip();
-      } else if (k === 'f') {
-        this.triggerFireEye();
-      } else if (k === 'e') {
-        const near = this.getNearestRealm();
-        if (near) this.enterStageWithZoom(near);
-      }
-    });
-
-    window.addEventListener('keyup', (e) => {
-      this.keys[e.key.toLowerCase()] = false;
-    });
+    bindKeyboardControls(this);
 
     // 画布点击（点中人物/异象直接放大入画；点地面则步行/腾云前往）
     const canvas = this.renderer.canvas;
@@ -572,8 +569,7 @@ class GameApp {
   triggerStrike() {
     const p = this.state.player;
     if (p.strikeTimer > 0.12) return;
-    const form = getWukongForm(this.state);
-    const hasRod = form === 'armored';
+    const { hasRod } = getWukongAppearance(this.state);
 
     // 三段连招节奏：1横劈 → 2上挑 → 3旋棍暴长重击
     if (p.comboResetTimer > 0) {
@@ -599,7 +595,7 @@ class GameApp {
     this.renderer.addWorldBurst(
       strikeWorldX,
       floorY - this.renderer.height * (p.strikeCombo === 1 ? 0.14 : 0.08),
-      hasRod ? (p.strikeCombo === 2 ? '#ff9d42' : '#ffd97a') : '#cbeae4',
+      p.strikeCombo === 2 ? '#9e4632' : '#3e5146',
       p.strikeCombo === 2 ? 22 : 14
     );
 
@@ -792,6 +788,7 @@ class GameApp {
       }
     }
     this.syncHud();
+    this.saveState();
     return total;
   }
 
@@ -1200,7 +1197,7 @@ class GameApp {
     } else if (moveDir !== 0) {
       p.destU = null;
       p.facing = moveDir;
-      p.vx = moveDir * speed;
+      p.vx = smoothMoveVelocity(p.vx, moveDir * speed, dt);
     } else if (p.destU !== null) {
       const diff = p.destU - p.u;
       if (Math.abs(diff) < 0.015) {
@@ -1208,22 +1205,22 @@ class GameApp {
         p.vx = 0;
       } else {
         p.facing = diff > 0 ? 1 : -1;
-        p.vx = p.facing * speed;
+        p.vx = smoothMoveVelocity(p.vx, p.facing * speed, dt);
       }
     } else {
-      p.vx *= Math.pow(0.001, dt);
-      if (Math.abs(p.vx) < 0.004) p.vx = 0;
+      p.vx = smoothMoveVelocity(p.vx, 0, dt);
     }
 
     const inRaftRiver = !p.onCloud && p.u >= 2.06 && p.u <= 2.92;
     const riverCurrent = inRaftRiver ? -0.095 : 0; // 真实江水逆流：在雾江段不使劲划就会慢慢被急流冲退！
 
+    const previousU = p.u;
     p.u = Math.max(0.14, Math.min(REALMS.length - 0.14, p.u + (p.vx + riverCurrent) * dt));
     if (inRaftRiver && p.u < 2.07 && moveDir <= 0 && p.destU === null) {
       p.u = 2.07; // 退至渡口岸边即止，不会冲回上一境
     }
-    if (Math.abs(p.vx) > 0.01 && !p.onCloud) {
-      p.walkPhase += dt * (Math.abs(p.vx) * 28);
+    if (!p.onCloud && !inRaftRiver && p.jumpY <= 0 && !p.flipProgress) {
+      p.walkPhase += Math.abs(p.u - previousU) * 28;
     }
 
     // 跳跃物理
@@ -1297,11 +1294,12 @@ class GameApp {
     });
 
     // 法术栏状态（未夺棒前显示猴拳/竹篙，夺棒后升级为金箍横扫）
-    const form = getWukongForm(this.state);
+    const { hasRod } = getWukongAppearance(this.state);
     const strikeNameEl = this.elSpellStrike?.querySelector('.spell-name');
     if (strikeNameEl) {
       const inRaft = this.state.player.u >= 2.02 && this.state.player.u <= 2.98;
-      strikeNameEl.textContent = form === 'armored' ? '金箍横扫' : inRaft ? '竹篙破浪' : '猴拳破风';
+      strikeNameEl.textContent = hasRod ? '金箍横扫' : inRaft ? '竹篙破浪' : '猴拳破风';
+      this.elSpellStrike.title = `${strikeNameEl.textContent} (J)：${hasRod ? '挥棒' : inRaft ? '挥篙' : '挥拳'}互动`;
     }
     const cloudUnlocked = this.state.unlockedSpells.cloud || this.state.endingsSeen.length > 0;
     this.elSpellCloud.classList.toggle('locked', !cloudUnlocked);
@@ -1630,12 +1628,6 @@ class GameApp {
   initCoverCanvas() {
     this.coverCanvas = document.getElementById('cover-canvas');
     this.coverCtx = this.coverCanvas.getContext('2d');
-    this.coverSparks = Array.from({ length: 48 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      s: 1 + Math.random() * 2.5,
-      v: 0.02 + Math.random() * 0.06
-    }));
   }
 
   renderCoverCanvas(dt) {
@@ -1653,28 +1645,15 @@ class GameApp {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    // 原版绝美实绘封面底图 + 轻微呼吸推镜
+    ctx.fillStyle = '#eee5cf';
+    ctx.fillRect(0, 0, w, h);
+    // 横卷完整铺陈，人物不再作为巨幅写实海报压住山水。
     if (this.coverImgEntry && this.coverImgEntry.loaded) {
       const img = this.coverImgEntry.img;
-      const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight) * (1.04 + Math.sin(t * 0.3) * 0.015);
+      const scale = Math.max(w / img.naturalWidth, h * 0.75 / img.naturalHeight);
       const dw = img.naturalWidth * scale;
       const dh = img.naturalHeight * scale;
-      ctx.drawImage(img, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
-      ctx.fillStyle = 'rgba(10, 12, 16, 0.36)';
-      ctx.fillRect(0, 0, w, h);
-    }
-
-    // 上升金尘
-    for (const sp of this.coverSparks) {
-      sp.y -= sp.v * dt;
-      if (sp.y < -0.05) {
-        sp.y = 1.05;
-        sp.x = Math.random();
-      }
-      ctx.fillStyle = 'rgba(255, 224, 148, 0.72)';
-      ctx.beginPath();
-      ctx.arc(sp.x * w, sp.y * h, sp.s, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.drawImage(img, (w - dw) * 0.5 + Math.sin(t * 0.12) * 6, h - dh, dw, dh);
     }
     ctx.restore();
   }

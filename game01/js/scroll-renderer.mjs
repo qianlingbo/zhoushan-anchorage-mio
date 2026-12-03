@@ -7,9 +7,13 @@
  * - 全卷贯穿「幕后注视与操控」悬疑伏笔（云端巨瞳、命运金丝、各境隐藏破绽）
  */
 
-import { REALMS } from './story-data.mjs?v=7';
-import { REALM_ART, ENTITY_SPRITES, getWukongForm } from './art-assets.mjs?v=7';
+import { REALMS } from './story-data.mjs?v=12';
+import { ENTITY_SPRITES, getWukongAppearance } from './art-assets.mjs?v=11';
 import { drawCloudMount } from './characters.mjs?v=7';
+import { getStridePose } from './player-motion.mjs?v=9';
+import { drawInkLandscape } from './ink-landscape.mjs?v=10';
+import { drawInkStrike } from './ink-combat.mjs?v=10';
+import { drawInkBirthStone } from './stage-director.mjs?v=11';
 
 function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
@@ -39,14 +43,7 @@ export class ScrollRenderer {
     this.zoomFocusX = 0.5;
     this.zoomFocusY = 0.65;
 
-    this.particles = Array.from({ length: 76 }, (_, i) => ({
-      x: Math.random(),
-      y: Math.random(),
-      size: 1.6 + Math.random() * 3.0,
-      speedX: (Math.random() - 0.5) * 0.035,
-      speedY: 0.03 + Math.random() * 0.075,
-      phase: i * 0.77
-    }));
+    this.weatherLayers = new Map();
 
     // 东海龙宫游动灵鲤群与吐出的泡泡
     this.dragonFish = Array.from({ length: 7 }, (_, i) => ({
@@ -92,7 +89,7 @@ export class ScrollRenderer {
         life: 0.45 + Math.random() * 0.45,
         maxLife: 0.9,
         size: 2 + Math.random() * 3.5,
-        color
+        color: i % 5 === 0 ? '#a34d37' : '#405448'
       });
     }
   }
@@ -150,10 +147,10 @@ export class ScrollRenderer {
     for (let i = this.entityHitboxes.length - 1; i >= 0; i--) {
       const box = this.entityHitboxes[i];
       if (
-        clientX >= box.x - box.w * 0.55 &&
-        clientX <= box.x + box.w * 0.55 &&
-        clientY >= box.y - box.h * 1.12 &&
-        clientY <= box.y + 22
+        clientX >= box.left &&
+        clientX <= box.right &&
+        clientY >= box.top &&
+        clientY <= box.bottom
       ) {
         return box.realm;
       }
@@ -186,7 +183,7 @@ export class ScrollRenderer {
     this.cameraX += (targetCamX - this.cameraX) * Math.min(1, dt * 8.0);
 
     const centerIdx = clamp(Math.floor(this.worldXToU(this.cameraX + w * 0.5)), 0, REALMS.length - 1);
-    this.assets.preloadAround(REALMS, centerIdx);
+    // 山水由连续墨稿绘成，不再预载旧版写实境域背景。
 
     // 雾江风雨偶发闪电（照亮云端幕后巨手）
     if (centerIdx === 2 || centerIdx === 10) {
@@ -248,50 +245,14 @@ export class ScrollRenderer {
   drawWorldScene(ctx, state, centerIdx, time, dt) {
     const { width: w, height: h, cameraX } = this;
     const floorY = this.getGroundY(0, h);
-    const activeRealm = REALMS[centerIdx] || REALMS[0];
-
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
-    bgGrad.addColorStop(0, activeRealm.palette.skyTop);
-    bgGrad.addColorStop(0.6, activeRealm.palette.skyMid);
-    bgGrad.addColorStop(1, activeRealm.palette.ground);
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, w, h);
+    this.drawLandscapeBackground(ctx, w, h);
 
     // 1. 绘制可见境域实绘长卷画幅
     const startIdx = clamp(Math.floor(cameraX / this.segmentWidth) - 1, 0, REALMS.length - 1);
     const endIdx = clamp(Math.ceil((cameraX + w) / this.segmentWidth) + 1, 0, REALMS.length - 1);
-    const overlap = this.segmentWidth * 0.16;
-
-    for (let i = startIdx; i <= endIdx; i++) {
-      const realm = REALMS[i];
-      const art = REALM_ART[realm.id];
-      const panel = i === 0 ? this.assets.getRealmBg(realm.id) : this.assets.getFeatheredPanel(realm.id);
-      const panelX = i * this.segmentWidth - cameraX - (i === 0 ? 0 : overlap * 0.5);
-      const drawW = this.segmentWidth + (i === 0 ? overlap * 0.5 : overlap);
-
-      if (panel) {
-        const aspect = (panel.width || panel.naturalWidth) / (panel.height || panel.naturalHeight);
-        const ground = art?.ground ?? 0.79;
-        const minHForTop = floorY / ground;
-        const minHForBot = (h - floorY) / Math.max(0.12, 1 - ground);
-        const drawH = Math.max(drawW / aspect, h, minHForTop, minHForBot);
-        const actualW = Math.max(drawW, drawH * aspect);
-        const dx = panelX - (actualW - drawW) * 0.5;
-        const dy = floorY - drawH * ground;
-
-        ctx.drawImage(panel, dx, dy, actualW, drawH);
-
-        if (art?.tint) {
-          ctx.fillStyle = art.tint;
-          ctx.fillRect(panelX, 0, drawW, h);
-        }
-      }
-
-      this.drawRealmAmbientAccents(ctx, realm, i * this.segmentWidth - cameraX, floorY, time, dt, state);
-    }
 
     // 1.5 全卷贯穿的【幕后注视与操控】伏笔暗层（云端天瞳、命运金丝、闪电巨手）
-    this.drawWatcherForeshadowing(ctx, w, h, state, time);
+    if (state.player.fireEyeTimer > 0) this.drawWatcherForeshadowing(ctx, w, h, state, time);
 
     // 2. 柔和踏道光影带（在雾江段转为翻涌江水波纹）
     const pathGrad = ctx.createLinearGradient(0, floorY - 18, 0, floorY + 26);
@@ -340,8 +301,8 @@ export class ScrollRenderer {
       if (near || hovered) {
         const pulse = 0.5 + 0.5 * Math.sin(time * 4.5);
         ctx.save();
-        ctx.strokeStyle = `rgba(244, 211, 138, ${0.42 + pulse * 0.42})`;
-        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = `rgba(148, 68, 47, ${0.3 + pulse * 0.24})`;
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.ellipse(ex, floorY, baseH * (0.34 + pulse * 0.06), Math.max(8, baseH * 0.07), 0, 0, Math.PI * 2);
         ctx.stroke();
@@ -353,16 +314,22 @@ export class ScrollRenderer {
         const cx = ex + baseH * comp.offsetX;
         const ch = h * comp.scale * breathe;
         const isGoldenMirror = realm.id === 'lingshan';
-        const isPillar = realm.id === 'dragon_palace';
-        this.assets.drawSprite(ctx, comp.sheet, comp.col, comp.row, cx, floorY, ch, {
+        const companionDrawn = this.assets.drawSprite(ctx, comp.sheet, comp.col, comp.row, cx, floorY, ch, {
           flip: comp.flip,
           alpha: isGoldenMirror ? 0.86 + Math.sin(time * 2.5) * 0.1 : 0.98,
-          glowColor: isPillar
-            ? 'rgba(255, 218, 118, 0.88)'
-            : isGoldenMirror
-              ? 'rgba(232, 62, 42, 0.65)'
-              : null
+          glowColor: null
         });
+        if (companionDrawn) {
+          const crop = this.assets.sheets[comp.sheet]?.crops?.[comp.row]?.[comp.col];
+          const companionW = crop ? ch * crop.sw / crop.sh : ch * 0.78;
+          this.entityHitboxes.push({
+            realm,
+            left: cx - companionW * 0.55,
+            right: cx + companionW * 0.55,
+            top: floorY - ch * 1.12,
+            bottom: floorY + 22
+          });
+        }
       }
 
       if (spec) {
@@ -372,33 +339,29 @@ export class ScrollRenderer {
         const ghostFlicker = isWhiteBone && (fireEye || near) && Math.sin(time * 7.5) > 0.15;
         const inkGlitch = isOldMonkey && pokeActive ? Math.sin(time * 45) * 6 : 0;
 
-        this.assets.drawSprite(ctx, spec.sheet, spec.col, spec.row, ex + inkGlitch, ey, baseH, {
+        if (realm.npc.type === 'stone') {
+          drawInkBirthStone(ctx, ex, ey, baseH * 1.2, completed ? 0.45 : 0);
+        } else this.assets.drawSprite(ctx, spec.sheet, spec.col, spec.row, ex + inkGlitch, ey, baseH, {
           flip: spec.flip,
           alpha: ghostFlicker ? 0.54 : isOldMonkey && pokeActive ? 0.72 : 1,
-          glowColor:
-            ghostFlicker
-              ? 'rgba(227, 75, 59, 0.9)'
-              : fireEye && realm.stage.clueId
-                ? 'rgba(103, 212, 203, 0.85)'
-                : near || hovered
-                  ? 'rgba(244, 211, 138, 0.58)'
-                  : null,
+          glowColor: null,
           shadow: !spec.floatY && realm.id !== 'raft'
         });
       }
 
       this.entityHitboxes.push({
         realm,
-        x: ex,
-        y: ey,
-        w: Math.max(104, baseH * 0.78),
-        h: Math.max(120, baseH)
+        left: ex - Math.max(104, baseH * 0.78) * 0.55,
+        right: ex + Math.max(104, baseH * 0.78) * 0.55,
+        top: ey - Math.max(120, baseH) * 1.12,
+        bottom: ey + 22
       });
 
       const pokeBubble = state.pokeBubbles?.[realm.id];
-      const bubbleText = pokeBubble && pokeBubble.timer > 0 ? pokeBubble.text : near && spec?.greet ? spec.greet : null;
+      const bubbleText = pokeBubble && pokeBubble.timer > 0 ? pokeBubble.text : hovered && spec?.greet ? spec.greet : null;
       const labelTop = ey - baseH - 8;
-      this.drawEntityLabel(ctx, ex, labelTop, realm, completed, near || hovered, state);
+      const labelBounds = this.drawEntityLabel(ctx, ex, labelTop, realm, completed, near || hovered, state);
+      this.entityHitboxes.push({ realm, ...labelBounds });
       if (bubbleText) {
         this.drawSpeechBubble(ctx, ex, Math.max(122, labelTop - 34), bubbleText, !!(pokeBubble && pokeBubble.timer > 0));
       }
@@ -415,8 +378,15 @@ export class ScrollRenderer {
     // 4.5 互动特效粒子与浮动文字
     this.drawInteractiveEffects(ctx, dt);
 
-    // 5. 境域天气粒子（雾江段额外叠加斜风细雨与浪花！）
-    this.drawWeatherParticles(ctx, w, h, activeRealm.id === 'raft' ? 'storm_rain' : activeRealm.palette.weather, activeRealm.palette.accent, time, dt);
+    // 5. 边界两侧的天气交叉淡化；跳转时也保留上一境的短暂余韵。
+    this.drawWeatherParticles(ctx, w, h, state.player.u, time, dt);
+  }
+
+  drawLandscapeBackground(ctx, w, h) {
+    const painting = this.assets.loadImage('./assets/bg/ink-handscroll-v1.webp');
+    drawInkLandscape(ctx, { width: w, height: h, cameraX: this.cameraX,
+      segmentWidth: this.segmentWidth, realms: REALMS,
+      painting: painting?.loaded ? painting.img : null });
   }
 
   /**
@@ -684,7 +654,7 @@ export class ScrollRenderer {
     const moving = Math.abs(p.vx) > 0.008;
     const onCloud = cloudBlend > 0.05;
     const inRaftRiver = !onCloud && p.u >= 2.02 && p.u <= 2.98;
-    const form = getWukongForm(state);
+    const appearance = getWukongAppearance(state);
 
     // 自然弹性翻跟斗计算（告别僵尸原地硬旋转！）
     let flipLift = 0;
@@ -721,11 +691,12 @@ export class ScrollRenderer {
 
     const raftSway = inRaftRiver ? Math.sin(time * 3.2) * 7 : 0;
     const wy = floorY - p.jumpY * h - cloudLift - flipLift + raftSway;
-    const targetH = h * this.getWukongScale(p.u);
+    const targetH = h * this.getWukongScale(p.u) * 0.76;
+    const stride = getStridePose(p, targetH);
     const bob = onCloud
       ? Math.sin(time * 4.2) * 6
-      : moving && !isAerialFlip
-        ? -Math.abs(Math.sin(p.walkPhase)) * 5
+      : moving && !inRaftRiver
+        ? stride.bob
         : 0;
 
     // 1. 筋斗云底座
@@ -763,22 +734,9 @@ export class ScrollRenderer {
     }
 
     // 3. 选择当前成长阶段的贴图与动作帧
-    let sheetKey = 'journey';
-    let frameCol = 0;
-    let frameRow = 0;
-    if (form === 'wild') {
-      sheetKey = 'wukongEarly';
-      frameRow = 0;
-      frameCol = moving || isAerialFlip || p.jumpY > 0.01 ? 1 : 0;
-    } else if (form === 'ragged') {
-      sheetKey = 'wukongEarly';
-      frameRow = 1;
-      frameCol = moving || isAerialFlip || p.jumpY > 0.01 || inRaftRiver ? 1 : 0;
-    } else {
-      sheetKey = 'journey';
-      frameRow = 0;
-      frameCol = onCloud || isAerialFlip ? 1 : moving ? 1 + (Math.floor(p.walkPhase * 1.15) % 3) : 0;
-    }
+    const sheetKey = appearance.sheet;
+    const frameRow = appearance.row;
+    const frameCol = onCloud || isAerialFlip ? 1 : moving ? stride.frame : 0;
 
     // 4. 翻跟斗时的丝滑风轮轨迹与三层渐变残影
     if (isAerialFlip) {
@@ -803,8 +761,8 @@ export class ScrollRenderer {
       }
       // 灵动风弧光环
       ctx.save();
-      ctx.strokeStyle = 'rgba(255, 232, 152, 0.65)';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(69, 91, 77, 0.45)';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(wx, wy - targetH * 0.48, targetH * 0.46, flipRot, flipRot + Math.PI * 1.25);
       ctx.stroke();
@@ -825,25 +783,34 @@ export class ScrollRenderer {
       scaleY *= 1 - 0.06 * impulse;
     }
 
+    // 接触影留在地面，起跳时收窄变淡，不跟着人物上下漂浮。
+    if (!onCloud && !inRaftRiver) {
+      const lift = Math.max(0, p.jumpY * h + flipLift);
+      const shadowScale = Math.max(0.45, 1 - lift / (targetH * 1.5));
+      ctx.save();
+      ctx.fillStyle = `rgba(10, 12, 16, ${0.26 * shadowScale})`;
+      ctx.beginPath();
+      ctx.ellipse(wx, floorY - 2, targetH * 0.17 * shadowScale, Math.max(3, targetH * 0.025) * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    if (appearance.hasRod && p.strikeTimer <= 0) {
+      this.assets.drawSprite(ctx, 'dragonProps', 1, 0, wx - p.facing * targetH * 0.1, wy + bob, targetH * 1.12, {
+        rotate: -p.facing * 0.25, shadow: false
+      });
+    }
     const drawn = this.assets.drawSprite(ctx, sheetKey, frameCol, frameRow, wx + strikeLungeX, wy + bob, targetH, {
       flip: p.facing < 0,
-      rotate: flipRot + strikeTilt,
+      rotate: flipRot + strikeTilt + (inRaftRiver ? 0 : stride.lean),
       scaleX,
       scaleY,
-      glowColor:
-        p.strikeTimer > 0
-          ? 'rgba(255, 214, 102, 0.92)'
-          : p.fireEyeTimer > 0
-            ? 'rgba(255, 118, 42, 0.85)'
-            : onCloud
-              ? 'rgba(248, 224, 152, 0.55)'
-              : null,
-      shadow: !onCloud && !inRaftRiver && !isAerialFlip
+      glowColor: null,
+      shadow: false
     });
 
     // 金箍棒实体挥舞动画（三段连招：横劈暴长 / 反挑撩云 / 旋风如意突刺！）
     if (p.strikeTimer > 0) {
-      this.drawAnimatedWeaponStrike(ctx, wx + strikeLungeX, wy + bob, targetH, p, form, inRaftRiver, strikeRatio);
+      this.drawAnimatedWeaponStrike(ctx, wx + strikeLungeX, wy + bob, targetH, p, appearance.hasRod, inRaftRiver, strikeRatio);
     }
 
     if (!drawn) {
@@ -857,11 +824,11 @@ export class ScrollRenderer {
   /**
    * 绘制真实的金箍棒挥舞动作（带实体盘龙金箍棒旋转/如意变长/三层残影/金红破风刀气）
    */
-  drawAnimatedWeaponStrike(ctx, wx, wy, targetH, p, form, inRaftRiver, sp) {
-    const hasRod = form === 'armored';
+  drawAnimatedWeaponStrike(ctx, wx, wy, targetH, p, hasRod, inRaftRiver, sp) {
     const easeOut = 1 - Math.pow(1 - sp, 3);
     const pivotX = wx + p.facing * targetH * 0.16;
     const pivotY = wy - targetH * 0.52;
+    drawInkStrike(ctx, pivotX, pivotY, targetH, p.facing, sp, p.strikeCombo || 0, hasRod);
 
     if (!hasRod) {
       // 未获金箍棒：猴拳破风气浪 或 雾江竹篙猛挑水花
@@ -869,14 +836,12 @@ export class ScrollRenderer {
       ctx.translate(pivotX + p.facing * targetH * 0.24, pivotY);
       ctx.scale(p.facing, 1);
       const r = targetH * (0.36 + easeOut * 0.34);
-      ctx.strokeStyle = inRaftRiver
-        ? `rgba(205, 242, 250, ${(1 - sp * 0.82).toFixed(2)})`
-        : `rgba(235, 245, 232, ${(1 - sp * 0.82).toFixed(2)})`;
-      ctx.lineWidth = 6 * (1 - sp * 0.55);
+      ctx.strokeStyle = `rgba(73, 94, 80, ${(0.45 * (1 - sp)).toFixed(2)})`;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(0, 0, r, -0.95, 0.95);
       ctx.stroke();
-      ctx.lineWidth = 3 * (1 - sp * 0.6);
+      ctx.lineWidth = 0.8;
       ctx.beginPath();
       ctx.arc(targetH * 0.12, 0, r * 0.72, -0.7, 0.7);
       ctx.stroke();
@@ -924,8 +889,7 @@ export class ScrollRenderer {
       const rodW = Math.max(11, targetH * 0.115);
 
       if (crop) {
-        ctx.shadowColor = combo === 2 ? '#ff7a30' : '#ffd573';
-        ctx.shadowBlur = alpha > 0.7 ? 20 : 10;
+        ctx.shadowBlur = 0;
         ctx.drawImage(
           sheet.img,
           crop.sx,
@@ -947,54 +911,7 @@ export class ScrollRenderer {
       ctx.restore();
     };
 
-    // 1. 绚烂金红挥棒扇面刀气（紧贴金箍棒真实挥扫半径！）
-    ctx.save();
-    ctx.translate(pivotX, pivotY);
-    ctx.scale(p.facing, 1);
     const curAng = angleAt(easeOut);
-    const prevAng = angleAt(Math.max(0, easeOut - 0.32));
-    const sweepR = rodLen * (1 - anchorRatio) * 0.92;
-
-    if (combo === 2 && sp >= 0.52) {
-      // 如意突刺冲击波锥形金光！
-      const thrustT = (sp - 0.52) / 0.48;
-      const g = ctx.createLinearGradient(0, 0, sweepR + thrustOffset + 40, 0);
-      g.addColorStop(0, 'rgba(255, 224, 130, 0)');
-      g.addColorStop(0.55, `rgba(255, 198, 86, ${(0.55 * (1 - thrustT * 0.7)).toFixed(2)})`);
-      g.addColorStop(1, `rgba(255, 108, 42, ${(0.85 * (1 - thrustT * 0.75)).toFixed(2)})`);
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.moveTo(0, -14);
-      ctx.lineTo(sweepR + thrustOffset + 45, 0);
-      ctx.lineTo(0, 14);
-      ctx.closePath();
-      ctx.fill();
-
-      // 棒尖扩开金色气环
-      ctx.strokeStyle = `rgba(255, 232, 148, ${(1 - thrustT).toFixed(2)})`;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.ellipse(sweepR * 0.65 + thrustOffset, 0, 14 + thrustT * 24, 28 + thrustT * 42, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    } else {
-      const startA = Math.min(curAng, prevAng) - Math.PI * 0.5;
-      const endA = Math.max(curAng, prevAng) - Math.PI * 0.5;
-      ctx.strokeStyle = `rgba(255, 226, 132, ${(0.82 * (1 - sp * 0.55)).toFixed(2)})`;
-      ctx.lineWidth = 14 * (1 - sp * 0.45);
-      ctx.lineCap = 'round';
-      ctx.shadowColor = '#f59c2f';
-      ctx.shadowBlur = 18;
-      ctx.beginPath();
-      ctx.arc(0, 0, sweepR, startA, endA);
-      ctx.stroke();
-
-      ctx.strokeStyle = `rgba(227, 75, 42, ${(0.6 * (1 - sp * 0.55)).toFixed(2)})`;
-      ctx.lineWidth = 6 * (1 - sp * 0.45);
-      ctx.beginPath();
-      ctx.arc(0, 0, sweepR * 0.84, startA, endA);
-      ctx.stroke();
-    }
-    ctx.restore();
 
     // 2. 三层实体金箍棒动态残影 + 主体实绘金箍棒！
     if (!(combo === 2 && sp >= 0.52)) {
@@ -1013,25 +930,26 @@ export class ScrollRenderer {
     const text = completed ? `${realm.npc.name} · 已入卷` : `${realm.npc.name} · 点击展开`;
     const tw = ctx.measureText(text).width + 24;
 
-    ctx.fillStyle = active ? 'rgba(20, 16, 12, 0.92)' : 'rgba(14, 18, 22, 0.76)';
-    ctx.strokeStyle = active ? '#f4d38a' : completed ? 'rgba(216, 169, 78, 0.4)' : 'rgba(235, 226, 206, 0.32)';
-    ctx.lineWidth = active ? 1.6 : 1;
+    ctx.fillStyle = 'rgba(242, 233, 211, 0.92)';
+    ctx.strokeStyle = active ? '#984630' : 'rgba(82, 94, 72, 0.42)';
+    ctx.lineWidth = active ? 1.2 : 0.6;
     ctx.beginPath();
-    ctx.roundRect(x - tw * 0.5, labelY - 14, tw, 26, 13);
+    ctx.roundRect(x - tw * 0.5, labelY - 14, tw, 26, 1);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = active ? '#ffe8ad' : completed ? '#d3c5a8' : '#f3ebda';
+    ctx.fillStyle = active ? '#8b3c2c' : '#3c4c40';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, x, labelY - 1);
 
     if (state.player.fireEyeTimer > 0 && realm.stage.clueId && !state.clues.includes(realm.stage.clueId)) {
-      ctx.fillStyle = '#7ee3da';
+      ctx.fillStyle = '#8b3c2c';
       ctx.font = '700 12px "Noto Serif SC", serif';
       ctx.fillText('✦ 窥见画外墨痕', x, labelY - 27);
     }
     ctx.restore();
+    return { left: x - tw * 0.5, right: x + tw * 0.5, top: labelY - 14, bottom: labelY + 12 };
   }
 
   drawSpeechBubble(ctx, x, y, text, isPoke) {
@@ -1043,11 +961,11 @@ export class ScrollRenderer {
     const bx = clamp(x, tw * 0.5 + 16, this.width - tw * 0.5 - 16);
     const by = Math.max(106, y);
 
-    ctx.fillStyle = isPoke ? 'rgba(56, 18, 16, 0.94)' : 'rgba(245, 238, 222, 0.94)';
-    ctx.strokeStyle = isPoke ? '#f4b860' : 'rgba(130, 92, 42, 0.55)';
+    ctx.fillStyle = 'rgba(245, 238, 222, 0.94)';
+    ctx.strokeStyle = isPoke ? '#9e4c37' : 'rgba(85, 103, 82, 0.55)';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.roundRect(bx - tw * 0.5, by - 16, tw, 30, 14);
+    ctx.roundRect(bx - tw * 0.5, by - 16, tw, 30, 2);
     ctx.fill();
     ctx.stroke();
 
@@ -1058,7 +976,7 @@ export class ScrollRenderer {
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = isPoke ? '#ffebb8' : '#241d17';
+    ctx.fillStyle = isPoke ? '#8b3c2c' : '#354739';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(display, bx, by - 1);
@@ -1187,9 +1105,9 @@ export class ScrollRenderer {
         ctx.scale(wv.dir, 1);
         ctx.globalAlpha = Math.min(1, wv.life * 2);
         const wg = ctx.createLinearGradient(-40, 0, 55, 0);
-        wg.addColorStop(0, 'rgba(255, 198, 72, 0)');
-        wg.addColorStop(0.6, 'rgba(255, 218, 118, 0.72)');
-        wg.addColorStop(1, 'rgba(255, 118, 42, 0.92)');
+        wg.addColorStop(0, 'rgba(53, 74, 62, 0)');
+        wg.addColorStop(0.6, 'rgba(53, 74, 62, 0.52)');
+        wg.addColorStop(1, 'rgba(148, 66, 45, 0.75)');
         ctx.strokeStyle = wg;
         ctx.lineWidth = 10;
         ctx.beginPath();
@@ -1253,8 +1171,8 @@ export class ScrollRenderer {
           ctx.globalAlpha = Math.max(0, mob.flyTimer);
         }
         const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 28);
-        g.addColorStop(0, mob.kind === 'bone' ? 'rgba(220, 230, 240, 0.92)' : 'rgba(255, 118, 42, 0.92)');
-        g.addColorStop(0.55, mob.kind === 'bone' ? 'rgba(110, 125, 140, 0.42)' : 'rgba(190, 32, 20, 0.45)');
+        g.addColorStop(0, mob.kind === 'bone' ? 'rgba(82, 95, 80, 0.8)' : 'rgba(151, 76, 48, 0.8)');
+        g.addColorStop(0.55, mob.kind === 'bone' ? 'rgba(82, 95, 80, 0.28)' : 'rgba(151, 76, 48, 0.28)');
         g.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = g;
         ctx.beginPath();
@@ -1301,17 +1219,63 @@ export class ScrollRenderer {
       }
       ft.y -= 34 * dt;
       ctx.globalAlpha = Math.min(1, ft.life / (ft.maxLife * 0.5));
-      ctx.fillStyle = ft.color;
-      ctx.shadowColor = 'rgba(0,0,0,0.85)';
-      ctx.shadowBlur = 8;
+      ctx.fillStyle = '#923e2e';
+      ctx.shadowColor = '#f1e6cb';
+      ctx.shadowBlur = 3;
       ctx.fillText(ft.text, ft.wx - this.cameraX, ft.y);
     }
     ctx.restore();
   }
 
-  drawWeatherParticles(ctx, w, h, weather, accent, time, dt) {
+  getWeatherTargets(u) {
+    const position = clamp(u, 0, REALMS.length - 0.001);
+    const index = Math.floor(position);
+    const fraction = position - index;
+    if (fraction < 0.15 && index > 0) {
+      const blend = smoothstep((fraction + 0.15) / 0.3);
+      return [{ realm: REALMS[index - 1], weight: 1 - blend }, { realm: REALMS[index], weight: blend }];
+    }
+    if (fraction > 0.85 && index < REALMS.length - 1) {
+      const blend = smoothstep((fraction - 0.85) / 0.3);
+      return [{ realm: REALMS[index], weight: 1 - blend }, { realm: REALMS[index + 1], weight: blend }];
+    }
+    return [{ realm: REALMS[index], weight: 1 }];
+  }
+
+  drawWeatherParticles(ctx, w, h, u, time, dt) {
+    this.weatherLayers ||= new Map();
+    const targets = this.getWeatherTargets(u);
+    const firstFrame = this.weatherLayers.size === 0;
+    for (const { realm, weight } of targets) {
+      if (this.weatherLayers.has(realm.id)) continue;
+      // 每境最多 76 个粒子；池只以十四境的固定 ID 为键，不随往返累积。
+      this.weatherLayers.set(realm.id, {
+        realm,
+        weight: firstFrame ? weight : 0,
+        particles: Array.from({ length: 76 }, (_, i) => ({
+          x: Math.random(), y: Math.random(), size: 1.6 + Math.random() * 3,
+          speedX: (Math.random() - 0.5) * 0.035,
+          speedY: 0.03 + Math.random() * 0.075, phase: i * 0.77
+        }))
+      });
+    }
+    const fade = 1 - Math.exp(-Math.max(0, dt) * 6);
+    for (const [id, layer] of this.weatherLayers) {
+      const target = targets.find(item => item.realm.id === id)?.weight || 0;
+      layer.weight += (target - layer.weight) * fade;
+      if (!target && layer.weight < 0.001) {
+        this.weatherLayers.delete(id);
+        continue;
+      }
+      const weather = layer.realm.id === 'raft' ? 'storm_rain' : layer.realm.palette.weather;
+      this.drawWeatherLayer(ctx, w, h, weather, layer.realm.palette.accent, time, dt, layer.particles, layer.weight);
+    }
+  }
+
+  drawWeatherLayer(ctx, w, h, weather, accent, time, dt, particles, opacity) {
     ctx.save();
-    for (const p of this.particles) {
+    ctx.globalAlpha = opacity;
+    for (const p of particles) {
       if (weather === 'bubbles' || weather === 'embers' || weather === 'lanterns' || weather === 'sparks') {
         p.y -= p.speedY * dt * 1.45;
         p.x += Math.sin(time * 2 + p.phase) * 0.014 * dt;
@@ -1336,14 +1300,14 @@ export class ScrollRenderer {
       const py = p.y * h;
 
       if (weather === 'storm_rain') {
-        ctx.strokeStyle = 'rgba(218, 236, 245, 0.48)';
+        ctx.strokeStyle = 'rgba(64, 88, 72, 0.32)';
         ctx.lineWidth = 1.3;
         ctx.beginPath();
         ctx.moveTo(px, py);
         ctx.lineTo(px - 11, py + 24);
         ctx.stroke();
       } else if (weather === 'rain') {
-        ctx.strokeStyle = 'rgba(220, 232, 238, 0.36)';
+        ctx.strokeStyle = 'rgba(64, 88, 72, 0.24)';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(px, py);
@@ -1355,13 +1319,13 @@ export class ScrollRenderer {
         ctx.arc(px, py, p.size * 0.9, 0, Math.PI * 2);
         ctx.fill();
       } else if (weather === 'bubbles') {
-        ctx.strokeStyle = 'rgba(155, 242, 236, 0.48)';
+        ctx.strokeStyle = 'rgba(70, 109, 95, 0.36)';
         ctx.lineWidth = 1.1;
         ctx.beginPath();
         ctx.arc(px, py, p.size * 1.45, 0, Math.PI * 2);
         ctx.stroke();
       } else if (weather === 'embers' || weather === 'sparks') {
-        ctx.fillStyle = weather === 'embers' ? 'rgba(255, 118, 42, 0.78)' : 'rgba(255, 224, 134, 0.78)';
+        ctx.fillStyle = weather === 'embers' ? 'rgba(157, 78, 48, 0.55)' : 'rgba(109, 119, 84, 0.4)';
         ctx.beginPath();
         ctx.arc(px, py, p.size * 0.85, 0, Math.PI * 2);
         ctx.fill();
@@ -1372,11 +1336,11 @@ export class ScrollRenderer {
         ctx.fill();
       } else {
         ctx.fillStyle = accent;
-        ctx.globalAlpha = 0.28;
+        ctx.globalAlpha = 0.28 * opacity;
         ctx.beginPath();
         ctx.arc(px, py, p.size * 1.05, 0, Math.PI * 2);
         ctx.fill();
-        ctx.globalAlpha = 1;
+        ctx.globalAlpha = opacity;
       }
     }
     ctx.restore();
@@ -1413,7 +1377,7 @@ export class ScrollRenderer {
     ctx.save();
     const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.38, w * 0.5, h * 0.5, Math.max(w, h) * 0.74);
     vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(8, 10, 14, 0.42)');
+    vig.addColorStop(1, 'rgba(147, 119, 74, 0.1)');
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, w, h);
 
@@ -1426,9 +1390,9 @@ export class ScrollRenderer {
       ctx.fillRect(0, 0, w, h);
     }
 
-    ctx.fillStyle = 'rgba(216, 169, 78, 0.26)';
-    ctx.fillRect(0, 0, w, 2);
-    ctx.fillRect(0, h - 2, w, 2);
+    ctx.strokeStyle = 'rgba(102, 89, 58, 0.36)';
+    ctx.lineWidth = 0.7;
+    ctx.strokeRect(21, 21, w - 42, h - 42);
     ctx.restore();
   }
 }

@@ -9,7 +9,10 @@
  * - scab_peel   : 直接点击斗战胜佛身上甲片剥金见血（灵山真相）
  */
 
-import { ENTITY_SPRITES, getWukongForm } from './art-assets.mjs?v=7';
+import { ENTITY_SPRITES, getWukongAppearance } from './art-assets.mjs?v=11';
+import { drawInkLandscape } from './ink-landscape.mjs?v=10';
+import { drawInkStrike } from './ink-combat.mjs?v=10';
+import { createFateEmotion, triggerDefiance, updateFateEmotion, getEmotionPose, drawFateEmotion } from './fate-emotion.mjs?v=11';
 
 const SCENE_MODE_MAP = {
   stone_birth: 'timing_ring',
@@ -23,6 +26,61 @@ const SCENE_MODE_MAP = {
   white_bone_split: 'lens_reveal',
   lingshan_finale: 'scab_peel'
 };
+
+// size 为石身高度，x/y 为落脚点；裂石仍沿原有出世进度分向两边。
+export function drawInkBirthStone(ctx, x, y, size, split = 0) {
+  const opening = Math.max(0, Math.min(1, split));
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.translate(x + side * opening * size * 0.9, y - Math.sin(opening * Math.PI) * size * 0.26);
+    ctx.rotate(side * opening * 0.3);
+    ctx.scale(side * size, size);
+    const silhouette = () => {
+      ctx.beginPath();
+      ctx.moveTo(-0.012, 0);
+      ctx.bezierCurveTo(0.17, 0.015, 0.30, -0.015, 0.37, -0.08);
+      ctx.lineTo(0.32, -0.20); ctx.lineTo(0.41, -0.32);
+      ctx.bezierCurveTo(0.43, -0.45, 0.36, -0.49, 0.34, -0.60);
+      ctx.lineTo(0.28, -0.66); ctx.lineTo(0.29, -0.77);
+      ctx.bezierCurveTo(0.23, -0.85, 0.24, -0.91, 0.13, -0.96);
+      ctx.lineTo(0.09, side < 0 ? -1.035 : -1.005);
+      ctx.lineTo(0, -1); ctx.lineTo(0.027, -0.83);
+      ctx.lineTo(-0.018, -0.69); ctx.lineTo(0.026, -0.52);
+      ctx.lineTo(-0.016, -0.35); ctx.lineTo(0.015, -0.18);
+      ctx.closePath();
+    };
+    silhouette();
+    ctx.fillStyle = side < 0 ? '#999a7f' : '#b5ae8c';
+    ctx.fill();
+    ctx.save(); ctx.clip();
+    // 淡赭与石绿罩染，留出纸白而非立体高光。
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = i % 2 ? 'rgba(101,117,91,.13)' : 'rgba(206,187,143,.24)';
+      ctx.beginPath();
+      ctx.ellipse(0.10 + (i % 3) * 0.09, -0.14 - i * 0.15, 0.14, 0.19, i * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // 披麻皴：长短不一的纤细折笔取代硬质几何切面。
+    for (let i = 0; i < 21; i++) {
+      const sx = 0.035 + (i % 5) * 0.069;
+      const sy = -0.08 - Math.floor(i / 5) * 0.21 - Math.sin(i * 2.3) * 0.025;
+      ctx.strokeStyle = i % 3 ? 'rgba(63,75,60,.32)' : 'rgba(238,225,189,.62)';
+      ctx.lineWidth = (i % 3 ? 0.004 : 0.006);
+      ctx.beginPath(); ctx.moveTo(sx, sy);
+      ctx.bezierCurveTo(sx - 0.04, sy - 0.07, sx + 0.025, sy - 0.12, sx - 0.018, sy - 0.19);
+      ctx.stroke();
+    }
+    for (let i = 0; i < 55; i++) {
+      const mx = 0.025 + ((i * 37) % 31) / 100;
+      const my = -0.035 - ((i * 17) % 96) / 100;
+      ctx.fillStyle = i % 3 ? 'rgba(65,88,61,.24)' : 'rgba(72,74,55,.4)';
+      ctx.beginPath(); ctx.ellipse(mx, my, 0.003 + (i % 3) * 0.002, 0.0025, i, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    silhouette(); ctx.strokeStyle = 'rgba(62,71,55,.7)'; ctx.lineWidth = 0.006; ctx.stroke();
+    ctx.restore();
+  }
+}
 
 export class StageDirector {
   constructor(audio, assets, callbacks) {
@@ -108,6 +166,9 @@ export class StageDirector {
 
     window.addEventListener('keydown', (e) => {
       if (!this.active) return;
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+      // 让按钮的 Enter/空格走浏览器原生点击，避免同一次按键推进两页。
+      if ((e.key === ' ' || e.key === 'Enter') && e.target?.closest?.('button, input, select, textarea, [contenteditable="true"]')) return;
       if (e.key === 'Escape') {
         this.close(false);
       } else if (e.key === ' ' || e.key === 'Enter') {
@@ -162,6 +223,7 @@ export class StageDirector {
   }
 
   initMiniGameState(sceneType) {
+    this.emotion = createFateEmotion(sceneType);
     this.ringPhase = 0;
     this.combatTargets = [];
     this.palmEnergy = 0;
@@ -493,6 +555,7 @@ export class StageDirector {
     }
 
     this.actionCount = Math.min(act.target, this.actionCount + gain);
+    triggerDefiance(this.emotion);
     this.shake = gain >= 2 ? 1.35 : 0.95;
     this.flash = gain >= 2 ? 0.65 : 0.42;
     this.spawnSparks(x, y, gain >= 2 ? 36 : 22);
@@ -637,6 +700,7 @@ export class StageDirector {
   updateAndRender(dt) {
     if (!this.active || !this.realm) return;
     this.time += dt;
+    updateFateEmotion(this.emotion, dt);
     this.ringPhase += dt * 0.82;
     this.shake = Math.max(0, this.shake - dt * 3.4);
     this.flash = Math.max(0, this.flash - dt * 2.2);
@@ -709,9 +773,7 @@ export class StageDirector {
       this.drawMiniGameLayer(ctx, w, h, this.currentMode(), progress);
     }
 
-    // 斩击弧光 + 实体金箍棒挥扫动画
-    const rodSheet = this.assets.sheets.dragonProps;
-    const rodCrop = rodSheet?.loaded && rodSheet.crops ? rodSheet.crops[0]?.[1] : null;
+    // 棒势以浓墨、飞白与朱砂收笔，不再叠加写实金属贴图或光晕。
     for (let i = this.slashLines.length - 1; i >= 0; i--) {
       const sl = this.slashLines[i];
       sl.life -= dt;
@@ -724,18 +786,21 @@ export class StageDirector {
       ctx.translate(sl.x, sl.y);
       ctx.rotate(sl.ang + prog * 0.9);
       ctx.globalAlpha = Math.min(1, (sl.life / sl.maxLife) * 1.35);
-      if (rodCrop) {
-        const rLen = 190 + prog * 95;
-        ctx.shadowColor = '#f5a83b';
-        ctx.shadowBlur = 22;
-        ctx.drawImage(rodSheet.img, rodCrop.sx, rodCrop.sy, rodCrop.sw, rodCrop.sh, -12, -rLen * 0.5, 24, rLen);
-      }
-      ctx.strokeStyle = '#fff0b8';
-      ctx.lineWidth = 7 * (sl.life / sl.maxLife);
-      ctx.shadowColor = '#f5a83b';
-      ctx.shadowBlur = 18;
+      ctx.strokeStyle = '#343e34';
+      ctx.lineWidth = 12 * (sl.life / sl.maxLife);
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.arc(0, 0, 96 + prog * 30, -1.1, 0.9);
+      ctx.stroke();
+      ctx.strokeStyle = '#eee3c9';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 97 + prog * 30, -0.95, 0.65);
+      ctx.stroke();
+      ctx.strokeStyle = '#9d4939';
+      ctx.lineWidth = 2.5 * (sl.life / sl.maxLife);
+      ctx.beginPath();
+      ctx.arc(0, 0, 105 + prog * 30, -0.85, 0.5);
       ctx.stroke();
       ctx.restore();
     }
@@ -752,7 +817,7 @@ export class StageDirector {
       s.y += s.vy * dt;
       s.vy += 260 * dt;
       ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
-      ctx.fillStyle = s.color;
+      ctx.fillStyle = i % 4 === 0 ? '#9b4937' : '#455044';
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
       ctx.fill();
@@ -771,9 +836,9 @@ export class StageDirector {
       }
       pop.y -= 42 * dt;
       ctx.globalAlpha = Math.min(1, pop.life * 1.6);
-      ctx.fillStyle = pop.color;
-      ctx.shadowColor = 'rgba(0,0,0,0.85)';
-      ctx.shadowBlur = 10;
+      ctx.fillStyle = '#873c2f';
+      ctx.shadowColor = '#eee3c9';
+      ctx.shadowBlur = 3;
       ctx.fillText(pop.text, pop.x, pop.y);
     }
     ctx.globalAlpha = 1;
@@ -799,23 +864,22 @@ export class StageDirector {
       const inSweet = ringPos >= 0.52 && ringPos <= 0.90;
 
       // 目标金圈
-      ctx.strokeStyle = inSweet ? '#fff0b3' : 'rgba(244, 211, 138, 0.45)';
+      ctx.strokeStyle = inSweet ? '#963f30' : 'rgba(66,77,56,.5)';
       ctx.lineWidth = inSweet ? 4 : 2;
       ctx.beginPath();
       ctx.arc(cx, cy, 56, 0, Math.PI * 2);
       ctx.stroke();
 
       // 收缩灵气环
-      ctx.strokeStyle = inSweet ? '#ffcf5c' : 'rgba(255, 224, 150, 0.85)';
+      ctx.strokeStyle = inSweet ? '#963f30' : '#58634c';
       ctx.lineWidth = 4;
-      ctx.shadowColor = '#f4b942';
-      ctx.shadowBlur = inSweet ? 22 : 10;
+      ctx.shadowBlur = 0;
       ctx.beginPath();
       ctx.arc(cx, cy, Math.max(24, outerR), 0, Math.PI * 2);
       ctx.stroke();
 
       ctx.shadowBlur = 0;
-      ctx.fillStyle = inSweet ? '#fff3c4' : 'rgba(244, 232, 200, 0.8)';
+      ctx.fillStyle = inSweet ? '#963f30' : '#414d39';
       ctx.font = '700 14px "Noto Serif SC", serif';
       ctx.textAlign = 'center';
       ctx.fillText(inSweet ? '✦ 此刻点击 · 完美破界' : '待灵环缩入金圈', cx, cy + 84);
@@ -826,14 +890,14 @@ export class StageDirector {
         const sy = cy + Math.sin(t * 3 + idx) * 8;
         const done = this.actionCount > idx;
         const isCurrent = this.actionCount === idx;
-        ctx.fillStyle = done ? 'rgba(216, 169, 78, 0.88)' : isCurrent ? 'rgba(181, 45, 34, 0.92)' : 'rgba(20, 24, 30, 0.72)';
-        ctx.strokeStyle = isCurrent ? '#fff0b8' : 'rgba(244, 211, 138, 0.45)';
+        ctx.fillStyle = done ? '#8a9b7d' : isCurrent ? '#984633' : '#ded6bc';
+        ctx.strokeStyle = isCurrent ? '#73392e' : '#69745b';
         ctx.lineWidth = isCurrent ? 3 : 1.5;
         ctx.beginPath();
         ctx.arc(sx, sy, isCurrent ? 34 + Math.sin(t * 7) * 3 : 28, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = done ? '#1c150c' : '#fff6e0';
+        ctx.fillStyle = isCurrent ? '#f2e5c9' : '#35432e';
         ctx.font = '700 22px "Noto Serif SC", serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -843,22 +907,18 @@ export class StageDirector {
       for (const orb of this.combatTargets) {
         const ox = orb.x * w;
         const oy = orb.y * h;
-        const g = ctx.createRadialGradient(ox, oy, 4, ox, oy, orb.r * 1.45);
-        g.addColorStop(0, '#fff2b0');
-        g.addColorStop(0.45, 'rgba(242, 82, 34, 0.9)');
-        g.addColorStop(1, 'rgba(180, 24, 16, 0)');
-        ctx.fillStyle = g;
+        ctx.fillStyle = 'rgba(70,83,63,.78)';
         ctx.beginPath();
         ctx.arc(ox, oy, orb.r * 1.45, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = '#ffe599';
+        ctx.strokeStyle = '#9e4b35';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(ox, oy, orb.r * 0.78, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.fillStyle = '#fff8e2';
+        ctx.fillStyle = '#f0e4c8';
         ctx.font = '700 13px "Noto Serif SC", serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -869,14 +929,13 @@ export class StageDirector {
       const lx = this.mouseX * w;
       const ly = this.mouseY * h;
       const lr = 76;
-      ctx.strokeStyle = '#ff6a3c';
+      ctx.strokeStyle = '#994633';
       ctx.lineWidth = 3;
-      ctx.shadowColor = '#f4b942';
-      ctx.shadowBlur = 18;
+      ctx.shadowBlur = 0;
       ctx.beginPath();
       ctx.arc(lx, ly, lr, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = 'rgba(255, 86, 42, 0.14)';
+      ctx.fillStyle = 'rgba(126,74,48,.08)';
       ctx.fill();
 
       // 弱点红符
@@ -885,12 +944,12 @@ export class StageDirector {
       const dist = Math.hypot(lx - tx, ly - ty);
       const vis = dist < 170 ? 1 : 0.35;
       ctx.globalAlpha = vis;
-      ctx.strokeStyle = '#ff4b3a';
+      ctx.strokeStyle = '#994633';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(tx, ty, 28 + Math.sin(t * 7) * 4, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = '#ffe5b0';
+      ctx.fillStyle = '#593e2b';
       ctx.font = '700 14px "Noto Serif SC", serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -901,15 +960,15 @@ export class StageDirector {
         if (node.peeled) continue;
         const nx = node.rx * w;
         const ny = node.ry * h;
-        ctx.fillStyle = 'rgba(244, 200, 96, 0.28)';
-        ctx.strokeStyle = '#ffe599';
+        ctx.fillStyle = 'rgba(164,135,80,.22)';
+        ctx.strokeStyle = '#865d3f';
         ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.arc(nx, ny, 26 + Math.sin(t * 5 + node.id) * 4, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = '#fff5d6';
+        ctx.fillStyle = '#6b442f';
         ctx.font = '700 12px "Noto Serif SC", serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -919,435 +978,111 @@ export class StageDirector {
     ctx.restore();
   }
 
-  drawPaintedStage(ctx, w, h, sceneType, p, px, py) {
-    const cx = w * 0.5;
-    const cy = h * 0.46;
-    const t = this.time;
-    const bgImg = this.assets.getRealmBg(this.realm.id);
-    const breathZoom = 1.07 + Math.sin(t * 0.45) * 0.018 + p * 0.04;
-
-    if (sceneType === 'white_bone_split' && bgImg) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, cx, h);
-      ctx.clip();
-      ctx.filter = 'sepia(0.28) brightness(0.95)';
-      this.drawCoverBackdrop(ctx, bgImg, w, h, breathZoom, px, py);
-      ctx.restore();
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(cx, 0, w - cx, h);
-      ctx.clip();
-      ctx.filter = 'contrast(1.32) saturate(0.32) brightness(0.56)';
-      this.drawCoverBackdrop(ctx, bgImg, w, h, breathZoom, px, py);
-      ctx.fillStyle = 'rgba(165, 26, 18, 0.34)';
-      ctx.fillRect(cx, 0, w - cx, h);
-      ctx.restore();
-    } else if (bgImg) {
-      this.drawCoverBackdrop(ctx, bgImg, w, h, breathZoom, px, py);
-      const vig = ctx.createRadialGradient(cx, cy, Math.min(w, h) * 0.25, cx, cy, Math.max(w, h) * 0.72);
-      vig.addColorStop(0, 'rgba(10, 12, 16, 0.06)');
-      vig.addColorStop(1, 'rgba(8, 10, 14, 0.62)');
-      ctx.fillStyle = vig;
-      ctx.fillRect(-30, -30, w + 60, h + 60);
+  drawInkStage(ctx, w, h, sceneType, p, px, py) {
+    const art = this.assets.loadImage('./assets/bg/ink-handscroll-v1.webp');
+    ctx.save();
+    ctx.fillStyle = '#e9dfc6';
+    ctx.fillRect(-30, -30, w + 60, h + 60);
+    if (art?.loaded) {
+      const img = art.img;
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      const cropW = Math.min(iw, ih * w / h / 1.035);
+      const journey = Math.min(1, this.realm.index / 13);
+      const sx = Math.max(0, Math.min(iw - cropW, (iw - cropW) * journey + px * 0.25));
+      ctx.drawImage(img, sx, 0, cropW, ih, -8 + px * 0.2, -6 + py * 0.2, w + 16, h + 12);
     } else {
-      ctx.fillStyle = this.realm.palette.skyTop;
-      ctx.fillRect(-30, -30, w + 60, h + 60);
+      drawInkLandscape(ctx, { width: w, height: h, cameraX: this.realm.index * w, segmentWidth: w, realms: Array.from({ length: 14 }, (_, index) => index === this.realm.index ? this.realm : { id: '' }) });
     }
+    // 接地处轻洗纸色，近景工笔人物融入长卷而非悬浮在暗色幕布上。
+    const wash = ctx.createLinearGradient(0, h * 0.44, 0, h * 0.9);
+    wash.addColorStop(0, 'rgba(233,223,198,0)');
+    wash.addColorStop(0.55, 'rgba(233,223,198,.45)');
+    wash.addColorStop(1, 'rgba(233,223,198,.82)');
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, h * 0.44, w, h * 0.56);
 
-    const floorY = h * 0.79;
+    const floorY = h * 0.77;
+    const breath = 1 + Math.sin(this.time * 1.6) * 0.003;
+    const heroX = w * (sceneType === 'raft' ? 0.43 : 0.27) + px * 0.3;
+    const npcX = w * 0.73 + px * 0.3;
+    const heroH = Math.min(h * 0.43, w * 0.4) * breath;
     const spec = ENTITY_SPRITES[this.realm.npc.type];
-    const leftX = w * 0.23 + px * 0.5;
-    const rightX = w * 0.77 + px * 0.5;
-    const charBreath = 1 + Math.sin(t * 2.1) * 0.01;
-    const form = getWukongForm(this.gameState, this.realm.index);
-    const drawStageWukong = (x, y, height, extra = {}) => {
-      if (form === 'wild') {
-        this.assets.drawSprite(ctx, 'wukongEarly', extra.activePose ? 1 : 0, 0, x, y, height, extra);
-      } else if (form === 'ragged') {
-        this.assets.drawSprite(ctx, 'wukongEarly', extra.activePose ? 1 : 0, 1, x, y, height, extra);
-      } else {
-        this.assets.drawSprite(ctx, 'journey', extra.activePose ? 2 : 0, 0, x, y, height, extra);
-      }
-    };
-
-    // 幕后注视伏笔：所有大屏剧场天幕高处皆隐现一只微弱追随的金色天瞳与细丝
-    this.drawStageWatcherHint(ctx, w, h, sceneType, p, t);
+    const appearance = getWukongAppearance(this.gameState, { sceneType, actionDone: this.actionDone });
+    const pose = getEmotionPose(this.emotion, this.time);
+    drawFateEmotion(ctx, this.emotion, w, h, this.time, heroX, heroH);
 
     if (sceneType === 'stone_birth') {
-      // 【国风水墨重彩实绘 · 仙石裂胎 · 猴影破石而出！】
-      const sx = w * 0.54 + px;
-      const stoneFloorY = floorY + 12;
-      const burstT = this.stoneBurstTime > 0 ? Math.min(1, this.stoneBurstTime / 0.92) : 0;
-      const crackLevel = burstT > 0 ? 1 : p;
-
-      // 天穹旋转紫金星云灵涡
-      ctx.save();
-      ctx.translate(cx, h * 0.16);
-      for (let r = 0; r < 4; r++) {
-        ctx.strokeStyle = `rgba(255, 224, 138, ${(0.14 + crackLevel * 0.28 - r * 0.03).toFixed(3)})`;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 120 + r * 70, 22 + r * 12, Math.sin(t * 0.6 + r) * 0.06, t * (0.8 + r * 0.2), t * (0.8 + r * 0.2) + Math.PI * 1.35);
-        ctx.stroke();
+      const stoneX = w * 0.6;
+      const burst = this.stoneBurstTime > 0 ? Math.min(1, this.stoneBurstTime / 0.9) : 0;
+      const rockH = h * 0.26;
+      drawInkBirthStone(ctx, stoneX, floorY, rockH, burst);
+      if (burst > 0) {
+        this.assets.drawSprite(ctx, appearance.sheet, 0, 0, stoneX, floorY - Math.sin(burst * Math.PI) * h * 0.24, heroH * (0.75 + burst * 0.25), { shadow: false, alpha: Math.min(1, burst * 4) });
       }
-      ctx.restore();
-
-      // 惊雷闪电劈落仙石
-      if (this.shake > 0.15 || crackLevel > 0.35) {
-        ctx.save();
-        ctx.strokeStyle = `rgba(255, 246, 200, ${(0.45 + this.shake * 0.55).toFixed(2)})`;
-        ctx.lineWidth = 3 + this.shake * 4;
-        ctx.shadowColor = '#f5b841';
-        ctx.shadowBlur = 24;
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.sin(t * 17) * 40, 0);
-        ctx.lineTo(sx - 28, h * 0.18);
-        ctx.lineTo(sx + 24, h * 0.34);
-        ctx.lineTo(sx, stoneFloorY - h * 0.42);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // 仙石底盘万丈金芒
-      const glowR = 130 + crackLevel * 310;
-      const g = ctx.createRadialGradient(sx, stoneFloorY - h * 0.28, 14, sx, stoneFloorY - h * 0.28, glowR);
-      g.addColorStop(0, `rgba(255, 244, 180, ${(0.32 + crackLevel * 0.66).toFixed(3)})`);
-      g.addColorStop(0.5, `rgba(232, 108, 36, ${(0.16 + crackLevel * 0.36).toFixed(3)})`);
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(sx, stoneFloorY - h * 0.28, glowR, 0, Math.PI * 2);
-      ctx.fill();
-
-      const stoneH = h * 0.54;
-      const trembleX = burstT === 0 && crackLevel > 0 ? Math.sin(t * (28 + crackLevel * 22)) * (2 + crackLevel * 6) : 0;
-
-      if (burstT === 0) {
-        // 实绘未裂太古仙石 → 平滑显化为实绘剧裂金光【石胎猴影仙石】！
-        const crackedBlend = Math.min(1, crackLevel * 1.45);
-        if (crackedBlend < 0.98) {
-          this.assets.drawSprite(ctx, 'stoneArt', 0, 0, sx + trembleX, stoneFloorY, stoneH, {
-            alpha: 1 - crackedBlend * 0.85,
-            glowColor: 'rgba(255, 214, 120, 0.42)'
-          });
-        }
-        if (crackedBlend > 0.02) {
-          this.assets.drawSprite(ctx, 'stoneArt', 1, 0, sx + trembleX, stoneFloorY, stoneH * (1 + crackLevel * 0.04), {
-            alpha: crackedBlend,
-            glowColor: 'rgba(255, 212, 92, 0.95)'
-          });
-        }
-      } else {
-        // 轰然炸开！实绘左半仙石与右半仙石携熔金内壁向两侧剧烈崩飞！
-        const fly = Math.pow(burstT, 0.72);
-        const halfAlpha = Math.max(0, 1 - Math.max(0, burstT - 0.58) * 2.4);
-        if (halfAlpha > 0.02) {
-          this.assets.drawSprite(ctx, 'stoneArt', 0, 1, sx - 36 - fly * 290, stoneFloorY - Math.sin(burstT * Math.PI) * 90, stoneH * 0.96, {
-            rotate: -fly * 0.85,
-            alpha: halfAlpha,
-            glowColor: 'rgba(255, 168, 52, 0.85)',
-            shadow: false
-          });
-          this.assets.drawSprite(ctx, 'stoneArt', 1, 1, sx + 36 + fly * 290, stoneFloorY - Math.sin(burstT * Math.PI) * 95, stoneH * 0.96, {
-            rotate: fly * 0.9,
-            alpha: halfAlpha,
-            glowColor: 'rgba(255, 168, 52, 0.85)',
-            shadow: false
-          });
-        }
-
-        // 飞溅碎石屑
-        for (const sh of this.stoneShards) {
-          ctx.save();
-          ctx.translate(sh.x, sh.y);
-          ctx.rotate(sh.rot);
-          ctx.fillStyle = '#3a423a';
-          ctx.strokeStyle = '#f5cc70';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(-sh.size * 0.5, -sh.size * 0.35);
-          ctx.lineTo(sh.size * 0.45, -sh.size * 0.45);
-          ctx.lineTo(sh.size * 0.55, sh.size * 0.35);
-          ctx.lineTo(-sh.size * 0.35, sh.size * 0.48);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // 破石冲击波双金环
-        if (burstT < 0.88) {
-          ctx.save();
-          ctx.strokeStyle = `rgba(255, 236, 156, ${(1 - burstT).toFixed(2)})`;
-          ctx.lineWidth = 7 * (1 - burstT);
-          ctx.beginPath();
-          ctx.arc(sx, stoneFloorY - stoneH * 0.45, 35 + burstT * 380, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // 目运两道金光射冲斗府 + 衣不遮体野石猴自裂石核心凌空蹦出！
-        const leapCurve = Math.sin(Math.min(1, burstT) * Math.PI);
-        const monkeyScale = 0.22 + Math.min(1, burstT) * 0.24;
-        const monkeyY = floorY - 18 - leapCurve * h * 0.28 - Math.sin(t * 3.5) * 6;
-
-        const beamGrad = ctx.createLinearGradient(sx, monkeyY - 120, sx, 0);
-        beamGrad.addColorStop(0, 'rgba(255, 244, 185, 0.86)');
-        beamGrad.addColorStop(1, 'rgba(255, 224, 130, 0)');
-        ctx.fillStyle = beamGrad;
-        ctx.beginPath();
-        ctx.moveTo(sx - 24, monkeyY - 140);
-        ctx.lineTo(sx - 126, 0);
-        ctx.lineTo(sx - 44, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(sx + 24, monkeyY - 140);
-        ctx.lineTo(sx + 44, 0);
-        ctx.lineTo(sx + 126, 0);
-        ctx.closePath();
-        ctx.fill();
-
-        this.assets.drawSprite(ctx, 'wukongEarly', 1, 0, sx, monkeyY, h * monkeyScale, {
-          glowColor: 'rgba(255, 228, 134, 0.96)',
-          scaleX: 1 - leapCurve * 0.08,
-          scaleY: 1 + leapCurve * 0.14
-        });
-      }
-    } else if (sceneType === 'raft') {
-      // 【真实急流逆行 · 风雨江海撑竹筏】不使劲划就会被江水冲退！
-      const rp = this.actionDone ? 1 : this.raftProgress;
-      const stormFlash = Math.sin(t * 2.1) > 0.94 || this.shake > 0.35;
-      if (stormFlash) {
-        ctx.fillStyle = 'rgba(220, 238, 250, 0.24)';
-        ctx.fillRect(-30, -30, w + 60, h + 60);
-        ctx.save();
-        ctx.globalAlpha = 0.26;
-        ctx.fillStyle = '#e8d8b0';
-        for (let f = -2; f <= 2; f++) {
-          ctx.beginPath();
-          ctx.roundRect(cx + f * 56 - 16, 10, 32, 165 - Math.abs(f) * 20, 16);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-
-      // 高速向左奔涌的多层真实江水暗流与白沫波涛（方向明确向右→左冲刷！）
-      const waterTop = floorY - 58;
-      const riverTint = ctx.createLinearGradient(0, waterTop, 0, h);
-      riverTint.addColorStop(0, 'rgba(20, 48, 62, 0.18)');
-      riverTint.addColorStop(0.5, 'rgba(16, 40, 54, 0.42)');
-      riverTint.addColorStop(1, 'rgba(10, 22, 32, 0.68)');
-      ctx.fillStyle = riverTint;
-      ctx.fillRect(0, waterTop, w, h - waterTop);
-
-      for (let layer = 0; layer < 14; layer++) {
-        const speed = 190 + (layer % 4) * 95;
-        const ry = waterTop + 12 + layer * 16;
-        const rx = ((layer * 173 - t * speed) % (w + 300) + (w + 300)) % (w + 300) - 150;
-        ctx.strokeStyle = layer % 2 === 0 ? 'rgba(220, 244, 252, 0.52)' : 'rgba(148, 206, 222, 0.36)';
-        ctx.lineWidth = 1.6 + (layer % 3) * 0.9;
-        ctx.beginPath();
-        ctx.moveTo(rx, ry);
-        ctx.quadraticCurveTo(rx + 65, ry - 8, rx + 135, ry);
-        ctx.stroke();
-      }
-
-      // 摇曳前行的竹筏（位置完全绑定真实逆流进度 rp！停手肉眼可见被水往左冲退！）
-      const boatX = w * (0.18 + rp * 0.56) + px * 0.3;
-      const boatY = floorY + 18 + Math.sin(t * 4.2) * 10 - this.raftRowAnim * 8;
-      const tilt = Math.sin(t * 3.4) * 0.055 - this.raftRowAnim * 0.07;
-      this.assets.drawSprite(ctx, 'dragonProps', 0, 1, boatX, boatY, h * 0.42, { rotate: tilt, shadow: false });
-
-      // 筏尾激起的滚滚白浪尾迹
-      ctx.save();
-      ctx.strokeStyle = 'rgba(235, 250, 255, 0.72)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(boatX - 65, boatY - 4);
-      ctx.quadraticCurveTo(boatX - 135, boatY + 6 + Math.sin(t * 10) * 5, boatX - 210, boatY - 2);
-      ctx.stroke();
-      ctx.restore();
-
-      // 长竹篙随每次划水猛力插入急流向后拨水！
-      const strokeSwing = Math.sin(this.raftRowAnim * Math.PI) * 78;
-      ctx.save();
-      ctx.strokeStyle = '#75663e';
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(boatX + 18, boatY - h * 0.3);
-      ctx.lineTo(boatX - 58 - strokeSwing, boatY + 26 + this.raftRowAnim * 12);
-      ctx.stroke();
-      ctx.restore();
-
-      // 破衣烂衫求道猴立于筏头使劲撑篙！
-      this.assets.drawSprite(ctx, 'wukongEarly', 1, 1, boatX + 14, boatY - h * 0.09, h * 0.36, {
-        rotate: tilt * 0.7 + this.raftRowAnim * 0.14,
-        shadow: false
-      });
-
-      // 飞溅浪花水珠
-      ctx.fillStyle = 'rgba(230, 248, 255, 0.85)';
-      for (const sp of this.raftSplashes) {
-        ctx.globalAlpha = Math.max(0, sp.life * 1.5);
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-
-      // 右侧对岸灵台方寸山金色灯塔指引
-      const shoreGlow = ctx.createRadialGradient(w * 0.9, floorY - 60, 8, w * 0.9, floorY - 60, 140);
-      shoreGlow.addColorStop(0, 'rgba(255, 232, 152, 0.55)');
-      shoreGlow.addColorStop(1, 'rgba(255, 232, 152, 0)');
-      ctx.fillStyle = shoreGlow;
-      ctx.beginPath();
-      ctx.arc(w * 0.9, floorY - 60, 140, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 剧烈斜风细雨丝
-      ctx.strokeStyle = 'rgba(215, 236, 248, 0.55)';
-      ctx.lineWidth = 1.4;
-      for (let i = 0; i < 72; i++) {
-        const rx = ((i * 67 - t * 420) % (w + 120) + (w + 120)) % (w + 120) - 60;
-        const ry = ((i * 53 + t * 590) % (h + 80));
-        ctx.beginPath();
-        ctx.moveTo(rx, ry);
-        ctx.lineTo(rx - 15, ry + 34);
-        ctx.stroke();
-      }
-    } else if (sceneType === 'dragon_palace') {
-      // 【华丽东海龙宫】龙头人身龙王 + 发光定海神针 + 游鱼吐泡泡 + 破衣悟空！
-      for (let i = 0; i < 6; i++) {
-        const dir = i % 2 === 0 ? 1 : -1;
-        const fx = ((i * 230 + dir * t * (48 + i * 10)) % (w + 260) + (w + 260)) % (w + 260) - 130;
-        const fy = h * (0.2 + (i % 4) * 0.14) + Math.sin(t * 2.5 + i) * 14;
-        this.assets.drawSprite(ctx, 'dragonProps', 1, 1, fx, fy, h * (0.075 + (i % 3) * 0.025), {
-          flip: dir < 0,
-          alpha: 0.9,
-          glowColor: 'rgba(120, 245, 238, 0.5)',
-          shadow: false
-        });
-        // 鱼嘴上升泡泡
-        for (let b = 0; b < 3; b++) {
-          const by = fy - 24 - ((t * 45 + b * 36 + i * 19) % 110);
-          const bx = fx + dir * 32 + Math.sin(t * 4 + b + i) * 7;
-          ctx.strokeStyle = 'rgba(195, 252, 250, 0.65)';
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.arc(bx, by, 3 + b * 1.4, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-      }
-
-      // 破衣烂衫悟空（夺棒满进度后耀出金光！）
-      drawStageWukong(leftX, floorY, h * 0.42 * charBreath, {
-        activePose: p > 0,
-        glowColor: p >= 1 ? 'rgba(255, 218, 120, 0.95)' : null
-      });
-      // 中央定海神针（随点击灵光暴涨缩小称手）
-      const pillarH = h * (0.58 - p * 0.16);
-      this.assets.drawSprite(ctx, 'dragonProps', 1, 0, cx + px * 0.35, floorY, pillarH, {
-        glowColor: 'rgba(255, 218, 118, 0.92)'
-      });
-      // 右侧龙头人身东海龙王！
-      this.assets.drawSprite(ctx, 'dragonProps', 0, 0, rightX, floorY, h * 0.54 * charBreath, {
-        glowColor: 'rgba(110, 235, 228, 0.55)'
-      });
-    } else if (sceneType === 'white_bone_split') {
-      ctx.font = '700 15px "Noto Serif SC", serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#f2e8d2';
-      ctx.fillText('凡人眼中 · 素衣村姑', w * 0.25, h * 0.16);
-      ctx.fillStyle = '#ff8b73';
-      ctx.fillText('火眼金睛 · 白骨夫人', w * 0.75, h * 0.16);
-
-      this.assets.drawSprite(ctx, 'heroes2d', 0, 0, w * 0.16 + px * 0.3, floorY, h * 0.44 * charBreath);
-      this.assets.drawSprite(ctx, 'visitors', 0, 1, w * 0.33 + px * 0.4, floorY, h * 0.42 * charBreath, { flip: true });
-      this.assets.drawSprite(ctx, 'mythic2d', 0, 1, w * 0.75 + px * 0.4, floorY, h * 0.49 * charBreath, {
-        alpha: 0.78 + Math.sin(t * 8) * 0.16,
-        glowColor: 'rgba(227, 52, 38, 0.92)'
-      });
-
-      ctx.strokeStyle = `rgba(227, 75, 59, ${(0.55 + p * 0.45).toFixed(2)})`;
-      ctx.lineWidth = 3 + p * 3;
-      ctx.beginPath();
-      ctx.moveTo(cx, 0);
-      ctx.lineTo(cx, h);
-      ctx.stroke();
-    } else if (sceneType === 'lingshan_finale') {
-      this.assets.drawSprite(ctx, 'mythic2d', 0, 0, leftX, floorY, h * 0.46 * charBreath, {
-        glowColor: 'rgba(103, 212, 203, 0.65)'
-      });
-      this.assets.drawSprite(ctx, 'mythic2d', 1, 1, rightX, floorY, h * 0.53 * charBreath, {
-        glowColor: p > 0.4 ? 'rgba(224, 52, 38, 0.92)' : 'rgba(248, 212, 118, 0.88)'
-      });
-      for (const node of this.scabNodes) {
-        if (!node.peeled) continue;
-        const nx = node.rx * w;
-        const ny = node.ry * h;
-        const rg = ctx.createRadialGradient(nx, ny, 4, nx, ny, 56);
-        rg.addColorStop(0, 'rgba(232, 48, 36, 0.78)');
-        rg.addColorStop(1, 'rgba(232, 48, 36, 0)');
-        ctx.fillStyle = rg;
-        ctx.beginPath();
-        ctx.arc(nx, ny, 56, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    } else if (sceneType === 'companions_triptych') {
-      const trio = [
-        { sheet: 'heroes2d', col: 1, row: 0, title: '高老庄 · 猪八戒' },
-        { sheet: 'heroes2d', col: 0, row: 1, title: '流沙河 · 沙和尚' },
-        { sheet: 'visitors', col: 0, row: 0, title: '鹰愁涧 · 白龙引渡' }
-      ];
-      trio.forEach((item, idx) => {
-        const tx = w * (0.24 + idx * 0.26) + px * 0.35;
-        const lit = this.companionPanel >= idx + 1;
-        this.assets.drawSprite(ctx, item.sheet, item.col, item.row, tx, floorY, h * 0.45 * charBreath, {
-          alpha: lit ? 1 : 0.36,
-          glowColor: lit ? 'rgba(244, 211, 138, 0.78)' : null
-        });
-        ctx.fillStyle = lit ? '#ffe6a8' : 'rgba(235,226,206,0.48)';
-        ctx.font = '700 15px "Noto Serif SC", serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(item.title, tx, floorY - h * 0.48);
-      });
-    } else if (sceneType === 'bull_betrayal') {
-      drawStageWukong(leftX, floorY, h * 0.42 * charBreath, { activePose: true });
-      this.assets.drawSprite(ctx, 'visitors', 2, 0, rightX + 26, floorY, h * 0.54 * charBreath, {
-        flip: true,
-        glowColor: 'rgba(240, 74, 34, 0.82)'
-      });
-      this.assets.drawSprite(ctx, 'heroes2d', 1, 1, w * 0.62 + px * 0.4, floorY, h * 0.39 * charBreath, {
-        glowColor: 'rgba(255, 118, 40, 0.88)'
-      });
     } else {
-      const wukongH = sceneType === 'wuzhi_palm' ? h * 0.28 : h * 0.42;
-      drawStageWukong(leftX, floorY, wukongH * charBreath, {
-        activePose: p > 0,
-        glowColor: sceneType === 'furnace_battle' ? 'rgba(255, 112, 38, 0.85)' : null
-      });
-
-      if (spec) {
-        const npcScale = sceneType === 'wuzhi_palm' ? 0.55 : Math.min(0.54, spec.scale * 2.05);
-        const floatOff = spec.floatY ? h * 0.08 + Math.sin(t * 2) * 10 : 0;
-        this.assets.drawSprite(ctx, spec.sheet, spec.col, spec.row, rightX, floorY - floatOff, h * npcScale * charBreath, {
-          flip: spec.flip,
-          glowColor:
-            sceneType === 'furnace_battle'
-              ? 'rgba(240, 74, 34, 0.8)'
-              : 'rgba(244, 211, 138, 0.45)',
-          shadow: !spec.floatY
-        });
+      if (sceneType === 'raft') {
+        ctx.save();
+        ctx.translate(heroX, floorY);
+        ctx.rotate(Math.sin(this.time * 1.4) * 0.018);
+        ctx.strokeStyle = '#696a47'; ctx.lineWidth = 7;
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath(); ctx.moveTo(-heroH * 0.38, i * 4); ctx.lineTo(heroH * 0.38, i * 4 - 5); ctx.stroke();
+        }
+        ctx.strokeStyle = '#b7ad7c'; ctx.lineWidth = 1;
+        for (const x of [-heroH * 0.22, heroH * 0.22]) {
+          ctx.beginPath(); ctx.moveTo(x, -2); ctx.lineTo(x, 22); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.translate(heroX + pose.x, floorY + Math.sin(this.time * 1.6) * 1.2);
+      ctx.rotate(pose.tilt);
+      this.assets.drawSprite(ctx, appearance.sheet, pose.swing > 0.3 ? 1 : 0, appearance.row, 0, 0, heroH, { shadow: false });
+      if (appearance.hasRod) {
+        ctx.save(); ctx.translate(heroH * 0.12, -heroH * 0.48);
+        ctx.rotate(pose.swing > 0 ? -1.8 + pose.progress * 3.7 : 0.35);
+        ctx.strokeStyle = '#604b32'; ctx.lineWidth = Math.max(2, heroH * 0.014);
+        ctx.beginPath(); ctx.moveTo(0, -heroH * 0.53); ctx.lineTo(0, heroH * 0.53); ctx.stroke();
+        ctx.strokeStyle = '#b79a59'; ctx.lineWidth = Math.max(3, heroH * 0.022);
+        for (const side of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, side * heroH * 0.44); ctx.lineTo(0, side * heroH * 0.53); ctx.stroke(); }
+        ctx.restore();
+      }
+      ctx.restore();
+      if (pose.swing > 0) drawInkStrike(ctx, heroX + heroH * 0.14, floorY - heroH * 0.48, heroH * 0.72, 1, pose.progress, 0, appearance.hasRod);
+      if (spec && this.realm.npc.type !== 'raft') {
+        const npcH = Math.min(h * (sceneType === 'wuzhi_palm' ? 0.54 : 0.44), w * 0.4) * breath;
+        this.assets.drawSprite(ctx, spec.sheet, spec.col, spec.row, npcX, floorY, npcH, { flip: spec.flip, shadow: false });
       }
     }
 
-    this.drawStageOverlays(ctx, w, h, sceneType, p, t);
+    // 传统题签与朱印只做收束，不遮挡可点击机关。
+    ctx.fillStyle = '#6d7059';
+    ctx.font = '15px "Kaiti SC", "STKaiti", "KaiTi", serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('山河入卷 · 众生在途', w - 42, h * 0.21);
+    ctx.strokeStyle = '#9a4937'; ctx.lineWidth = 1.1;
+    ctx.strokeRect(w - 65, h * 0.24, 23, 25);
+    ctx.fillStyle = '#9a4937';
+    ctx.font = '15px "Kaiti SC", "STKaiti", "KaiTi", serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('游', w - 53, h * 0.24 + 18);
+    if (sceneType === 'dragon_palace' && p > 0.25) {
+      ctx.fillStyle = 'rgba(239,229,205,.93)';
+      ctx.fillRect(w * 0.5 - 47, h * 0.24, 94, 116);
+      ctx.strokeStyle = '#9a4937';
+      ctx.strokeRect(w * 0.5 - 40, h * 0.24 + 7, 80, 102);
+      ctx.fillStyle = '#834330'; ctx.font = '18px "Kaiti SC", "STKaiti", "KaiTi", serif';
+      ctx.fillText('奏玉帝表', w * 0.5, h * 0.24 + 54);
+      ctx.fillStyle = '#64644d'; ctx.font = '11px "Songti SC", serif';
+      ctx.fillText('墨迹早已晾干', w * 0.5, h * 0.24 + 84);
+    }
+    ctx.restore();
   }
 
+  drawPaintedStage(ctx, w, h, sceneType, p, px, py) {
+    this.drawInkStage(ctx, w, h, sceneType, p, px, py);
+  }
   /**
    * 剧场版「幕后注视者」暗示：淡淡悬于天顶的天瞳与牵引命运细丝
    */

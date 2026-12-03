@@ -42,7 +42,7 @@ export const TREASURES = [
   {
     id: 'tr_golden_cudgel',
     realmId: 'dragon_palace',
-    name: '如意金箍棒 · 披挂全套',
+    name: '如意金箍棒',
     rarity: '太古神兵',
     power: 680,
     reversal: '龙宫打脸 · 万斤神针听命暴缩！',
