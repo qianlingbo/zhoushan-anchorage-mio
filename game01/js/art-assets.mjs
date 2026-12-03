@@ -1,3 +1,5 @@
+import { CHARACTER_PREVIEWS } from './character-previews.mjs?v=15';
+
 /**
  * 渐进式流式 WebP 资源与透明人物精灵裁切引擎
  * - 国画人物统一使用淡彩勾线图谱，物件保留各自精灵资源
@@ -184,7 +186,18 @@ export class ArtAssets {
     if (!meta || this.sheets[key]) return;
     const sheet = { img: new Image(), cols: meta.cols, rows: meta.rows, loaded: false, failed: false, crops: null };
     this.sheets[key] = sheet;
+    if (CHARACTER_PREVIEWS[key]) {
+      const preview = { img: new Image(), loaded: false, crops: null };
+      sheet.preview = preview;
+      preview.img.onload = () => {
+        preview.crops = this.computeTightCrops(preview.img, meta.cols, meta.rows);
+        preview.loaded = true;
+        if (this.onUpdate) this.onUpdate();
+      };
+      preview.img.src = CHARACTER_PREVIEWS[key];
+    }
     sheet.img.decoding = 'async';
+    sheet.img.fetchPriority = CHARACTER_PREVIEWS[key] ? 'high' : 'low';
     sheet.img.onload = () => {
       sheet.crops = this.computeTightCrops(sheet.img, meta.cols, meta.rows);
       sheet.loaded = true;
@@ -207,22 +220,30 @@ export class ArtAssets {
   computeTightCrops(img, cols, rows) {
     const cw = Math.floor(img.naturalWidth / cols);
     const ch = Math.floor(img.naturalHeight / rows);
-    const off = document.createElement('canvas');
-    off.width = cw;
-    off.height = ch;
-    const octx = off.getContext('2d', { willReadFrequently: true });
+    const regularCrops = () => Array.from({ length: rows }, (_, r) =>
+      Array.from({ length: cols }, (_, c) => ({ sx: c * cw, sy: r * ch, sw: cw, sh: ch })));
+    let octx;
+    try {
+      const off = document.createElement('canvas');
+      off.width = cw;
+      off.height = ch;
+      octx = off.getContext('2d', { willReadFrequently: true });
+    } catch {
+      return regularCrops();
+    }
+    if (!octx) return regularCrops();
     const crops = [];
 
     for (let r = 0; r < rows; r++) {
       const rowArr = [];
       for (let c = 0; c < cols; c++) {
-        octx.clearRect(0, 0, cw, ch);
-        octx.drawImage(img, c * cw, r * ch, cw, ch, 0, 0, cw, ch);
         let minX = cw;
         let minY = ch;
         let maxX = 0;
         let maxY = 0;
         try {
+          octx.clearRect(0, 0, cw, ch);
+          octx.drawImage(img, c * cw, r * ch, cw, ch, 0, 0, cw, ch);
           const data = octx.getImageData(0, 0, cw, ch).data;
           for (let y = 0; y < ch; y += 2) {
             for (let x = 0; x < cw; x += 2) {
@@ -305,7 +326,8 @@ export class ArtAssets {
   }
 
   drawSprite(ctx, sheetKey, col, row, x, footY, targetHeight, opts = {}) {
-    const sheet = this.sheets[sheetKey];
+    const full = this.sheets[sheetKey];
+    const sheet = full?.loaded && full.crops ? full : full?.preview;
     if (!sheet || !sheet.loaded || !sheet.crops) return false;
     const crop = sheet.crops[row]?.[col];
     if (!crop) return false;

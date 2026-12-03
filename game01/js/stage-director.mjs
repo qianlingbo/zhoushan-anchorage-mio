@@ -9,7 +9,7 @@
  * - scab_peel   : 直接点击斗战胜佛身上甲片剥金见血（灵山真相）
  */
 
-import { ENTITY_SPRITES, getWukongAppearance } from './art-assets.mjs?v=13';
+import { ENTITY_SPRITES, getWukongAppearance } from './art-assets.mjs?v=15';
 import { drawInkLandscape } from './ink-landscape.mjs?v=10';
 import { drawInkStrike } from './ink-combat.mjs?v=10';
 import { createFateEmotion, triggerDefiance, updateFateEmotion, getEmotionPose, drawFateEmotion } from './fate-emotion.mjs?v=11';

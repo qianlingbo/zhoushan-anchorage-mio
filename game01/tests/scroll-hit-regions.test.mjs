@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ScrollRenderer } from '../js/scroll-renderer.mjs';
 import { REALMS } from '../js/story-data.mjs?v=12';
-import { ENTITY_SPRITES } from '../js/art-assets.mjs?v=13';
+import { ENTITY_SPRITES } from '../js/art-assets.mjs?v=15';
 
 function drawRealm(id, completed = false) {
   const realm = REALMS.find((item) => item.id === id);

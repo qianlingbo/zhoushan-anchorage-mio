@@ -5,9 +5,9 @@
 
 import { REALMS, CLUES, SCABS, MOVEMENTS, ENDINGS, TREASURES, POWER_RANKS } from './story-data.mjs?v=12';
 import { AudioDirector } from './audio-director.mjs?v=14';
-import { ArtAssets, ENTITY_SPRITES, getWukongAppearance } from './art-assets.mjs?v=13';
-import { ScrollRenderer } from './scroll-renderer.mjs?v=13';
-import { StageDirector } from './stage-director.mjs?v=13';
+import { ArtAssets, ENTITY_SPRITES, getWukongAppearance } from './art-assets.mjs?v=15';
+import { ScrollRenderer } from './scroll-renderer.mjs?v=15';
+import { StageDirector } from './stage-director.mjs?v=15';
 import { bindKeyboardControls } from './input-controls.mjs?v=13';
 import { bindScreenAccess } from './screen-access.mjs?v=14';
 import { smoothMoveVelocity } from './player-motion.mjs?v=9';

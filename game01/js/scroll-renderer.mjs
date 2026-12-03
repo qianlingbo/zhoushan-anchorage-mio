@@ -8,12 +8,12 @@
  */
 
 import { REALMS } from './story-data.mjs?v=12';
-import { ENTITY_SPRITES, getWukongAppearance } from './art-assets.mjs?v=13';
+import { ENTITY_SPRITES, getWukongAppearance } from './art-assets.mjs?v=15';
 import { drawCloudMount } from './characters.mjs?v=7';
 import { getStridePose } from './player-motion.mjs?v=9';
 import { drawInkLandscape } from './ink-landscape.mjs?v=10';
 import { drawInkStrike } from './ink-combat.mjs?v=10';
-import { drawInkBirthStone } from './stage-director.mjs?v=13';
+import { drawInkBirthStone } from './stage-director.mjs?v=15';
 
 function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
