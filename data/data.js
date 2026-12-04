@@ -1,11 +1,11 @@
 window.__ANCHOR_DATA__ = {
   "status": "更新完成",
-  "lastUpdated": "2026-12-04 13:12:46",
-  "lastChecked": "2026-12-04 13:12:46",
-  "lastSuccessfulFetch": "2026-12-04 13:12:46",
-  "updateWindow": "2026-12-04T12:00+08:00",
-  "publishTime": "2026年12月04日10时",
-  "publishCode": "2026120410",
+  "lastUpdated": "2026-12-04 19:31:44",
+  "lastChecked": "2026-12-04 19:31:44",
+  "lastSuccessfulFetch": "2026-12-04 19:31:44",
+  "updateWindow": "2026-12-04T18:00+08:00",
+  "publishTime": "2026年12月04日15时",
+  "publishCode": "2026120415",
   "source": "https://www.zs121.com.cn/Portarea/Portarea",
   "apiBase": "https://www.zs121.com.cn/gh/SubjectiveForecast/groundAnchorageNew",
   "sourceUnavailable": false,
@@ -255,8 +255,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天多云到阴。明天阴到多云，偶有小雨。后天多云，夜里起局部阵雨。今天下半夜到明天早晨、后天夜里局部有雾。7日多云转阴有时有小雨，夜里起阴有雨。8日阴有雨。<br><br>",
-      "Time": "2026120410",
-      "PreciseForecastTime": "2026年12月04日10时"
+      "Time": "2026120415",
+      "PreciseForecastTime": "2026年12月04日15时"
     },
     "虾峙门外锚地": {
       "PreciseForecast": [
@@ -503,8 +503,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天多云到阴。明天阴到多云，偶有小雨。后天多云。今天下半夜到明天早晨、后天夜里局部有雾。7日多云转阴有时有小雨，夜里起阴有雨。8日阴有雨。<br><br>",
-      "Time": "2026120410",
-      "PreciseForecastTime": "2026年12月04日10时"
+      "Time": "2026120415",
+      "PreciseForecastTime": "2026年12月04日15时"
     },
     "马峙锚地": {
       "PreciseForecast": [
@@ -561,7 +561,7 @@ window.__ANCHOR_DATA__ = {
         {
           "wd_en": "PPS",
           "Vis": ">1000m",
-          "WindWave": "<0.5m",
+          "WindWave": "0.5-1.0m",
           "Riskrating": "3 4 4 3",
           "WindSpeed": 13.2,
           "WindSpeedAvg": "9.9",
@@ -751,8 +751,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天多云到阴。明天阴到多云，偶有小雨。后天多云，夜里起局部阵雨。今天下半夜到明天早晨、后天夜里局部有雾。7日多云转阴有时有小雨，夜里起阴有雨。8日阴有雨。<br><br>",
-      "Time": "2026120410",
-      "PreciseForecastTime": "2026年12月04日10时"
+      "Time": "2026120415",
+      "PreciseForecastTime": "2026年12月04日15时"
     },
     "秀山东锚地": {
       "PreciseForecast": [
@@ -789,7 +789,7 @@ window.__ANCHOR_DATA__ = {
         {
           "wd_en": "SSE",
           "Vis": ">1000m",
-          "WindWave": "<0.5m",
+          "WindWave": "0.5-1.0m",
           "Riskrating": "3 4 4 3",
           "WindSpeed": 11.6,
           "WindSpeedAvg": "8.7",
@@ -999,8 +999,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天多云到阴。明天多云到阴，偶有小雨。后天多云。今天下半夜到明天早晨、后天夜里局部有雾。7日多云转阴有时有小雨，夜里起阴有雨。8日阴有雨。<br><br>",
-      "Time": "2026120410",
-      "PreciseForecastTime": "2026年12月04日10时"
+      "Time": "2026120415",
+      "PreciseForecastTime": "2026年12月04日15时"
     }
   }
 };
