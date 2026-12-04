@@ -30,7 +30,7 @@
       readFailed: "读取失败",
       localDataUnavailable: "本地数据暂不可用",
       runScript: "请先运行 <code>python3 scripts/update_data.py</code> 生成数据文件。",
-      tableTime: "时段",
+      tableTime: "时段（北京时间）",
       tableWindDirection: "风向",
       tableAverageWind: "平均风速",
       tableGust: "阵风",
@@ -39,6 +39,7 @@
       tableMio: "MIO评分",
       publishPrefix: "发布",
       currentPrefix: "当前",
+      currentUnavailable: "暂无覆盖当前时刻的预报",
       footerSource: "数据来源：",
       footerMio: " · MIO 评分：",
       rating4: "适宜",
@@ -75,7 +76,7 @@
       readFailed: "Read failed",
       localDataUnavailable: "Local data unavailable",
       runScript: "Run <code>python3 scripts/update_data.py</code> first to generate the data file.",
-      tableTime: "Period",
+      tableTime: "Period (Beijing time)",
       tableWindDirection: "Wind",
       tableAverageWind: "Avg wind",
       tableGust: "Gust",
@@ -84,6 +85,7 @@
       tableMio: "MIO rating",
       publishPrefix: "Issued",
       currentPrefix: "Current",
+      currentUnavailable: "No forecast for the current time",
       footerSource: "Data source: ",
       footerMio: " · MIO rating: ",
       rating4: "Suitable",
@@ -255,37 +257,62 @@
     };
   }
 
-  /**
-   * Parse "26日08时-11时" into a comparable value to detect current slot.
-   * Returns { day: number, startHour: number, endHour: number }
-   */
+  var HOUR_MS = 60 * 60 * 1000;
+  var DAY_MS = 24 * HOUR_MS;
+  var BEIJING_OFFSET_MS = 8 * HOUR_MS;
+
   function parseTimeSlot(timeStr) {
-    var m = String(timeStr || "").match(/(\d+)日(\d+)时.*?(\d+)时/);
+    var m = String(timeStr || "").trim().match(/^(\d{1,2})日\s*(\d{1,2})时\s*[-－–—~～至]\s*(?:(\d{1,2})日\s*)?(\d{1,2})时$/);
     if (!m) return null;
-    return {
-      day: parseInt(m[1], 10),
-      startHour: parseInt(m[2], 10),
-      endHour: parseInt(m[3], 10),
-    };
+    return { day: Number(m[1]), startHour: Number(m[2]), endDay: m[3] ? Number(m[3]) : null, endHour: Number(m[4]) };
   }
 
-  function getCurrentSlotIndex(forecasts) {
-    var now = new Date();
-    var day = now.getDate();
-    var hour = now.getHours();
+  function parseIssueDay(value) {
+    var text = String(value || "");
+    var m = text.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日\d{1,2}时$/) ||
+      text.match(/^(\d{4})(\d{2})(\d{2})\d{2}$/);
+    if (!m) return null;
+    // Treat UTC midnight here as a calendar date, not yet a Beijing instant.
+    var midnight = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    var calendar = new Date(midnight);
+    if (calendar.getUTCFullYear() !== Number(m[1]) ||
+        calendar.getUTCMonth() + 1 !== Number(m[2]) ||
+        calendar.getUTCDate() !== Number(m[3])) return null;
+    return midnight;
+  }
 
-    for (var i = 0; i < forecasts.length; i++) {
-      var slot = parseTimeSlot(forecasts[i].Time);
-      if (!slot) continue;
-      if (slot.day === day && hour >= slot.startHour && hour < slot.endHour) {
-        return i;
-      }
-      if (slot.endHour <= slot.startHour) {
-        if (slot.day === day && hour >= slot.startHour) return i;
-        if (slot.day === day - 1 && hour < slot.endHour) return i;
+  function slotBounds(slot, issueDay) {
+    if (!slot || slot.startHour > 23 || slot.endHour > 24) return null;
+    var startDay = null;
+    // The source omits month/year. Resolve relative to issuance, not the browser.
+    for (var offset = -1; offset <= 14; offset++) {
+      var candidate = issueDay + offset * DAY_MS;
+      if (new Date(candidate).getUTCDate() === slot.day) {
+        startDay = candidate;
+        break;
       }
     }
-    return 0;
+    if (startDay === null) return null;
+
+    var endDay = startDay;
+    if (slot.endDay !== null && slot.endDay !== slot.day) {
+      endDay += DAY_MS;
+      if (new Date(endDay).getUTCDate() !== slot.endDay) return null;
+    } else if (slot.endDay === null && slot.endHour < slot.startHour) {
+      endDay += DAY_MS;
+    }
+    var start = startDay + slot.startHour * HOUR_MS - BEIJING_OFFSET_MS;
+    var end = endDay + slot.endHour * HOUR_MS - BEIJING_OFFSET_MS;
+    return end > start && end - start <= DAY_MS ? [start, end] : null;
+  }
+
+  function getCurrentSlotIndex(forecasts, issueDay, now) {
+    if (issueDay === null) return -1;
+    for (var i = 0; i < forecasts.length; i++) {
+      var bounds = slotBounds(parseTimeSlot(forecasts[i].Time), issueDay);
+      if (bounds && bounds[0] <= now && now < bounds[1]) return i;
+    }
+    return -1;
   }
 
   function translateAnchorName(name) {
@@ -320,16 +347,11 @@
   function formatTimeSlot(timeStr) {
     if (currentLanguage === "zh") return timeStr || "";
 
-    var m = String(timeStr || "").match(/(\d+)日(\d+)时-(?:(\d+)日)?(\d+)时/);
-    if (!m) return timeStr || "";
+    var slot = parseTimeSlot(timeStr);
+    if (!slot) return timeStr || "";
 
-    var startDay = parseInt(m[1], 10);
-    var startHour = parseInt(m[2], 10);
-    var endDay = m[3] ? parseInt(m[3], 10) : startDay;
-    var endHour = parseInt(m[4], 10);
-    var endLabel = endDay === startDay ? "" : ordinalDay(endDay) + " ";
-
-    return ordinalDay(startDay) + " " + padHour(startHour) + ":00-" + endLabel + padHour(endHour) + ":00";
+    var endLabel = slot.endDay === null || slot.endDay === slot.day ? "" : ordinalDay(slot.endDay) + " ";
+    return ordinalDay(slot.day) + " " + padHour(slot.startHour) + ":00-" + endLabel + padHour(slot.endHour) + ":00";
   }
 
   function formatPublishTime(value) {
@@ -703,13 +725,11 @@
     return html;
   }
 
-  function buildCard(name, anchorData) {
+  function buildCard(name, anchorData, issueDay, now) {
     var forecasts = anchorData.PreciseForecast || [];
-    var currentIdx = getCurrentSlotIndex(forecasts);
-
-    var currentRatings = forecasts.length > 0 ? parseRiskrating(forecasts[currentIdx].Riskrating) : [0];
-    var overall = overallRating(currentRatings);
-    var overallInfo = ratingColor(overall);
+    var anchorIssueDay = anchorData.PreciseForecastTime ?
+      parseIssueDay(anchorData.PreciseForecastTime) : issueDay;
+    var currentIdx = getCurrentSlotIndex(forecasts, anchorIssueDay, now);
 
     var card = document.createElement("article");
     card.className = "anchor-card";
@@ -721,10 +741,16 @@
       headerHtml += '<p class="anchor-publish-time">' + escapeHtml(t("publishPrefix")) + ": " + escapeHtml(formatPublishTime(anchorData.PreciseForecastTime)) + "</p>";
     }
     headerHtml += "</div>";
-    headerHtml += '<span class="overall-badge" style="background:' + overallInfo.bg + '22;color:' + overallInfo.bg + '">';
-    headerHtml += '<span class="dot" style="background:' + overallInfo.bg + '"></span>';
-    headerHtml += escapeHtml(t("currentPrefix") + " " + overallInfo.label);
-    headerHtml += "</span>";
+    if (currentIdx >= 0) {
+      var currentRatings = parseRiskrating(forecasts[currentIdx].Riskrating);
+      var overallInfo = ratingColor(overallRating(currentRatings));
+      headerHtml += '<span class="overall-badge" style="background:' + overallInfo.bg + '22;color:' + overallInfo.bg + '">';
+      headerHtml += '<span class="dot" style="background:' + overallInfo.bg + '"></span>';
+      headerHtml += escapeHtml(t("currentPrefix") + " " + overallInfo.label);
+      headerHtml += "</span>";
+    } else {
+      headerHtml += '<span class="overall-badge" style="color:var(--muted)">' + escapeHtml(t("currentUnavailable")) + "</span>";
+    }
     headerHtml += "</header>";
 
     card.innerHTML = headerHtml + buildTable(forecasts, currentIdx);
@@ -767,9 +793,12 @@
 
     grid.innerHTML = "";
 
+    var issueDay = parseIssueDay(data.publishCode);
+    if (issueDay === null) issueDay = parseIssueDay(data.publishTime);
+    var now = Date.now();
     for (var i = 0; i < anchorNames.length; i++) {
       var name = anchorNames[i];
-      var card = buildCard(name, data.anchors[name]);
+      var card = buildCard(name, data.anchors[name], issueDay, now);
       grid.appendChild(card);
     }
   }
