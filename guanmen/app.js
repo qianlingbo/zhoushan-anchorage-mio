@@ -1,8 +1,12 @@
 const YEAR = 2026;
+const beijingISO = () => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts().map(part => [part.type,part.value]));
+  return [p.year,p.month,p.day].join('-');
+};
 const pad = n => String(n).padStart(2, '0');
 const dateFromISO = iso => { const [y,m,d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
 const isoFromDate = date => `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}`;
-const dayOfYear = date => Math.floor((date - new Date(date.getFullYear(),0,0)) / 86400000);
+const dayOfYear = date => (Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()) - Date.UTC(date.getFullYear(),0,0)) / 86400000;
 const fmtTime = mins => `${pad(Math.floor(mins / 60) % 24)}:${pad(Math.round(mins % 60))}`;
 const fmtDuration = mins => `${pad(Math.floor(mins/60))}h ${pad(mins%60)}m`;
 const weekNames = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
@@ -44,8 +48,7 @@ function makeDay(date) {
   });
   return { iso, date, windows, rawWindows, blockedWindows, sun };
 }
-const days = Array.from({length:365}, (_,i) => makeDay(new Date(YEAR,0,i+1)));
-let selected = days[0];
+let selected = beijingISO();
 
 const els = {
   picker: document.querySelector('#date-picker'), readable: document.querySelector('#date-readable'), timelineDate: document.querySelector('#timeline-date'),
@@ -69,7 +72,7 @@ function renderTimeline(day) {
   }).join('') : '<span class="time-callout no-passage"><b>当日无缓流窗口</b>源站没有符合流速 ≤ 1.5 节的时段</span>';
 }
 function render(day) {
-  selected = day;
+  selected = day.iso;
   const d = day.date, sun = day.sun;
   els.picker.value = day.iso; els.readable.textContent = `${YEAR}年${pad(d.getMonth()+1)}月${pad(d.getDate())}日 · ${weekNames[d.getDay()]}`;
   els.timelineDate.textContent = `${weekShort[d.getDay()]} · ${pad(d.getDate())} ${['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getMonth()]} ${YEAR}`;
@@ -77,9 +80,31 @@ function render(day) {
   els.list.innerHTML = day.windows.length ? day.windows.map((w,i) => `<div class="window-row"><span class="window-status-icon">${i+1}</span><div class="window-time"><strong>${fmtTime(w.start)} — ${fmtTime(w.end)}</strong><small>${fmtDuration(w.duration)} · 航海曙暮光/日照内</small></div><div class="window-direction"><b>≤ 1.5 kn</b>C1 源站预报</div></div>`).join('') : '<div class="empty-window"><span>禁</span><div><b>当日无允许通过时间</b><small>缓流窗口未与航海曙光始至暮光终重合</small></div></div>';
   renderTimeline(day);
 }
-function shift(delta){ const idx=days.findIndex(d=>d.iso===selected.iso); render(days[Math.max(0,Math.min(days.length-1,idx+delta))]); }
-const todayInYear = () => { const today = new Date(); return days.find(day => day.iso === isoFromDate(today)) || days[0]; };
-document.querySelector('#prev-day').addEventListener('click',()=>shift(-1)); document.querySelector('#next-day').addEventListener('click',()=>shift(1)); document.querySelector('#today-button').addEventListener('click',()=>render(todayInYear()));
-els.picker.addEventListener('change', e => { const day=days.find(d=>d.iso===e.target.value); if(day) render(day); });
+function selectDate(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+  selected = iso;
+  const data = window.C1_WINDOWS_2026;
+  const available = iso.startsWith(YEAR + '-') && data && Object.prototype.hasOwnProperty.call(data, iso);
+  if (available) {
+    render(makeDay(dateFromISO(iso)));
+    return;
+  }
+  els.picker.value = iso;
+  els.readable.textContent = iso + ' · 北京时间';
+  els.timelineDate.textContent = iso;
+  for (const target of [els.sunrise, els.sunriseReal, els.sunsetReal, els.sunset]) target.textContent = '—';
+  for (const target of [els.safeLayer, els.blockedLayer, els.twilightLayer, els.labels, els.ticks, els.markers, els.callouts]) target.innerHTML = '';
+  els.ship.hidden = true;
+  els.list.innerHTML = '<div class="empty-window"><div><b>暂无数据</b><small>未收录所查日期的 C1 缓流预报，不显示通航窗口。</small></div></div>';
+}
+function shift(delta){
+  const d = new Date(selected+'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate()+delta);
+  selectDate(d.toISOString().slice(0,10));
+}
+document.querySelector('#prev-day').addEventListener('click',()=>shift(-1));
+document.querySelector('#next-day').addEventListener('click',()=>shift(1));
+document.querySelector('#today-button').addEventListener('click',()=>selectDate(beijingISO()));
+els.picker.addEventListener('change', e => selectDate(e.target.value));
 document.querySelector('.contact-close')?.addEventListener('click', e => e.currentTarget.closest('.contact-float').classList.add('is-hidden'));
-render(todayInYear());
+selectDate(beijingISO());

@@ -58,10 +58,10 @@
         </section>
 
         <section class="control-panel" aria-label="日期选择">
-          <div class="control-label"><span class="label-kicker">选择航行日期</span><strong id="date-readable">2026年01月01日 · 星期四</strong></div>
+          <div class="control-label"><span class="label-kicker">选择航行日期</span><strong id="date-readable">正在读取日期</strong></div>
           <div class="date-controls">
             <button class="icon-button" id="prev-day" title="前一天" aria-label="前一天">←</button>
-            <label class="date-field"><span>DATE</span><input id="date-picker" type="date" min="2026-01-01" max="2026-12-31" value="2026-01-01" /></label>
+            <label class="date-field"><span>DATE</span><input id="date-picker" type="date" /></label>
             <button class="icon-button" id="next-day" title="后一天" aria-label="后一天">→</button>
             <button class="today-button" id="today-button">回到今日</button>
           </div>
@@ -74,7 +74,7 @@
           </div>
 
           <article class="timeline-card">
-            <div class="timeline-topline"><span id="timeline-date">THU · 01 JAN 2026</span><span class="axis-caption">LOCAL TIME · CST (UTC+8)</span></div>
+            <div class="timeline-topline"><span id="timeline-date">—</span><span class="axis-caption">LOCAL TIME · CST (UTC+8)</span></div>
             <div class="timeline-wrap" id="timeline-wrap">
               <div class="timeline-labels" id="timeline-labels"></div>
               <div class="timeline-row light-row"><span class="row-label"><i>光</i>光照条件</span><div class="route-track light-track" id="light-track"><div class="twilight-layer" id="twilight-layer"></div></div></div>
@@ -97,10 +97,10 @@
           <article class="sun-card">
             <div class="card-heading"><div class="icon-heading"><span class="route-icon route-icon-light">光</span><div><p class="eyebrow"><span>04</span> LIGHT CONDITIONS</p><h2>日照与航海曙暮光</h2></div></div><a href="https://www.timeanddate.com/sun/china/ningbo?month=1&amp;year=2026" target="_blank" rel="noreferrer" class="external-link">timeanddate ↗</a></div>
             <div class="sun-list">
-              <div class="sun-row"><span class="sun-icon dawn">◒</span><div><b>曙光始 · sunrise start</b><small>Nautical Twilight · 太阳中心 -12°</small></div><strong id="sunrise-time">06:21</strong></div>
-              <div class="sun-row"><span class="sun-icon rise">◉</span><div><b>日出</b><small>太阳上缘越过地平线</small></div><strong id="sunrise-real">06:49</strong></div>
-              <div class="sun-row"><span class="sun-icon set">◉</span><div><b>日落</b><small>太阳上缘低于地平线</small></div><strong id="sunset-real">17:08</strong></div>
-              <div class="sun-row"><span class="sun-icon dusk">◒</span><div><b>暮光终 · sunset end</b><small>Nautical Twilight · 太阳中心 -12°</small></div><strong id="sunset-time">18:07</strong></div>
+              <div class="sun-row"><span class="sun-icon dawn">◒</span><div><b>曙光始 · sunrise start</b><small>Nautical Twilight · 太阳中心 -12°</small></div><strong id="sunrise-time">—</strong></div>
+              <div class="sun-row"><span class="sun-icon rise">◉</span><div><b>日出</b><small>太阳上缘越过地平线</small></div><strong id="sunrise-real">—</strong></div>
+              <div class="sun-row"><span class="sun-icon set">◉</span><div><b>日落</b><small>太阳上缘低于地平线</small></div><strong id="sunset-real">—</strong></div>
+              <div class="sun-row"><span class="sun-icon dusk">◒</span><div><b>暮光终 · sunset end</b><small>Nautical Twilight · 太阳中心 -12°</small></div><strong id="sunset-time">—</strong></div>
             </div>
             <div class="sun-source">时间基于宁波（CST / UTC+8）· <a href="https://www.timeanddate.com/sun/china/ningbo?month=1&amp;year=2026" target="_blank" rel="noreferrer">查看源站全年表格</a></div>
           </article>
@@ -132,6 +132,6 @@
       <div class="wechat-line"><i>W</i><b>zsagent01</b><small>个人微信号</small></div>
     </aside>
     <script src="c1-data-2026.js"></script>
-    <script src="app.js"></script>
+    <script src="app.js?v=20261206-date"></script>
   </body>
 </html>
