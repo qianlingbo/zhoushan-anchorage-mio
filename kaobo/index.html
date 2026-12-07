@@ -921,12 +921,31 @@ let selectedTheme=readTheme();
 function readTheme(){try{const theme=localStorage.getItem(THEME_STORAGE_KEY);if(theme==="light"||theme==="dark")return theme}catch{}return typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
 function renderThemeToggle(){const button=document.getElementById("theme-toggle");button.querySelectorAll("[data-theme-option]").forEach(option=>option.classList.toggle("active",option.dataset.themeOption===selectedTheme))}
 function selectTheme(theme){selectedTheme=theme;document.documentElement.dataset.theme=theme;try{localStorage.setItem(THEME_STORAGE_KEY,theme)}catch{}renderThemeToggle()}
-function currentNowMinutes(){const p=beijingParts();return [p.year,p.month,p.day].join("-")===selectedDate?Number(p.hour)*60+Number(p.minute):null}
 function renderControls(){const {y,m,d}=split(selectedDate);document.getElementById("history").hidden=y===YEAR;month.innerHTML=Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'月</option>').join("");month.value=m;day.innerHTML=Array.from({length:daysInMonth(y,m)},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'日</option>').join("");day.value=d}
 function renderDocks(){docks.innerHTML=DOCKS.map(d=>'<button class="dock-tab '+(d.id===selectedDock?'active':'')+'" data-id="'+d.id+'"><span>'+d.name+'</span><small>'+d.line+' · '+d.distance+'</small></button>').join("")}
 function renderSide(dock){side.innerHTML='<div class="dock-title"><p class="eyebrow">当前码头</p><h2>'+dock.name+'</h2><span>'+dock.line+' 报告线 · '+dock.distance+'</span></div><div class="rule-list">'+dock.windows.map(r=>'<div class="rule-row"><strong>'+r.label+'</strong><span>'+typeLabel(r.ref)+formatOffset(r.offset)+' · 航行 '+formatDuration(r.pilot)+'</span>'+(r.cond?'<small>'+r.cond+'</small>':'')+'</div>').join("")+'</div>'+(dock.note?'<p class="notice">'+dock.note+'</p>':'')}
 function renderTide(tides){const min=Math.min(...tides.map(t=>t.height));const max=Math.max(...tides.map(t=>t.height));const range=Math.max(max-min,1);const pts=tides.map(t=>({...t,x:timeToMinutes(t.time)/1440*100,y:78-(t.height-min)/range*46}));const path=buildTideCurvePath(pts);tide.innerHTML='<div class="section-heading"><div><p class="eyebrow">定海潮汐</p><h2>当天潮时与潮高</h2></div><div class="legend"><span><i class="legend-dot high"></i>高潮</span><span><i class="legend-dot low"></i>低潮</span></div></div><div class="curve-wrap"><svg viewBox="0 0 100 104" preserveAspectRatio="none"><line x1="0" y1="82" x2="100" y2="82" class="axis-line"></line><path d="'+path+'" class="tide-path"></path>'+pts.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="1.35" class="curve-point '+p.type+'"></circle>').join("")+'</svg><div class="tide-marks">'+pts.map(p=>'<div class="tide-mark" style="left:'+p.x+'%"><span class="mark-pill '+p.type+'">'+typeLabel(p.type)+'</span><strong>'+p.time+'</strong><small>'+p.height+'cm</small></div>').join("")+'</div></div><div class="time-axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>'}
-function renderWindows(windows,dock){const now=currentNowMinutes();const nextId=now===null?windows[0]?.id:(windows.find(w=>w.berth.absolute>=now)?.id||windows[0]?.id);const {y,m,d}=split(selectedDate);document.getElementById("windows").innerHTML='<div class="section-heading"><div><p class="eyebrow">'+y+'年'+m+'月'+d+'日</p><h2>合适靠泊时间</h2></div><span class="count-pill">'+windows.length+' 个窗口</span></div><div class="window-grid">'+windows.map(w=>'<article class="window-card '+(w.id===nextId?'next':'')+'"><div class="window-topline"><span class="window-label">'+w.rule.label+'</span>'+(w.id===nextId?'<span class="next-badge">下一窗口</span>':'')+'</div><div class="window-times"><div><span>靠泊</span><strong>'+w.berth.label+'</strong></div><div><span>到线</span><strong>'+w.report.label+'</strong></div></div><div class="window-meta"><span>'+typeLabel(w.tide.type)+' '+w.tide.time+' '+formatOffset(w.rule.offset)+'</span><span>航行 '+formatDuration(w.rule.pilot)+'</span>'+(w.rule.cond?'<span>'+w.rule.cond+'</span>':'')+'</div></article>').join("")+'</div>'}
+let displayedWindows=null;
+function windowHighlight(windows){
+  const p=beijingParts();
+  const today=[p.year,p.month,p.day].join("-");
+  if(selectedDate<today)return{nextId:null,finished:false};
+  if(selectedDate>today)return{nextId:windows[0]?.id??null,finished:false};
+  const now=Number(p.hour)*60+Number(p.minute);
+  const next=windows.find(w=>w.berth.absolute>=now);
+  return{nextId:next?.id??null,finished:!next};
+}
+function updateWindowHighlight(){
+  if(!displayedWindows)return;
+  const {windows,nextId,finished}=displayedWindows;
+  const state=windowHighlight(windows);
+  if(state.nextId!==nextId||state.finished!==finished)renderWindows(windows,state);
+}
+function renderWindows(windows,state=windowHighlight(windows)){
+  const {nextId,finished}=state;
+  displayedWindows={windows,nextId,finished};
+  const notice=finished?'<p class="notice" role="status">今日无后续靠泊窗口，以下时段仅供查阅。</p>':'';
+  const {y,m,d}=split(selectedDate);document.getElementById("windows").innerHTML='<div class="section-heading"><div><p class="eyebrow">'+y+'年'+m+'月'+d+'日</p><h2>合适靠泊时间</h2></div><span class="count-pill">'+windows.length+' 个窗口</span></div>'+notice+'<div class="window-grid">'+windows.map(w=>'<article class="window-card '+(w.id===nextId?'next':'')+'"><div class="window-topline"><span class="window-label">'+w.rule.label+'</span>'+(w.id===nextId?'<span class="next-badge">下一窗口</span>':'')+'</div><div class="window-times"><div><span>靠泊</span><strong>'+w.berth.label+'</strong></div><div><span>到线</span><strong>'+w.report.label+'</strong></div></div><div class="window-meta"><span>'+typeLabel(w.tide.type)+' '+w.tide.time+' '+formatOffset(w.rule.offset)+'</span><span>航行 '+formatDuration(w.rule.pilot)+'</span>'+(w.rule.cond?'<span>'+w.rule.cond+'</span>':'')+'</div></article>').join("")+'</div>'}
 function render(){
   renderControls();renderDocks();
   const dock=DOCKS.find(d=>d.id===selectedDock)||DOCKS[0];
@@ -934,13 +953,14 @@ function render(){
   const tides=y===YEAR?TIDE_DATA[dateKey(m,d)]:null;
   renderSide(dock);
   if(!tides?.length){
+    displayedWindows=null;
     document.getElementById("windows").innerHTML='<div class="section-heading"><div><p class="eyebrow">'+y+'年'+m+'月'+d+'日 · 北京时间</p><h2>暂无数据</h2></div></div><p>当前仅收录 '+YEAR+' 年定海潮汐，无法给出所查日期的靠泊窗口。</p>';
     tide.innerHTML="";
     tide.hidden=true;
     return;
   }
   tide.hidden=false;
-  renderTide(tides);renderWindows(buildWindows(dock,tides),dock);
+  renderTide(tides);renderWindows(buildWindows(dock,tides));
 }
 month.addEventListener("change",e=>{const {y,d}=split(selectedDate);const m=Number(e.target.value);selectedDate=fullKey(y,m,Math.min(d,daysInMonth(y,m)));render()});
 day.addEventListener("change",e=>{const {y,m}=split(selectedDate);selectedDate=fullKey(y,m,Number(e.target.value));render()});
@@ -953,6 +973,8 @@ docks.addEventListener("click",e=>{const button=e.target.closest("button[data-id
 document.getElementById("install-copy").addEventListener("click",async e=>{try{await navigator.clipboard.writeText(INSTALL_COMMAND);e.currentTarget.textContent="已复制";setTimeout(()=>{e.currentTarget.textContent="复制安装命令"},1800)}catch{e.currentTarget.textContent="复制失败";setTimeout(()=>{e.currentTarget.textContent="复制安装命令"},1800)}});
 render();
 renderThemeToggle();
+setInterval(updateWindowHighlight,15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateWindowHighlight()});
 </script>
 </body>
 </html>
