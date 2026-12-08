@@ -181,7 +181,7 @@
                 <div style="font-size:13.5px;font-weight:600;color:#FFF;">四大锚地 MIO 供油指数</div>
                 <div class="ops-row__label" id="snap-mio-sub">条帚门 · 虾峙门外 · 马峙 · 秀山东</div>
               </div>
-              <div class="ops-row__val" id="snap-mio-badge"><span class="badge badge--good"><span class="badge__dot"></span>实时读取中</span></div>
+              <div class="ops-row__val" id="snap-mio-badge"><span class="badge badge--neutral"><span class="badge__dot"></span>实时读取中</span></div>
             </a>
 
             <a class="ops-row" href="/kaobo/">
@@ -246,7 +246,7 @@
             </div>
             <div class="tool-row__desc">查看条帚门、虾峙门外、马峙和秀山东的作业条件。</div>
             <div class="tool-row__right">
-              <span class="badge badge--good" id="idx-mio-pill"><span class="badge__dot"></span>实时更新</span>
+              <span class="badge badge--neutral" id="idx-mio-pill"><span class="badge__dot"></span>实时读取中</span>
               <span class="tool-row__arrow" aria-hidden="true">→</span>
             </div>
           </a>
@@ -365,36 +365,113 @@ curl -fsSL https://www.zsagent01.com/tide/install-river-mud-channel-tide.sh | ba
       const snapDate = document.getElementById('snap-date');
       if (snapDate) snapDate.textContent = `LIVE SNAPSHOT · ${todayStr}`;
 
-      // 1. Live Anchorage MIO Summary from /data/data.js
-      const anchorData = window.__ANCHOR_DATA__;
-      if (anchorData && anchorData.anchors) {
-        const names = Object.keys(anchorData.anchors);
-        let goodCount = 0;
-        let minScore = 4;
-        names.forEach((name) => {
-          const list = anchorData.anchors[name]?.PreciseForecast || [];
-          const first = list[0];
-          if (first && first.Riskrating) {
-            const nums = String(first.Riskrating).trim().split(/\s+/).map(Number).filter((n) => !Number.isNaN(n));
-            const score = nums.length ? Math.min(...nums) : 4;
-            if (score >= 4) goodCount++;
-            if (score < minScore) minScore = score;
+      // Match the issuance-relative Beijing window used by the dedicated weather page.
+      var HOUR_MS = 60 * 60 * 1000;
+      var DAY_MS = 24 * HOUR_MS;
+      var BEIJING_OFFSET_MS = 8 * HOUR_MS;
+
+      function parseTimeSlot(timeStr) {
+        var m = String(timeStr || "").trim().match(/^(\d{1,2})日\s*(\d{1,2})时\s*[-－–—~～至]\s*(?:(\d{1,2})日\s*)?(\d{1,2})时$/);
+        if (!m) return null;
+        return { day: Number(m[1]), startHour: Number(m[2]), endDay: m[3] ? Number(m[3]) : null, endHour: Number(m[4]) };
+      }
+
+      function parseIssueDay(value) {
+        var text = String(value || "");
+        var m = text.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日\d{1,2}时$/) ||
+          text.match(/^(\d{4})(\d{2})(\d{2})\d{2}$/);
+        if (!m) return null;
+        // Treat UTC midnight here as a calendar date, not yet a Beijing instant.
+        var midnight = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        var calendar = new Date(midnight);
+        if (calendar.getUTCFullYear() !== Number(m[1]) ||
+            calendar.getUTCMonth() + 1 !== Number(m[2]) ||
+            calendar.getUTCDate() !== Number(m[3])) return null;
+        return midnight;
+      }
+
+      function slotBounds(slot, issueDay) {
+        if (!slot || slot.startHour > 23 || slot.endHour > 24) return null;
+        var startDay = null;
+        // The source omits month/year. Resolve relative to issuance, not the browser.
+        for (var offset = -1; offset <= 14; offset++) {
+          var candidate = issueDay + offset * DAY_MS;
+          if (new Date(candidate).getUTCDate() === slot.day) {
+            startDay = candidate;
+            break;
           }
-        });
-        const badgeCls = minScore >= 4 ? 'badge--good' : minScore === 3 ? 'badge--fair' : 'badge--bad';
-        const label = minScore >= 4 ? `${goodCount}/${names.length} 适宜` : `${goodCount}/${names.length} 适宜 · 关注海况`;
-        const mioBadge = document.getElementById('snap-mio-badge');
-        const idxMio = document.getElementById('idx-mio-pill');
-        const mioSub = document.getElementById('snap-mio-sub');
+        }
+        if (startDay === null) return null;
+
+        var endDay = startDay;
+        if (slot.endDay !== null && slot.endDay !== slot.day) {
+          endDay += DAY_MS;
+          if (new Date(endDay).getUTCDate() !== slot.endDay) return null;
+        } else if (slot.endDay === null && slot.endHour < slot.startHour) {
+          endDay += DAY_MS;
+        }
+        var start = startDay + slot.startHour * HOUR_MS - BEIJING_OFFSET_MS;
+        var end = endDay + slot.endHour * HOUR_MS - BEIJING_OFFSET_MS;
+        return end > start && end - start <= DAY_MS ? [start, end] : null;
+      }
+
+      function getCurrentSlotIndex(forecasts, issueDay, now) {
+        if (issueDay === null) return -1;
+        for (var i = 0; i < forecasts.length; i++) {
+          var bounds = slotBounds(parseTimeSlot(forecasts[i].Time), issueDay);
+          if (bounds && bounds[0] <= now && now < bounds[1]) return i;
+        }
+        return -1;
+      }
+
+      const anchorNames = ['条帚门锚地', '虾峙门外锚地', '马峙锚地', '秀山东锚地'];
+      const mioBadge = document.getElementById('snap-mio-badge');
+      const idxMio = document.getElementById('idx-mio-pill');
+      const mioSub = document.getElementById('snap-mio-sub');
+      let lastMioDisplay = '';
+      function updateMioSummary(now = Date.now()) {
+        const data = window.__ANCHOR_DATA__;
+        let issueDay = parseIssueDay(data?.publishCode);
+        if (issueDay === null) issueDay = parseIssueDay(data?.publishTime);
+        const scores = [];
+        for (const name of anchorNames) {
+          const station = data?.anchors?.[name];
+          if (!Array.isArray(station?.PreciseForecast)) continue;
+          const rows = station.PreciseForecast.filter(row => row && typeof row === 'object');
+          const stationIssueDay = station.PreciseForecastTime
+            ? parseIssueDay(station.PreciseForecastTime) : issueDay;
+          const index = getCurrentSlotIndex(rows, stationIssueDay, now);
+          if (index < 0) continue;
+          const rating = String(rows[index].Riskrating ?? '').trim();
+          if (!/^[1-4](?:\s+[1-4]){3}$/.test(rating)) continue;
+          scores.push(Math.min(...rating.split(/\s+/).map(Number)));
+        }
+        const good = scores.filter(score => score >= 4).length;
+        let label = '当前时段暂无预报';
+        let badgeCls = 'badge--neutral';
+        if (scores.length === anchorNames.length) {
+          const minScore = Math.min(...scores);
+          badgeCls = minScore >= 4 ? 'badge--good' : minScore === 3 ? 'badge--fair' : 'badge--bad';
+          label = `${good}/${anchorNames.length} 适宜${minScore >= 4 ? '' : ' · 关注海况'}`;
+        } else if (scores.length > 0) {
+          label = `仅 ${scores.length}/${anchorNames.length} 处有预报 · ${good} 处适宜`;
+        }
+        const published = data?.publishTime ? `预报发布：${data.publishTime}` : '预报发布时间暂无';
+        const display = [badgeCls, label, published].join('|');
+        if (display === lastMioDisplay) return;
+        lastMioDisplay = display;
         if (mioBadge) mioBadge.innerHTML = `<span class="badge ${badgeCls}"><span class="badge__dot"></span>${label}</span>`;
         if (idxMio) {
           idxMio.className = `badge ${badgeCls}`;
           idxMio.innerHTML = `<span class="badge__dot"></span>${label}`;
         }
-        if (mioSub && anchorData.publishTime) {
-          mioSub.textContent = `预报发布：${anchorData.publishTime}`;
-        }
+        if (mioSub) mioSub.textContent = published;
       }
+      updateMioSummary();
+      setInterval(updateMioSummary, 15000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) updateMioSummary();
+      });
 
       // 2. Live Today's Guanmen Passage Windows from /guanmen/api/YYYY-MM-DD.json
       fetch(`/guanmen/api/${todayStr}.json`)
