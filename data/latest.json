@@ -1,14 +1,14 @@
 {
-  "status": "沿用上次数据",
-  "lastUpdated": "2026-12-08 16:20:16",
-  "lastChecked": "2026-12-08 16:20:16",
-  "lastSuccessfulFetch": "2026-12-08 07:48:14",
-  "updateWindow": "2026-12-08T15:00+08:00",
-  "publishTime": "2026年12月08日07时",
-  "publishCode": "2026120807",
+  "status": "更新完成",
+  "lastUpdated": "2026-12-08 19:50:42",
+  "lastChecked": "2026-12-08 19:50:42",
+  "lastSuccessfulFetch": "2026-12-08 19:50:42",
+  "updateWindow": "2026-12-08T18:00+08:00",
+  "publishTime": "2026年12月08日19时",
+  "publishCode": "2026120819",
   "source": "https://www.zs121.com.cn/Portarea/Portarea",
   "apiBase": "https://www.zs121.com.cn/gh/SubjectiveForecast/groundAnchorageNew",
-  "sourceUnavailable": true,
+  "sourceUnavailable": false,
   "anchors": {
     "条帚门锚地": {
       "PreciseForecast": [
@@ -255,8 +255,8 @@
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天阴有时有阵雨。明天阴有时有阵雨，夜里转阴天。后天阴到多云。11日阴到多云转阴有阵雨。12日阴到多云转阴有小雨。<br><br>",
-      "Time": "2026120807",
-      "PreciseForecastTime": "2026年12月08日07时"
+      "Time": "2026120819",
+      "PreciseForecastTime": "2026年12月08日19时"
     },
     "虾峙门外锚地": {
       "PreciseForecast": [
@@ -503,8 +503,8 @@
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天阴有时有阵雨。明天阴有时有阵雨，夜里转阴天。后天阴到多云。11日阴到多云转阴有阵雨。12日阴到多云转阴有小雨。<br><br>",
-      "Time": "2026120807",
-      "PreciseForecastTime": "2026年12月08日07时"
+      "Time": "2026120819",
+      "PreciseForecastTime": "2026年12月08日19时"
     },
     "马峙锚地": {
       "PreciseForecast": [
@@ -751,8 +751,8 @@
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天阴有时有阵雨。明天阴有时有阵雨，夜里转阴天。后天阴到多云。11日阴到多云转阴有阵雨。12日阴到多云转阴有小雨。<br><br>",
-      "Time": "2026120807",
-      "PreciseForecastTime": "2026年12月08日07时"
+      "Time": "2026120819",
+      "PreciseForecastTime": "2026年12月08日19时"
     },
     "秀山东锚地": {
       "PreciseForecast": [
@@ -999,11 +999,8 @@
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天阴有时有阵雨。明天阴有时有阵雨，夜里转阴天。后天阴到多云。11日阴到多云转阴有阵雨。12日阴到多云转阴有小雨。<br><br>",
-      "Time": "2026120807",
-      "PreciseForecastTime": "2026年12月08日07时"
+      "Time": "2026120819",
+      "PreciseForecastTime": "2026年12月08日19时"
     }
-  },
-  "errors": [
-    "数据源连续重试失败，沿用上次成功数据。"
-  ]
+  }
 }
