@@ -29,8 +29,9 @@
     { id: 'kaobo',   zh: '靠泊窗口', href: '/kaobo/',   tag: '02',   desc: '10 大码头靠泊与到线时间 · 2026 定海潮汐' },
     { id: 'guanmen', zh: '灌门航窗', href: '/guanmen/', tag: '03',   desc: '马岙航道 C1 站缓流 + 航海曙暮光通航表' },
     { id: 'tide',    zh: '浅滩航道', href: '/tide/',    tag: '04',   desc: '河泥漕船舶过浅滩 / 过航槽 UKC 判断' },
-    { id: 'dues',    zh: '吨税计算', href: '/dues/',    tag: '05',   desc: '77 国优惠税率 · 30日/90日/1年船舶吨税' },
-    { id: 'skills',  zh: 'Agent Skills', href: '/skills/', tag: 'API', desc: 'Codex / Hermes / OpenClaw 一键接入指南' }
+    { id: 'dues',       zh: '吨税计算',   href: '/dues/',       tag: '05',   desc: '77 国优惠税率 · 30日/90日/1年船舶吨税' },
+    { id: 'reportline', zh: '船舶报告制', href: '/reportline/', tag: '06',   desc: '2026 宁波舟山港船舶定线制与报告制 · L1–L5 / Z5 · 5 大保税锚地 3D 海图' },
+    { id: 'skills',     zh: 'Agent Skills', href: '/skills/',   tag: 'API',  desc: 'Codex / Hermes / OpenClaw 一键接入指南' }
   ];
 
   // Ensure unified Google Fonts are available across all pages
@@ -215,6 +216,7 @@
             <li><a href="/guanmen/">03 · 灌门航窗通航时间表</a></li>
             <li><a href="/tide/">04 · 河泥漕过浅滩 / 航槽判断</a></li>
             <li><a href="/dues/">05 · 中国船舶吨税计算器</a></li>
+            <li><a href="/reportline/">06 · 宁波舟山港船舶报告制（3D 海图）</a></li>
           </ul>
         </div>
 
