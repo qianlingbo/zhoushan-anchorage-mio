@@ -2,9 +2,9 @@ name: Update Data
 
 on:
   schedule:
-    # GitHub cron uses UTC. Asia/Shanghai (UTC+8) 3 daily updates:
-    # 08:00 (UTC 00:00), 14:00 (UTC 06:00), 19:00 (UTC 11:00).
-    - cron: "0 0,6,11 * * *"
+    # GitHub cron uses UTC. Runs every 4 hours at :17 (off-peak minute to reduce GitHub Actions queue drops/delays).
+    # Asia/Shanghai (UTC+8): 00:17, 04:17, 08:17, 12:17, 16:17, 20:17.
+    - cron: "17 */4 * * *"
   workflow_dispatch:
 
 permissions:
