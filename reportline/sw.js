@@ -1,5 +1,5 @@
 // Lightweight Cache-First Service Worker for /reportline/ immutable hashed assets
-const CACHE_NAME = 'zs-reportline-v2';
+const CACHE_NAME = 'zs-reportline-v3';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
