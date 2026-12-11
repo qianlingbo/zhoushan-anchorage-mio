@@ -6,6 +6,19 @@
   <title>宁波舟山港船舶报告制 · SHIPS’ ROUTEING SYSTEM FOR NINGBOZHOUSHAN PORT</title>
   <script type="module" crossorigin src="/reportline/assets/index-C1OYRZYy.js"></script>
   <link rel="stylesheet" crossorigin href="/reportline/assets/index-DVDcLUa3.css">
+  <style>
+    html:lang(en) .reportline-zh, html:not(:lang(en)) .reportline-en { display: none; }
+    .reportline-use-note { color: #f4ddaa; background: #222b34; font-size: 12px; line-height: 1.5; }
+    .reportline-use-note strong { color: #ffe1a1; }
+    .reportline-use-note a { color: #f9dda4; text-decoration: underline; }
+    .reportline-map-note { flex: none; margin: 5px 14px 0; padding: 5px 9px; border-left: 2px solid #c7a15a; }
+    .reportline-guide-note { flex: none; margin: 0 0 10px; padding: 7px 8px; border-left: 2px solid #c7a15a; }
+    .reportline-vhf-note { margin: 0 0 5px; color: #ffe1a1; font-size: 11px; font-weight: 700; line-height: 1.4; }
+    @media (max-width: 520px) {
+      .reportline-map-note { margin-inline: 8px; font-size: 11px; }
+      .hud-vhf { max-width: calc(100% - 32px); }
+    }
+  </style>
 </head>
 <body>
   <div id="app">
@@ -37,6 +50,11 @@
       </div>
     </header>
 
+    <aside class="reportline-use-note reportline-map-note">
+          <span class="reportline-zh" lang="zh-CN"><strong>演示沙盘，不作航行依据。</strong> 2026 版定线制和报告制自 <time datetime="2027-02-01">2027 年 2 月 1 日</time>起施行。<a href="https://www.msa.gov.cn/html/cnmsa/xxgk/article/2026/2288016bccf3466cbd544cb39773d7f1.html" target="_blank" rel="noopener noreferrer">海事局公告</a></span>
+          <span class="reportline-en" lang="en"><strong>Demonstration only. Not for navigation.</strong> The 2026 routeing and reporting systems take effect on <time datetime="2027-02-01">1 February 2027</time>. <a href="https://www.msa.gov.cn/html/cnmsa/xxgk/article/2026/2288016bccf3466cbd544cb39773d7f1.html" target="_blank" rel="noopener noreferrer">China MSA notice</a></span>
+        </aside>
+
     <!-- Main 3D Diorama Frame -->
     <main class="stage-frame">
       <div id="canvas-container"></div>
@@ -67,6 +85,10 @@
           <span class="vhf-ch" id="lbl-vhf-ch">VHF 08/11/14/67</span>
           <span class="vhf-title" id="lbl-vhf-title">宁波舟山海事 VTS 报告与通联</span>
         </div>
+        <p class="reportline-vhf-note">
+          <span class="reportline-zh" lang="zh-CN">模拟 VHF 通联 · 非实时</span>
+          <span class="reportline-en" lang="en">Simulated VHF traffic · Not live</span>
+        </p>
         <div class="vhf-log" id="vhf-log"></div>
       </section>
     </main>
@@ -86,6 +108,10 @@
             <button class="mini-btn" id="btn-close-help">关闭</button>
           </div>
         </div>
+        <aside class="reportline-use-note reportline-guide-note">
+          <span class="reportline-zh" lang="zh-CN"><strong>演示沙盘，不作航行依据。</strong> 2026 版定线制和报告制自 <time datetime="2027-02-01">2027 年 2 月 1 日</time>起施行。<a href="https://www.msa.gov.cn/html/cnmsa/xxgk/article/2026/2288016bccf3466cbd544cb39773d7f1.html" target="_blank" rel="noopener noreferrer">海事局公告</a></span>
+          <span class="reportline-en" lang="en"><strong>Demonstration only. Not for navigation.</strong> The 2026 routeing and reporting systems take effect on <time datetime="2027-02-01">1 February 2027</time>. <a href="https://www.msa.gov.cn/html/cnmsa/xxgk/article/2026/2288016bccf3466cbd544cb39773d7f1.html" target="_blank" rel="noopener noreferrer">China MSA notice</a></span>
+        </aside>
         <div class="modal-tabs" id="modal-tabs"></div>
         <div class="modal-body" id="modal-body"></div>
       </div>
