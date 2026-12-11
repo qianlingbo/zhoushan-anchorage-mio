@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>宁波舟山港船舶报告制 · SHIPS’ ROUTEING SYSTEM FOR NINGBOZHOUSHAN PORT</title>
+  <script type="module" crossorigin src="/reportline/assets/index-C1OYRZYy.js"></script>
+  <link rel="stylesheet" crossorigin href="/reportline/assets/index-DVDcLUa3.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Top Cartographic Bar (Harbor Atlas Aesthetic) -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-crest" aria-hidden="true">⚓</div>
+        <div class="brand-text">
+          <div class="brand-title" id="brand-title">宁波舟山港船舶报告制</div>
+          <div class="brand-sub" id="brand-sub">2026船舶定线制 · 5大保税船燃锚地 · 1:1经纬度海图沙盘</div>
+        </div>
+      </div>
+
+      <nav class="view-tabs" id="view-tabs" aria-label="视角切换">
+        <button class="tab-btn active" data-view="overview">全港海图</button>
+        <button class="tab-btn" data-view="xiazhimen">L1·L2与转向区</button>
+        <button class="tab-btn" data-view="north">北部保税锚地</button>
+        <button class="tab-btn" data-view="jintang">金塘西堠门</button>
+      </nav>
+
+      <div class="top-actions">
+        <button class="ctrl-btn active" id="btn-pins">锚地/报告线</button>
+        <button class="ctrl-btn active" id="btn-tss">2026定线</button>
+        <button class="ctrl-btn" id="btn-time">晴海明昼</button>
+        <button class="ctrl-btn" id="btn-help">2026航法指南</button>
+        <button class="ctrl-btn lang-btn" id="btn-lang" title="Switch to English / 切换英文界面">EN</button>
+        <button class="ctrl-btn icon-only" id="btn-audio">🔇</button>
+        <button class="ctrl-btn icon-only" id="btn-fullscreen">⛶</button>
+      </div>
+    </header>
+
+    <!-- Main 3D Diorama Frame -->
+    <main class="stage-frame">
+      <div id="canvas-container"></div>
+
+      <!-- Projected 3D Nautical Labels Layer -->
+      <div id="labels-layer" aria-hidden="true"></div>
+
+      <!-- Corner Cartographic Brackets -->
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+
+      <!-- Top-Center: Live Web Mercator 1:1 Lat/Lon Readout & Equal-Scale Bar -->
+      <div class="hud-geo-bar" id="hud-geo-bar">
+        <span class="geo-tag">WGS84 · 1:1</span>
+        <span class="geo-coords" id="geo-coords">122°06′00″E · 30°03′36″N</span>
+        <span class="geo-sep">|</span>
+        <span class="geo-scale-wrap">
+          <span class="geo-scale-bar" id="geo-scale-bar"></span>
+          <span class="geo-scale-label" id="geo-scale-label">5 nm / 9 km</span>
+        </span>
+      </div>
+
+      <!-- Bottom-Left: VHF Maritime Radio & Chart Advisory Feed -->
+      <section class="hud-vhf">
+        <div class="vhf-header">
+          <span class="vhf-ch" id="lbl-vhf-ch">VHF 08/11/14/67</span>
+          <span class="vhf-title" id="lbl-vhf-title">宁波舟山海事 VTS 报告与通联</span>
+        </div>
+        <div class="vhf-log" id="vhf-log"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Status Footnote -->
+    <footer class="bottom-strip">
+      <span id="lbl-footer-strip">❖ 2026宁波舟山港定线制（No.0–24 TSS · L1/L2 · 东/外航路 · 转向区）· 5大保税船燃锚地 · WGS84 1:1等比例3D海图沙盘 ❖</span>
+    </footer>
+
+    <!-- Bilingual 3-Tab 2026 Official Navigation & Bunkering Manual Modal -->
+    <div class="modal-backdrop hidden" id="help-modal">
+      <div class="modal-card modal-wide">
+        <div class="modal-head">
+          <h2 id="modal-title">宁波舟山港船舶报告制 · 2026 航法与保税船燃锚地指南</h2>
+          <div class="modal-head-actions">
+            <button class="mini-btn" id="btn-modal-lang">EN</button>
+            <button class="mini-btn" id="btn-close-help">关闭</button>
+          </div>
+        </div>
+        <div class="modal-tabs" id="modal-tabs"></div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
