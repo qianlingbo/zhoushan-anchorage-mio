@@ -34,14 +34,7 @@
     { id: 'skills',     zh: 'Agent Skills', href: '/skills/',   tag: 'API',  desc: 'Codex / Hermes / OpenClaw 一键接入指南' }
   ];
 
-  // Ensure unified Google Fonts are available across all pages
-  if (!document.querySelector('link[data-zs-fonts]')) {
-    const fontLink = document.createElement('link');
-    fontLink.rel = 'stylesheet';
-    fontLink.dataset.zsFonts = '1';
-    fontLink.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap';
-    document.head.appendChild(fontLink);
-  }
+  // Native system font stack (zero Google Fonts network blocking in Mainland China & instant FCP globally)
 
   // Theme management (synced between zs-theme & kaobo-theme)
   function getTheme() {

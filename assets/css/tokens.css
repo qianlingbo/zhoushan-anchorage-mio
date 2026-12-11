@@ -7,10 +7,10 @@
 :root {
   color-scheme: light;
 
-  /* Typography */
-  --font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Iowan Old Style', 'Songti SC', Georgia, serif;
-  --font-sans: 'Inter', 'Manrope', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
-  --font-mono: 'JetBrains Mono', 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  /* Typography — zero-network native system stack (instant FCP in China & globally) */
+  --font-serif: 'Songti SC', 'STSong', 'Source Han Serif SC', 'Noto Serif SC', 'Iowan Old Style', Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', 'Noto Sans SC', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
 
   /* Surface & Canvas — Warm Alabaster Chart Paper */
   --bg-canvas: #F5F2EA;
