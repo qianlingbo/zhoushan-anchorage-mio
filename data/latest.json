@@ -1,11 +1,11 @@
 {
   "status": "更新完成",
-  "lastUpdated": "2026-12-12 12:31:16",
-  "lastChecked": "2026-12-12 12:31:16",
-  "lastSuccessfulFetch": "2026-12-12 12:31:16",
-  "updateWindow": "2026-12-12T12:00+08:00",
-  "publishTime": "2026年12月12日10时",
-  "publishCode": "2026121210",
+  "lastUpdated": "2026-12-12 17:05:08",
+  "lastChecked": "2026-12-12 17:05:08",
+  "lastSuccessfulFetch": "2026-12-12 17:05:08",
+  "updateWindow": "2026-12-12T15:00+08:00",
+  "publishTime": "2026年12月12日15时",
+  "publishCode": "2026121215",
   "source": "https://www.zs121.com.cn/Portarea/Portarea",
   "apiBase": "https://www.zs121.com.cn/gh/SubjectiveForecast/groundAnchorageNew",
   "sourceUnavailable": false,
@@ -47,8 +47,8 @@
           "Vis": ">1000m",
           "WindWave": "1.0-1.5m",
           "Riskrating": "3 4 2 2",
-          "WindSpeed": 13.6,
-          "WindSpeedAvg": "10.2",
+          "WindSpeed": 12.6,
+          "WindSpeedAvg": "9.5",
           "Time": "12日17时-20时",
           "WindDirect": "东到东北风"
         },
@@ -57,8 +57,8 @@
           "Vis": ">1000m",
           "WindWave": "1.0-1.5m",
           "Riskrating": "3 4 2 2",
-          "WindSpeed": 11.6,
-          "WindSpeedAvg": "8.7",
+          "WindSpeed": 13.6,
+          "WindSpeedAvg": "10.2",
           "Time": "12日20时-23时",
           "WindDirect": "东到东北风"
         },
@@ -255,8 +255,8 @@
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天阴天，夜里阴有阵雨，雨量中雨。明天阴有中到大雨，夜里转小雨。后天阴局部小雨。15日阴偶有小雨。16日阴有时有小雨。<br><br>",
-      "Time": "2026121210",
-      "PreciseForecastTime": "2026年12月12日10时"
+      "Time": "2026121215",
+      "PreciseForecastTime": "2026年12月12日15时"
     },
     "虾峙门外锚地": {
       "PreciseForecast": [
@@ -295,8 +295,8 @@
           "Vis": ">1000m",
           "WindWave": "1.0-1.5m",
           "Riskrating": "3 4 2 2",
-          "WindSpeed": 13.8,
-          "WindSpeedAvg": "10.4",
+          "WindSpeed": 13.7,
+          "WindSpeedAvg": "10.3",
           "Time": "12日17时-20时",
           "WindDirect": "东到东北风"
         },
@@ -304,9 +304,9 @@
           "wd_en": "ENE",
           "Vis": ">1000m",
           "WindWave": "1.0-1.5m",
-          "Riskrating": "3 4 2 2",
-          "WindSpeed": 13.7,
-          "WindSpeedAvg": "10.3",
+          "Riskrating": "2 4 2 2",
+          "WindSpeed": 14.0,
+          "WindSpeedAvg": "10.5",
           "Time": "12日20时-23时",
           "WindDirect": "东到东北风"
         },
@@ -503,8 +503,8 @@
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天阴天，夜里阴有阵雨，雨量中雨。明天阴有中到大雨，夜里转小雨。后天阴局部小雨。15日阴偶有小雨。16日阴有时有小雨。<br><br>",
-      "Time": "2026121210",
-      "PreciseForecastTime": "2026年12月12日10时"
+      "Time": "2026121215",
+      "PreciseForecastTime": "2026年12月12日15时"
     },
     "马峙锚地": {
       "PreciseForecast": [
@@ -532,9 +532,9 @@
           "wd_en": "ENE",
           "Vis": ">1000m",
           "WindWave": "<0.5m",
-          "Riskrating": "3 4 4 3",
-          "WindSpeed": 10.8,
-          "WindSpeedAvg": "8.1",
+          "Riskrating": "4 4 4 4",
+          "WindSpeed": 9.8,
+          "WindSpeedAvg": "7.4",
           "Time": "12日14时-17时",
           "WindDirect": "东到东北风"
         },
@@ -542,9 +542,9 @@
           "wd_en": "ENE",
           "Vis": ">1000m",
           "WindWave": "<0.5m",
-          "Riskrating": "3 4 4 3",
-          "WindSpeed": 10.9,
-          "WindSpeedAvg": "8.2",
+          "Riskrating": "4 4 4 4",
+          "WindSpeed": 9.9,
+          "WindSpeedAvg": "7.4",
           "Time": "12日17时-20时",
           "WindDirect": "东到东北风"
         },
@@ -751,8 +751,8 @@
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天阴天，夜里阴有阵雨，雨量中雨。明天阴有中到大雨，夜里转小雨。后天阴局部小雨。15日阴偶有小雨。16日阴有时有小雨。<br><br>",
-      "Time": "2026121210",
-      "PreciseForecastTime": "2026年12月12日10时"
+      "Time": "2026121215",
+      "PreciseForecastTime": "2026年12月12日15时"
     },
     "秀山东锚地": {
       "PreciseForecast": [
@@ -791,8 +791,8 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "3 4 4 3",
-          "WindSpeed": 13.4,
-          "WindSpeedAvg": "10.1",
+          "WindSpeed": 11.4,
+          "WindSpeedAvg": "8.6",
           "Time": "12日17时-20时",
           "WindDirect": "偏东风"
         },
@@ -801,8 +801,8 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "3 4 4 3",
-          "WindSpeed": 12.2,
-          "WindSpeedAvg": "9.2",
+          "WindSpeed": 11.2,
+          "WindSpeedAvg": "8.4",
           "Time": "12日20时-23时",
           "WindDirect": "偏东风"
         },
@@ -811,8 +811,8 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "3 4 4 3",
-          "WindSpeed": 12.4,
-          "WindSpeedAvg": "9.3",
+          "WindSpeed": 11.4,
+          "WindSpeedAvg": "8.6",
           "Time": "12日23时-13日02时",
           "WindDirect": "东到东北风"
         },
@@ -999,8 +999,8 @@
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天阴天，夜里阴有阵雨，雨量中雨。明天阴有中到大雨，夜里转小雨。后天阴局部小雨。15日阴偶有小雨。16日阴有时有小雨。<br><br>",
-      "Time": "2026121210",
-      "PreciseForecastTime": "2026年12月12日10时"
+      "Time": "2026121215",
+      "PreciseForecastTime": "2026年12月12日15时"
     }
   }
 }
