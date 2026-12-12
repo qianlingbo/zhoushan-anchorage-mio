@@ -13,9 +13,14 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
-import requests
+try:
+    import requests
+except ImportError:
+    requests = None
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -104,14 +109,21 @@ def fetch_anchor(name: str) -> dict:
     for attempt in range(1, MAX_RETRIES + 1):
         try:
             print(f"  [{attempt}/{MAX_RETRIES}] 请求 {name} ...", flush=True)
-            resp = requests.get(
-                API_BASE,
-                params={"name": name, "_": str(int(time.time() * 1000))},
-                headers=HEADERS,
-                timeout=(10, 25),
-            )
-            resp.raise_for_status()
-            payload = resp.json()
+            params = {"name": name, "_": str(int(time.time() * 1000))}
+            if requests is not None:
+                resp = requests.get(
+                    API_BASE,
+                    params=params,
+                    headers=HEADERS,
+                    timeout=(20, 30),
+                )
+                resp.raise_for_status()
+                payload = resp.json()
+            else:
+                url = f"{API_BASE}?{urlencode(params)}"
+                req = Request(url, headers=HEADERS)
+                with urlopen(req, timeout=25) as resp:
+                    payload = json.loads(resp.read().decode("utf-8"))
 
             if payload.get("errCode") != "0":
                 raise ValueError(f"API 返回错误: {payload.get('errMsg', '未知')}")
