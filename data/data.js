@@ -1,11 +1,11 @@
 window.__ANCHOR_DATA__ = {
   "status": "更新完成",
-  "lastUpdated": "2026-12-13 12:47:11",
-  "lastChecked": "2026-12-13 12:47:11",
-  "lastSuccessfulFetch": "2026-12-13 12:47:11",
-  "updateWindow": "2026-12-13T12:00+08:00",
-  "publishTime": "2026年12月13日09时",
-  "publishCode": "2026121309",
+  "lastUpdated": "2026-12-13 17:05:34",
+  "lastChecked": "2026-12-13 17:05:34",
+  "lastSuccessfulFetch": "2026-12-13 17:05:34",
+  "updateWindow": "2026-12-13T15:00+08:00",
+  "publishTime": "2026年12月13日14时",
+  "publishCode": "2026121314",
   "source": "https://www.zs121.com.cn/Portarea/Portarea",
   "apiBase": "https://www.zs121.com.cn/gh/SubjectiveForecast/groundAnchorageNew",
   "sourceUnavailable": false,
@@ -254,9 +254,9 @@ window.__ANCHOR_DATA__ = {
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天阴有中到大雨、局部暴雨，傍晚起阴有小雨。明天阴有小雨，明天下午到后天阴局部小雨。16日阴有阵雨。17日阴偶有小雨，夜里起阴有阵雨。<br><br>",
-      "Time": "2026121309",
-      "PreciseForecastTime": "2026年12月13日09时"
+      "Text": "天气预报：今天阴有中到大雨、局部暴雨，傍晚起阴有小雨。明天阴有时有小雨，明天下午到后天阴局部小雨。16日阴有阵雨。17日阴偶有小雨，夜里起阴有阵雨。<br><br>",
+      "Time": "2026121314",
+      "PreciseForecastTime": "2026年12月13日14时"
     },
     "虾峙门外锚地": {
       "PreciseForecast": [
@@ -502,9 +502,9 @@ window.__ANCHOR_DATA__ = {
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天阴有中到大雨、局部暴雨，傍晚起阴有小雨。明天阴有小雨，明天下午到后天阴局部小雨。16日阴有阵雨。17日阴偶有小雨，夜里起阴有阵雨。<br><br>",
-      "Time": "2026121309",
-      "PreciseForecastTime": "2026年12月13日09时"
+      "Text": "天气预报：今天阴有中到大雨、局部暴雨，傍晚起阴有小雨。明天阴有时有小雨，明天下午到后天阴局部小雨。16日阴有阵雨。17日阴偶有小雨，夜里起阴有阵雨。<br><br>",
+      "Time": "2026121314",
+      "PreciseForecastTime": "2026年12月13日14时"
     },
     "马峙锚地": {
       "PreciseForecast": [
@@ -750,9 +750,9 @@ window.__ANCHOR_DATA__ = {
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天阴有中到大雨、局部暴雨，傍晚起阴有小雨。明天阴有小雨，明天下午到后天阴局部小雨。16日阴有阵雨。17日阴偶有小雨，夜里起阴有阵雨。<br><br>",
-      "Time": "2026121309",
-      "PreciseForecastTime": "2026年12月13日09时"
+      "Text": "天气预报：今天阴有中到大雨、局部暴雨，傍晚起阴有小雨。明天阴有时有小雨，明天下午到后天阴局部小雨。16日阴有阵雨。17日阴偶有小雨，夜里起阴有阵雨。<br><br>",
+      "Time": "2026121314",
+      "PreciseForecastTime": "2026年12月13日14时"
     },
     "秀山东锚地": {
       "PreciseForecast": [
@@ -998,9 +998,9 @@ window.__ANCHOR_DATA__ = {
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天阴有中到大雨、局部暴雨，傍晚起阴有小雨。明天阴有小雨，明天下午到后天阴局部小雨。16日阴有阵雨。17日阴偶有小雨，夜里起阴有阵雨。<br><br>",
-      "Time": "2026121309",
-      "PreciseForecastTime": "2026年12月13日09时"
+      "Text": "天气预报：今天阴有中到大雨、局部暴雨，傍晚起阴有小雨。明天阴有时有小雨，明天下午到后天阴局部小雨。16日阴有阵雨。17日阴偶有小雨，夜里起阴有阵雨。<br><br>",
+      "Time": "2026121314",
+      "PreciseForecastTime": "2026年12月13日14时"
     }
   }
 };
