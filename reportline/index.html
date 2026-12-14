@@ -17,10 +17,10 @@
       .hud-vhf { max-width: calc(100% - 32px); }
     }
   </style>
-  <script type="module" crossorigin src="/reportline/assets/index-CiMJ_yyv.js"></script>
-  <link rel="modulepreload" crossorigin href="/reportline/assets/vendor-three-CeNOuKdo.js">
+  <script type="module" crossorigin src="/reportline/assets/index-DLpvGky_.js"></script>
+  <link rel="modulepreload" crossorigin href="/reportline/assets/vendor-three-t6PMMPRL.js">
   <link rel="modulepreload" crossorigin href="/reportline/assets/geo-polygons-Cmc-Vj-p.js">
-  <link rel="stylesheet" crossorigin href="/reportline/assets/index-paYVaMKi.css">
+  <link rel="stylesheet" crossorigin href="/reportline/assets/index-BCnTtfmS.css">
 </head>
 <body>
   <div id="app">
@@ -37,8 +37,18 @@
       <nav class="view-tabs" id="view-tabs" aria-label="视角切换">
         <button class="tab-btn active" data-view="overview">全港海图</button>
         <button class="tab-btn" data-view="xiazhimen">L1·L2与转向区</button>
-        <button class="tab-btn" data-view="north">北部保税锚地</button>
-        <button class="tab-btn" data-view="jintang">金塘西堠门</button>
+        <div class="nav-dropdown" id="dd-report">
+          <button class="tab-btn nav-dd-trigger" type="button" id="btn-dd-report" aria-haspopup="true" aria-expanded="false">
+            <span id="lbl-dd-report">报告线 (L1–Z5)</span><span class="dd-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="nav-dd-menu hidden" id="menu-dd-report" role="menu"></div>
+        </div>
+        <div class="nav-dropdown" id="dd-tss">
+          <button class="tab-btn nav-dd-trigger" type="button" id="btn-dd-tss" aria-haspopup="true" aria-expanded="false">
+            <span id="lbl-dd-tss">分道通航制</span><span class="dd-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="nav-dd-menu nav-dd-menu-scroll hidden" id="menu-dd-tss" role="menu"></div>
+        </div>
       </nav>
 
       <div class="top-actions">
