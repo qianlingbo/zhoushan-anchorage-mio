@@ -1,14 +1,14 @@
 window.__ANCHOR_DATA__ = {
-  "status": "沿用上次数据",
-  "lastUpdated": "2026-12-16 23:40:13",
-  "lastChecked": "2026-12-16 23:40:13",
-  "lastSuccessfulFetch": "2026-12-16 20:00:21",
-  "updateWindow": "2026-12-16T21:00+08:00",
+  "status": "更新完成",
+  "lastUpdated": "2026-12-17 07:04:38",
+  "lastChecked": "2026-12-17 07:04:38",
+  "lastSuccessfulFetch": "2026-12-17 07:04:38",
+  "updateWindow": "2026-12-17T06:00+08:00",
   "publishTime": "2026年12月16日19时",
   "publishCode": "2026121619",
   "source": "https://www.zs121.com.cn/Portarea/Portarea",
   "apiBase": "https://www.zs121.com.cn/gh/SubjectiveForecast/groundAnchorageNew",
-  "sourceUnavailable": true,
+  "sourceUnavailable": false,
   "anchors": {
     "条帚门锚地": {
       "PreciseForecast": [
@@ -47,7 +47,7 @@ window.__ANCHOR_DATA__ = {
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "2 4 4 2",
-          "WindSpeed": 14,
+          "WindSpeed": 14.0,
           "WindSpeedAvg": "10.5",
           "Time": "16日17时-20时",
           "WindDirect": "北到西北风"
@@ -57,7 +57,7 @@ window.__ANCHOR_DATA__ = {
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "3 4 4 3",
-          "WindSpeed": 12,
+          "WindSpeed": 12.0,
           "WindSpeedAvg": "9.0",
           "Time": "16日20时-23时",
           "WindDirect": "北到西北风"
@@ -117,7 +117,7 @@ window.__ANCHOR_DATA__ = {
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "3 4 4 3",
-          "WindSpeed": 12,
+          "WindSpeed": 12.0,
           "WindSpeedAvg": "9.0",
           "Time": "17日14时-17时",
           "WindDirect": "偏北风"
@@ -127,7 +127,7 @@ window.__ANCHOR_DATA__ = {
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "3 4 4 3",
-          "WindSpeed": 13,
+          "WindSpeed": 13.0,
           "WindSpeedAvg": "9.8",
           "Time": "17日17时-20时",
           "WindDirect": "北到东北风"
@@ -187,7 +187,7 @@ window.__ANCHOR_DATA__ = {
           "Vis": ">1000m",
           "WindWave": "1.5-2.0m",
           "Riskrating": "2 4 1 1",
-          "WindSpeed": 15,
+          "WindSpeed": 15.0,
           "WindSpeedAvg": "11.3",
           "Time": "19日02时-08时",
           "WindDirect": "东北风"
@@ -197,7 +197,7 @@ window.__ANCHOR_DATA__ = {
           "Vis": ">1000m",
           "WindWave": "1.5-2.0m",
           "Riskrating": "2 4 1 1",
-          "WindSpeed": 16,
+          "WindSpeed": 16.0,
           "WindSpeedAvg": "12.0",
           "Time": "19日08时-14时",
           "WindDirect": "东北风"
@@ -254,7 +254,7 @@ window.__ANCHOR_DATA__ = {
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天阴有时有阵雨，夜里转阴到多云。明天多云到阴，夜里转阴有阵雨。后天阴有阵雨。19日阴有雨。20日阴有时有阵雨转多云。<br><br>",
+      "Text": "天气预报：今天阴偶有小雨，夜里转阴有阵雨。明天阴有阵雨，雨量中等。后天阴有中到大雨。20日阴有时有阵雨转多云。21日多云。<br><br>",
       "Time": "2026121619",
       "PreciseForecastTime": "2026年12月16日19时"
     },
@@ -455,7 +455,7 @@ window.__ANCHOR_DATA__ = {
           "Vis": ">1000m",
           "WindWave": "2.5-3.0m",
           "Riskrating": "1 4 1 1",
-          "WindSpeed": 23,
+          "WindSpeed": 23.0,
           "WindSpeedAvg": "17.3",
           "Time": "19日14时-20时",
           "WindDirect": "偏北风"
@@ -502,7 +502,7 @@ window.__ANCHOR_DATA__ = {
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天阴有时有阵雨，夜里转阴到多云。明天多云到阴，夜里转阴有阵雨。后天阴有阵雨。19日阴有雨。20日阴有时有阵雨转多云。<br><br>",
+      "Text": "天气预报：今天阴偶有小雨，夜里转阴有阵雨。明天阴有阵雨，雨量中等。后天阴有中到大雨。20日阴有时有阵雨转多云。21日多云。<br><br>",
       "Time": "2026121619",
       "PreciseForecastTime": "2026年12月16日19时"
     },
@@ -553,7 +553,7 @@ window.__ANCHOR_DATA__ = {
           "Vis": ">1000m",
           "WindWave": "<0.5m",
           "Riskrating": "4 4 4 4",
-          "WindSpeed": 10,
+          "WindSpeed": 10.0,
           "WindSpeedAvg": "7.5",
           "Time": "16日20时-23时",
           "WindDirect": "北到西北风"
@@ -663,7 +663,7 @@ window.__ANCHOR_DATA__ = {
           "Vis": ">1000m",
           "WindWave": "<0.5m",
           "Riskrating": "3 4 4 3",
-          "WindSpeed": 12,
+          "WindSpeed": 12.0,
           "WindSpeedAvg": "9.0",
           "Time": "18日14时-20时",
           "WindDirect": "东北风"
@@ -683,7 +683,7 @@ window.__ANCHOR_DATA__ = {
           "Vis": ">1000m",
           "WindWave": "1.0-1.5m",
           "Riskrating": "3 4 2 2",
-          "WindSpeed": 13,
+          "WindSpeed": 13.0,
           "WindSpeedAvg": "9.8",
           "Time": "19日02时-08时",
           "WindDirect": "东北风"
@@ -750,7 +750,7 @@ window.__ANCHOR_DATA__ = {
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天阴有时有阵雨，夜里转阴到多云。明天多云到阴，夜里转阴有阵雨。后天阴有阵雨。19日阴有雨。20日阴有时有阵雨转多云。<br><br>",
+      "Text": "天气预报：今天阴偶有小雨，夜里转阴有阵雨。明天阴有阵雨，雨量中等。后天阴有中到大雨。20日阴有时有阵雨转多云。21日多云。<br><br>",
       "Time": "2026121619",
       "PreciseForecastTime": "2026年12月16日19时"
     },
@@ -761,7 +761,7 @@ window.__ANCHOR_DATA__ = {
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "3 4 4 3",
-          "WindSpeed": 13,
+          "WindSpeed": 13.0,
           "WindSpeedAvg": "9.8",
           "Time": "16日08时-11时",
           "WindDirect": "北到西北风"
@@ -781,7 +781,7 @@ window.__ANCHOR_DATA__ = {
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "3 4 4 3",
-          "WindSpeed": 12,
+          "WindSpeed": 12.0,
           "WindSpeedAvg": "9.0",
           "Time": "16日14时-17时",
           "WindDirect": "北到西北风"
@@ -791,7 +791,7 @@ window.__ANCHOR_DATA__ = {
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "3 4 4 3",
-          "WindSpeed": 13,
+          "WindSpeed": 13.0,
           "WindSpeedAvg": "9.8",
           "Time": "16日17时-20时",
           "WindDirect": "西北风"
@@ -971,7 +971,7 @@ window.__ANCHOR_DATA__ = {
           "Vis": ">1000m",
           "WindWave": "2.0-2.5m",
           "Riskrating": "1 4 1 1",
-          "WindSpeed": 19,
+          "WindSpeed": 19.0,
           "WindSpeedAvg": "14.3",
           "Time": "20日02时-08时",
           "WindDirect": "北到西北风"
@@ -998,12 +998,9 @@ window.__ANCHOR_DATA__ = {
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天阴有时有阵雨，夜里转阴到多云。明天多云到阴，夜里转阴有阵雨。后天阴有阵雨。19日阴有雨。20日阴有时有阵雨转多云。<br><br>",
+      "Text": "天气预报：今天多云到阴，夜里转阴有阵雨。明天阴有阵雨，雨量小到中等。后天阴有中雨。20日阴有时有阵雨转多云。21日多云。<br><br>",
       "Time": "2026121619",
       "PreciseForecastTime": "2026年12月16日19时"
     }
-  },
-  "errors": [
-    "数据源连续重试失败，沿用上次成功数据。"
-  ]
+  }
 };
