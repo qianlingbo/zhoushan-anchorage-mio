@@ -3,58 +3,53 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="舟山船舶港口费用报价：引航、拖轮、吨税、靠泊与自定义费用自动汇总，导出中英文 Excel。">
-  <meta name="theme-color" content="#142d38"><title>舟港 · 船舶自动报价</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23142d38'/%3E%3Cpath d='M16 37h32l-5 11H22zM28 18h9v19M22 29h21M15 52q8 5 16 0 8 5 17 0' stroke='%237edbc5' stroke-width='3' fill='none'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261029-open-config">
-  <script type="module" src="app.mjs?v=20261029-open-config"></script>
+  <meta name="theme-color" content="#122d33"><title>港费报价台 · 船舶费用报价</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2712%27%20fill%3D%27%23122d33%27%2F%3E%3Cpath%20d%3D%27M17%2013%2010%2051h43%27%20fill%3D%27none%27%20stroke%3D%27%23a4c7b7%27%20stroke-width%3D%273%27%2F%3E%3Cpath%20d%3D%27M21%2038h6v10h-6zM32%2027h6v21h-6zM43%2017h6v31h-6z%27%20fill%3D%27%239ecdb6%27%2F%3E%3Cpath%20d%3D%27M32%2027h6v7h-6z%27%20fill%3D%27%23d4a080%27%2F%3E%3C%2Fsvg%3E">
+  <link rel="stylesheet" href="styles.css?v=20261216-v2">
+  <script type="module" src="app.mjs?v=20261216-v2"></script>
 </head>
 <body>
-  <aside class="sidebar">
-    <a class="brand" href="#top"><span class="brand-symbol">舟</span><span>舟港<span class="brand-en">PORT QUOTATION</span></span></a>
-    <div class="nav-label">业务工作台</div>
-    <nav aria-label="页面导航">
-      <a class="nav-item active" href="#top"><span>▤</span> 船舶报价 <span class="nav-dot"></span></a>
-      <a class="nav-item" href="#voyage"><span>⚑</span> 报价条件</a>
-      <button class="nav-item" type="button" data-open-rates><span>≡</span> 费率与计算口径</button>
-    </nav>
-    <div class="sidebar-bottom"><div class="mini-compass">N<span>✦</span></div><div class="port-location">舟山港 · ZHOUSHAN</div><p>从船舶资料到费用报价<br>让每笔费用都有依据。</p><span class="version">首版工作台 <b>V1.0</b></span></div>
-  </aside>
+  <header class="site-header"><div class="header-inner">
+    <a class="brand" href="#top" aria-label="港费报价台首页"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">港费<span>报价台</span><small>HARBOR QUOTE DESK</small></span></a>
+    <nav class="site-nav" aria-label="页面导航"><a href="#vessel" aria-current="page">新建报价</a><button type="button" data-open-rates>费率与计算口径 ↗</button></nav>
+    <span class="device-save" id="save-status">数据仅保存在当前设备</span>
+  </div></header>
   <main id="top">
-    <header class="topbar"><span>业务工具 <span class="slash">/</span> <b>船舶报价</b></span><span class="device-save" id="save-status">数据仅保存在当前设备</span></header>
     <div class="workspace">
-      <div class="page-heading"><div><div class="eyebrow">VESSEL DISBURSEMENT ESTIMATE</div><h1>船舶港口费用报价<span class="edition">试用版</span></h1><p id="heading-help">填写船舶资料和引水点，费用自动计算。</p></div><div class="heading-actions"><button id="example" type="button" class="button secondary">载入示例 <span>↗</span></button><button type="button" class="button icon-button" id="reset" aria-label="清空报价" title="清空报价">↺</button></div></div>
+      <div class="page-heading"><div><div class="eyebrow"><span>01</span> PORT COST ESTIMATE</div><h1>船舶港口费用，<em>一页报价。</em></h1><p id="heading-help">填写船舶资料和引水点，费用自动计算。</p></div><div class="heading-actions"><button id="example" type="button" class="button secondary">载入示例</button><button type="button" class="button secondary" id="reset" aria-label="新建报价" title="清空当前报价">新建报价 ＋</button></div></div>
       <section class="company-bar" aria-label="报价单位">
-        <div class="company-identity"><span class="company-eyebrow">当前报价单位</span><select id="company-select" aria-label="选择报价单位"><option value="default">默认公司</option></select><span id="company-status" class="company-status">配置可编辑 · 仅当前浏览器</span></div>
-        <div class="company-bar-actions"><button id="add-company" type="button" class="button secondary">＋ 新增单位</button><button id="open-company-settings" type="button" class="button secondary">⚙ 单位配置</button></div>
+        <div class="company-identity"><span class="company-eyebrow">当前报价单位 <small>ISSUED BY</small></span><select id="company-select" aria-label="选择报价单位"><option value="default">默认公司</option></select><span id="company-status" class="company-status">配置可编辑 · 仅当前浏览器</span></div>
+        <div class="company-bar-actions"><button id="open-company-settings" type="button" class="button secondary">单位配置</button><button id="add-company" type="button" class="button secondary">＋ 新增单位</button></div>
       </section>
       <form id="quote-form" novalidate>
         <section class="panel vessel-panel" id="vessel">
-          <div class="panel-title"><div><span class="section-number">01</span><h2>船舶资料</h2></div></div>
+          <div class="panel-title"><div><span class="section-number">01 <small>/ VESSEL</small></span><h2>船舶与港口</h2></div><span class="panel-caption">基础资料 · 6 项</span></div>
           <div class="vessel-grid">
-            <label>船名 <span class="required">*</span><input name="vesselName" id="vesselName" required maxlength="100" autocomplete="off" placeholder="输入中英文船名"></label>
+            <label class="vessel-name-field">船名 <span class="required">*</span><input name="vesselName" id="vesselName" required maxlength="100" autocomplete="off" placeholder="输入中英文船名"></label>
             <label>国籍 / 船籍 <span class="required">*</span><input name="nationality" id="nationality" required list="nationalities" maxlength="60" placeholder="如：新加坡"><datalist id="nationalities"></datalist></label>
             <label>净吨 <span class="required">*</span><div class="input-unit"><input name="nt" id="nt" type="number" required min="0.01" step="any" inputmode="decimal" placeholder="如：18,000"><span>NT</span></div></label>
             <label>船舶长度 <span class="required">*</span><div class="input-unit"><input name="length" id="length" type="number" required min="0.01" step="any" inputmode="decimal" placeholder="如：200"><span>米</span></div></label>
             <label>汇率 <span class="required">*</span><div class="input-unit"><input name="exchangeRate" id="exchangeRate" type="number" required min="0.000001" step="any" inputmode="decimal" placeholder="1 USD = ?"><span>CNY</span></div><small>1 美元折合人民币，手动录入</small></label>
-            <label>码头或船厂 <span class="required">*</span><input name="portName" id="portName" required list="terminals" maxlength="150" autocomplete="off" placeholder="输入或选择官网列出的码头 / 船厂"><datalist id="terminals"></datalist><small id="port-hint">可从官网码头 / 船厂名单选择，也可自行输入</small></label>
+            <label class="vessel-port-field">码头或船厂 <span class="required">*</span><input name="portName" id="portName" required list="terminals" maxlength="150" autocomplete="off" placeholder="输入或选择官网列出的码头 / 船厂"><datalist id="terminals"></datalist><small id="port-hint">可从官网码头 / 船厂名单选择，也可自行输入</small></label>
           </div>
           <div class="vessel-footer"><span class="tiny-anchor">⚓</span><span id="vessel-help">填完资料并选择引水点后，报价自动显示。</span><span id="demo-badge" class="demo-badge" hidden>当前为示例数据</span></div>
         </section>
         <div class="working-grid">
           <div class="form-stack">
             <section class="panel quick-panel" id="voyage">
-              <div class="panel-title"><div><span class="section-number">02</span><h2>报价条件</h2></div><span class="panel-caption">填写即自动计算</span></div>
+              <div class="panel-title"><div><span class="section-number">02 <small>/ VOYAGE</small></span><h2>本次航次</h2></div><span class="panel-caption">靠泊天数与引水点</span></div>
               <div class="quick-grid">
-                <label>靠泊天数 <span class="required">*</span><div class="input-unit"><input name="berthDays" id="berthDays" type="number" min="0.01" step="any" required><span>天</span></div></label>
                 <label class="quick-route">引水登离轮点 <span class="required">*</span><select name="inRouteId" id="inRouteId" required><option value="">请选择引水登离轮点</option></select><small id="in-route-hint">选择码头后，选一个引水点即可计算。</small><small class="route-default-note">进出港默认同一点位；出港不同可在特殊情况中调整。</small></label>
+                <div class="quick-trade"><span class="quick-trade-label">贸易类型</span><div class="trade-switch" role="group" aria-label="贸易类型"><button type="button" data-trade="foreign" class="selected" aria-pressed="true">外贸</button><button type="button" data-trade="domestic" aria-pressed="false">内贸</button></div></div>
+                <label>靠泊天数 <span class="required">*</span><div class="input-unit"><input name="berthDays" id="berthDays" type="number" min="0.01" step="any" required><span>天</span></div></label>
               </div>
               <p class="quick-note" id="quick-note">默认外贸、散货/杂货船、卸货和30日吨税；靠泊天数可改，拖轮与吨税自动计算。特殊航次再展开调整。</p>
             </section>
             <details id="advanced-settings" class="advanced-settings">
-              <summary>特殊情况调整（可选）<span>船型、航线、装卸或出港点位不同默认情况时再打开</span></summary>
+              <summary>特殊情况调整 <em>可选</em><span>船型、航线、装卸或出港点位不同默认情况时再打开</span></summary>
               <div class="advanced-stack">
             <section class="panel" id="voyage-advanced">
-              <div class="panel-title"><div><h2>计费调整</h2></div><div class="trade-switch" role="group" aria-label="贸易类型"><button type="button" data-trade="foreign" class="selected" aria-pressed="true">外贸</button><button type="button" data-trade="domestic" aria-pressed="false">内贸</button></div></div>
+              <div class="panel-title"><div><h2>计费调整</h2></div></div>
               <div class="field-grid">
                 <label>船型<select name="shipType" id="shipType"><option value="bulk">散货船 / 杂货船 / 其他</option><option value="tanker">油船 / 化学品船 / 液化气体船</option><option value="container">集装箱船 / 滚装船 / 客船</option></select></label>
                 <label>作业类型<select name="operation" id="operation"><option value="unload">卸货 · 重载靠泊，空载离泊</option><option value="load">装货 · 空载靠泊，重载离泊</option><option value="custom">自定义靠离泊载况</option></select></label>
@@ -95,7 +90,7 @@
               </div>
             </details>
             <details id="extra-fees-settings" class="advanced-settings">
-              <summary>其他费用（可选）<span>添加代理费等其他费用，自动计入报价合计</span></summary>
+              <summary>其他费用 <em>可选</em><span>添加代理费等其他费用，自动计入报价合计</span></summary>
               <div class="advanced-stack">
                 <section class="panel" id="extra-fees-section">
                   <div class="panel-title"><div><span class="section-number">04</span><h2>其他费用</h2></div><button type="button" id="add-extra-fee" class="button secondary">＋ 添加费用</button></div>
@@ -106,7 +101,9 @@
             </details>
           </div>
           <aside class="quote-column" id="estimate">
-            <section class="estimate-panel"><div class="estimate-heading"><span class="live-dot"></span>实时报价<span class="currency-label">CNY 人民币</span></div><div class="estimate-vessel"><h2 id="preview-vessel">等待录入船舶</h2><p id="preview-meta">填写上方船舶资料，开始计算</p></div>
+            <section class="estimate-panel"><div class="estimate-heading"><span class="live-dot"></span>实时报价<span class="currency-label">CNY / RMB</span></div><div class="estimate-vessel"><span class="estimate-label">QUOTE FOR VESSEL</span><h2 id="preview-vessel">等待录入船舶</h2><p id="preview-meta">填写上方船舶资料，开始计算</p></div>
+              <div class="total-block"><div><span>费用合计</span><span class="total-currency">CNY</span></div><strong id="total-amount">—<small>.—</small></strong><div class="usd-line"><span>折合美元 <b id="usd-amount">—</b></span><span id="fx-label">请填写汇率</span></div></div>
+              <div class="fee-head"><span>费用明细</span><span>金额 / CNY</span></div>
               <div class="fee-list">
                 <div class="fee-row" id="pilot-row"><span class="fee-icon">引</span><div><h3>引航费<span>PILOTAGE</span></h3><p id="pilot-detail">进港 + 出港引航</p></div><strong id="pilot-amount">—</strong></div>
                 <div class="fee-row" id="pilot-overtime-row"><span class="fee-icon">加</span><div><h3>出港引航加班费<span>DEPARTURE OVERTIME</span></h3><p id="pilot-overtime-detail">出港原金额 × 45%</p></div><strong id="pilot-overtime-amount">—</strong></div>
@@ -115,16 +112,15 @@
                 <div class="fee-row" id="berth-row"><span class="fee-icon">泊</span><div><h3>靠泊费<span>BERTHAGE</span></h3><p id="berth-detail">0.25 × 净吨 × 天数</p></div><strong id="berth-amount">—</strong></div>
                 <div id="extra-fee-preview"></div>
               </div>
-              <div class="total-block"><div><span>费用合计</span><span class="total-currency">CNY</span></div><strong id="total-amount">—<small>.—</small></strong><div class="usd-line"><span>折合美元 <b id="usd-amount">—</b></span><span id="fx-label">请填写汇率</span></div></div>
               <p class="validation-message" id="validation-message" aria-live="polite">填写船舶资料和引水点后自动计算。</p>
               <div id="quote-warnings" class="quote-warnings" hidden></div>
-              <div class="export-actions"><button id="export-xlsx-zh" type="submit" data-export-language="zh" class="button primary">↓ 导出中文 Excel</button><button id="export-xlsx-en" type="submit" data-export-language="en" class="button secondary">↓ Export English Excel</button></div><p class="export-caption">可编辑表格报价单 · 费率说明仅在网页查看</p>
+              <div class="export-actions"><button id="export-xlsx-zh" type="submit" data-export-language="zh" class="button primary">导出中文 Excel ↗</button><button id="export-xlsx-en" type="submit" data-export-language="en" class="button secondary">English Excel ↗</button></div><p class="export-caption">可编辑表格报价单 · 费率说明仅在网页查看</p>
             </section>
             <div class="basis-note"><span>⌁</span><div><h3>每笔费用，均可追溯</h3><p>当前单位费率与费用模块<br>参考数据和计算口径</p><button type="button" class="text-button" data-open-rates>查看费率与计算口径 <span>↗</span></button></div></div>
           </aside>
         </div>
       </form>
-      <footer class="page-footer"><span>舟港报价工作台</span><span>币种：人民币 / 美元折算 · 费用按输入条件估算</span></footer>
+      <footer class="page-footer"><span>HARBOR QUOTE DESK</span><span>币种：人民币 / 美元折算 · 费用按输入条件估算</span></footer>
     </div>
   </main>
   <dialog id="company-dialog" aria-labelledby="company-dialog-title">
@@ -183,12 +179,12 @@
     </form>
   </dialog>
   <dialog id="rates-dialog"><div class="dialog-header"><div><div class="eyebrow">RATE REFERENCES</div><h2>费率与计算口径</h2></div><button type="button" id="close-rates" class="button icon-button" aria-label="关闭费率说明">×</button></div><div class="dialog-body"><p class="source-issue">以下是系统初始参考费率及计算口径；当前报价金额按页面顶部所选单位的配置计算。拖轮表显示当前单位费率。</p>
-    <article><h3>01 引航费</h3><p>按<a href="https://www.zspilot.com.cn/news_viewn.asp?newsid=603&LM=150" target="_blank" rel="noopener">指定的舟山引航站费率表（2023年9月实行）</a>设置基础费率与75条常规路线；夜班及节假日参考<a href="https://www.zspilot.com.cn/news_viewn.asp?newsid=2362&lm=150" target="_blank" rel="noopener">2024年官网补充表</a>。</p><p>外贸基本费分段：前40,000净吨 × 0.405，次40,000 × 0.36，再40,000 × 0.3375；基本费最高44,100元。另加非基本港附加0.27 × 计费净吨，以及超出10海里部分 × 0.004 × 计费净吨。内贸：计费净吨 × [0.18 + 超出10海里部分 × 0.0018]。</p><p>按<a href="https://zj.singlewindow.cn/pen-portal/guide/announce/hz/admiralty.jspa" target="_blank" rel="noopener">舟山收费公示</a>及<a href="https://jtyst.fj.gov.cn/mzwgk/zcfg/gz/201910/t20191021_5071052.htm" target="_blank" rel="noopener">港口收费计费办法</a>，引航净吨与海里向上进整，外贸最低2,000计费吨、国内沿海最低500计费吨。首次进港与最后出港分别计算。夜班或节假日达到作业时间一半，或达0.5小时，才勾选附加；国际航线每项加45%，两项合计90%，非基本港0.27附加不参加加成。</p><p>按本报价指定的默认口径，出港完整原金额（含非基本港附加）另外计算 45% 加班费；进港原价、出港原价及这笔加班费相加。此为报价业务规则，与官网夜班附加的计费基数不同；两者不重复计算。特殊航次可关闭默认出港加班费，再单独选出港夜班。节假日按勾选另计。</p><p>首版覆盖常规进出港引航，不包含移泊、超范围引航及其他未列项目。所属北/中/南区域由用户手选；进出港分别选择官网引水登离轮点，自动采用对应里程。</p></article>
+    <article><h3>01 引航费</h3><p>按<a href="https://www.zspilot.com.cn/news_viewn.asp?newsid=603&LM=150" target="_blank" rel="noopener">指定的舟山引航站费率表（2023年9月实行）</a>设置基础费率与75条常规路线；夜班及节假日参考<a href="https://www.zspilot.com.cn/news_viewn.asp?newsid=2362&lm=150" target="_blank" rel="noopener">2024年官网补充表</a>。</p><p>外贸基本费分段：前40,000净吨 × 0.405，次40,000 × 0.36，再40,000 × 0.3375；基本费最高44,100元。另加非基本港附加0.27 × 计费净吨，以及超出10海里部分 × 0.004 × 计费净吨。内贸：计费净吨 × [0.18 + 超出10海里部分 × 0.0018]。</p><p>按<a href="https://zj.singlewindow.cn/pen-portal/guide/announce/hz/admiralty.jspa" target="_blank" rel="noopener">舟山收费公示</a>及<a href="https://jtyst.fj.gov.cn/mzwgk/zcfg/gz/201910/t20191021_5071052.htm" target="_blank" rel="noopener">港口收费计费办法</a>，引航净吨与海里向上进整，外贸最低2,000计费吨、国内沿海最低500计费吨。首次进港与最后出港分别计算。夜班或节假日达到作业时间一半，或达0.5小时，才勾选附加；国际航线每项加45%，两项合计90%，非基本港0.27附加不参加加成。</p><p>按本报价指定的默认口径，出港完整原金额（含非基本港附加）另外计算 45% 加班费；进港原价、出港原价及这笔加班费相加。此为报价业务规则，与官网夜班附加的计费基数不同；两者不重复计算。特殊航次可关闭默认出港加班费，再单独选出港夜班。节假日按勾选另计。</p><p>当前版本覆盖常规进出港引航，不包含移泊、超范围引航及其他未列项目。所属北/中/南区域由用户手选；进出港分别选择官网引水登离轮点，自动采用对应里程。</p></article>
     <article><h3>02 拖轮费</h3><p>采用你提供的《拖轮收费.doc》，按船长、船型、国内/国际航线匹配元/拖轮艘次。费用 = 单价 ×（靠泊艘数 × 作业次数 + 离泊艘数 × 作业次数）。装货默认空载靠、重载离；卸货默认重载靠、空载离；均可调整。</p><div class="source-issue">原件费率区间端点未明确，首版采用“80米及以下首档、其余各档上限包含”。配置表首行“80＜L 不配置”与后文冲突，80米以下暂按0艘。档位边界及实际艘数请核对，系统支持手动修改单价、艘数和次数。</div><div class="table-scroll"><table id="tug-rate-table"><thead><tr><th>船长（米）</th><th>集装箱 / 滚装 / 客船</th><th>油 / 化学 / 液化气</th><th>散货 / 杂货 / 其他</th></tr></thead><tbody></tbody></table></div><small>表格随主页面外贸 / 内贸选项切换；单位：元/拖轮艘次。</small></article>
     <article><h3>03 船舶吨税</h3><p>费率与<a href="https://www.zsagent01.com/dues/" target="_blank" rel="noopener">指定吨税计算器</a>一致，按整船净吨所在档位计算，非累进。支持普通/优惠税率及30、90、365日。国籍输入中文后按参考站名单推荐税率，仍可手动更改。不因切换内贸而自动免税；不需要本次缴纳时，请关闭“计入吨税”。利比里亚优惠来源标注有效至2029年12月10日。</p></article>
     <article><h3>04 靠泊费与汇率</h3><p>靠泊费按你的公式：0.25 × 实际净吨 × 靠泊天数。天数按输入值计费，支持小数，不自动进整。各项金额保留两位小数后相加；汇率为用户输入的“1美元 = 多少人民币”，美元合计 = 人民币合计 ÷ 汇率。系统不获取实时汇率，也不另加未提供的税费或代理费。</p></article>
     <article><h3>05 其他费用与报价单</h3><p>可自行添加费用名称与人民币金额，自动计入总额；英文名称用于英文报价单。中文和英文 Excel 均采用表格格式，仅列船舶资料、费用与合计。人民币和美元的汇款资料可分别填写，完全留空时不显示。费率依据和计算说明保留在本页面。</p></article>
-    <article><h3>码头区域资料</h3><p>所提供《引航收费.pdf》实际是《码头统计表（20201118）》，107条北/中/南区域记录已整理为本地参考数据，首版不将2020年名单作为自动映射。后续补充确认后的码头/船厂所属区域即可接入。</p></article>
+    <article><h3>码头区域资料</h3><p>所提供《引航收费.pdf》实际是《码头统计表（20201118）》，107条北/中/南区域记录已整理为本地参考数据，当前版本暂不将2020年名单作为自动映射。后续补充确认后的码头/船厂所属区域即可接入。</p></article>
   </div></dialog>
   <div id="toast" role="status" hidden></div>
 </body></html>
