@@ -567,15 +567,15 @@ dialog .panelhead{border-bottom:1px solid var(--line);position:sticky;top:0;back
 <path d="M66 19a37 37 0 0 1 0 74Z" fill="#c6e6ff"/>
 <g fill="none" stroke="#7495a8"><circle cx="66" cy="56" r="37"/><path d="M66 14v84M26 56h80"/></g>
 <g fill="#23465c" font-size="12" text-anchor="middle" font-weight="600">
-<text x="66" y="11">0° / 360°</text><text x="66" y="110">180°</text>
+<text x="66" y="11">0° / 360°</text><text x="66" y="110" fill="#125791">180°</text>
 <text x="12" y="60">270°</text><text x="120" y="60">90°</text>
 <text x="47" y="52" fill="#864517">涨</text><text x="47" y="70" fill="#864517">流</text>
 <text x="85" y="52" fill="#125791">落</text><text x="85" y="70" fill="#125791">流</text>
 </g>
 </svg>
-<div><p><b>落流 0°–180°</b>　不受 1 节限制</p>
-<p><b class="flood">涨流 180°–360°</b>　按下列规则核对</p>
-<small>从正北顺时针读数，正好 180° 待核实。</small></div>
+<div><p><b>落流 ≤ 180°</b>　不受 1 节限制</p>
+<p><b class="flood">涨流 &gt; 180°</b>　按下列规则核对</p>
+<small>从正北顺时针读数，180° 计入落流。</small></div>
 </div>
 <div class="rulelist">
 <button class="rule" data-scope="n" aria-pressed="false">
@@ -619,7 +619,7 @@ dialog .panelhead{border-bottom:1px solid var(--line);position:sticky;top:0;back
 <h3>本页的核对方法</h3>
 <p>中文“1 万载重吨以上”在本页含 10,000 DWT。英文附件使用 above 10,000 DWT，恰为 10,000 DWT 时按中文从严核对，并向 VTS 确认。</p>
 <p>锚位按附件编号分组，位置仅为示意。点选“1 万载重吨及以上重载船”后，切换锚位仍核对全部三点。选择其他船舶分区可解除。</p>
-<p>流向分界和落流筛选采用本锚地补充说明。按预报原表角度逐点判断，流向小于 180° 为落流，不按 1 节限抛。大于 180° 为涨流，流速大于 1 节时该点不符合条件。正好 180° 或数据缺测时待核实。只有全部适用点均符合，才列出该时刻。不同点涨落流不一致时须留意转流。承诺书中的落流禁限条款针对起锚。</p>
+<p>流向分界和落流筛选采用本锚地补充说明。按预报原表角度逐点判断，流向从 0° 到 180°（含 180°）为落流，不按 1 节限抛。大于 180° 至 360° 为涨流，流速大于 1 节时该点不符合条件。数据缺测时待核实。只有全部适用点均符合，才列出该时刻。不同点涨落流不一致时须留意转流。承诺书中的落流禁限条款针对起锚。</p>
 <p>数据取自附件所列<a target="_blank" rel="noopener noreferrer" href="http://61.243.114.254:5000/tide_server/#">潮流精细化预报平台</a>三站同一批次的 CSV，日期及时刻沿用原表。按 <a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-5-units-outside-si" target="_blank" rel="noopener noreferrer">1 节 = 1852/3600 米每秒</a>换算，先比较再显示。缺少流速的参考点不作达标处理。</p>
 </div>
 </dialog>
@@ -723,10 +723,10 @@ function install(raw,day,builtIn) {
 function reading(station,i) {
   const row = data[station][date];
   const speed = row.speed[i], deg = row.direction[i];
-  const phase = deg === null || deg === 180 ? '待核实' : deg < 180 ? '落流' : '涨流';
+  const phase = deg === null ? '待核实' : deg <= 180 ? '落流' : '涨流';
   const missing = speed === null || deg === null;
   const blocked = phase === '涨流' && speed > oneKnot;
-  return {speed,deg,phase,missing,blocked,pass:!missing && phase !== '待核实' && !blocked};
+  return {speed,deg,phase,missing,blocked,pass:!missing && !blocked};
 }
 for (let h=0;h<=24;h+=3) {
   const tick = document.createElement('span');
@@ -843,14 +843,12 @@ function showSlot(i) {
     if (rows[1].blocked || rows[2].blocked) regions.push('南侧');
     messages.push(over.join('、')+' 涨流超过 1 节，'+regions.join('、')+'禁抛，万吨及以上重载船全区禁抛。');
   }
-  const boundary = labels.filter((_,k) => rows[k].deg === 180);
-  if (boundary.length) messages.push(boundary.join('、')+' 流向为 180°，涨落流待核实。');
   const missing = labels.filter((_,k) => rows[k].missing);
   if (missing.length) messages.push(missing.join('、')+' 数据缺测，待核实。');
   if (scope !== 'all') messages.push('1 万载重吨及以上重载船须核对全部三点。');
   const end = clock.findIndex((_,j) => groups[scope].some(k => reading(k,j).missing));
   if (end >= 0) messages.push('本日有缺测，已排除相应时刻（首个缺测点 '+clock[end]+'）。');
-  $('advice').classList.toggle('warn',over.length + boundary.length + missing.length > 0);
+  $('advice').classList.toggle('warn',over.length + missing.length > 0);
   $('advice').textContent = messages.join(' ');
 }
 const localFile = location.protocol === 'file:';
