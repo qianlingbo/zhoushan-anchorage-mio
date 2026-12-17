@@ -44,22 +44,33 @@ def download(day, station):
     return "\n".join(",".join(row) for row in rows), last_count
 
 
+def replace_file(path, content):
+    file = NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False)
+    temporary = Path(file.name)
+    try:
+        with file:
+            file.write(content)
+        temporary.chmod(0o644)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def main():
     day = datetime.now(ZoneInfo("Asia/Shanghai")).date()
     raw, counts = zip(*(download(day, station) for station in ("4号", "12号", "X12")))
     if len(set(counts)) != 1:
         raise ValueError("三站预报结束时间不一致")
     payload = json.dumps({"date": str(day), "raw": raw}, ensure_ascii=False)
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    file = NamedTemporaryFile(mode="w", encoding="utf-8", dir=OUTPUT.parent, delete=False)
-    temporary = Path(file.name)
-    try:
-        with file:
-            file.write(payload + "\n")
-        temporary.chmod(0o644)
-        temporary.replace(OUTPUT)
-    finally:
-        temporary.unlink(missing_ok=True)
+    page = OUTPUT.with_name("index.html")
+    html, matches = re.subn(
+        r"^const initial = .*;$", lambda _: f"const initial = {payload};",
+        page.read_text(encoding="utf-8"), flags=re.MULTILINE,
+    )
+    if matches != 1:
+        raise ValueError("找不到唯一的内置预报")
+    replace_file(page, html)
+    replace_file(OUTPUT, payload + "\n")
 
 
 if __name__ == "__main__":

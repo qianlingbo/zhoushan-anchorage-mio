@@ -39,7 +39,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -- xiushandong/forecast.json
+          git add -- xiushandong/forecast.json xiushandong/index.html
           if git diff --cached --quiet; then
             echo "All three station forecasts are current."
             exit 0
