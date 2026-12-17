@@ -874,7 +874,8 @@ async function refresh() {
       install(raw,day,false);
     } else {
       // Hosted pages read the validated same-origin file, never the HTTP upstream.
-      const response = await fetch('./forecast.json',opts);
+      // Use a new cache key each minute, including when a tab spans the noon update.
+      const response = await fetch('./forecast.json?v='+Math.floor(lastRequest/60000),opts);
       if (!response.ok) throw Error('读取失败');
       const batch = await response.json();
       if (batch.date < edition || batch.date > day) throw Error('批次日期不符');

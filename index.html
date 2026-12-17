@@ -10,8 +10,16 @@
   <link rel="stylesheet" href="/assets/css/tokens.css?v=20261211-fast" />
   <link rel="stylesheet" href="/assets/css/shell.css?v=20261122-unified" />
   <link rel="stylesheet" href="/assets/css/components.css?v=20261122-unified" />
-  <script src="/assets/tool-navigation.js?v=20261211-fast" defer></script>
+  <script src="/assets/tool-navigation.js?v=20261217-xiushandong" defer></script>
   <style>
+    .site-nav__link { padding-inline: 5px; }
+    @media (min-width: 1025px) and (max-width: 1199px) {
+      .site-brand__sub, .site-utils .label-text, .site-utils .theme-lbl { display: none; }
+    }
+    @media (max-width: 420px) {
+      .site-brand__sub, .site-utils .theme-lbl { display: none; }
+      .site-header__inner { gap: 4px; }
+    }
     .home-hero { padding: clamp(36px, 6vw, 68px) 0 40px; }
     .home-hero__grid {
       display: grid;
@@ -137,6 +145,11 @@
       .home-hero__grid, .agent-banner { grid-template-columns: 1fr; }
       .tool-row { grid-template-columns: 44px 1fr auto; padding: 18px 20px; }
       .tool-row__desc { grid-column: 2 / -1; margin-top: -8px; }
+      .tool-row__right { grid-column: 3; grid-row: 1; }
+    }
+    @media (max-width: 540px) {
+      .tool-row { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; padding: 18px 14px; }
+      .tool-row__arrow { display: none; }
     }
   </style>
 </head>
@@ -155,10 +168,10 @@
             </div>
             <h1 class="home-hero__title">把分散的港航信息，整理成可以直接使用的工具。</h1>
             <p class="home-hero__lead">
-              为每一次靠泊、通航与判断，省下一点时间。覆盖舟山四大锚地 MIO 供油指数、十大码头靠泊窗口、灌门航窗、河泥漕浅滩航道、船舶吨税测算与 2026 宁波舟山港船舶定线制及报告制 3D 海图。
+              为每一次靠泊、通航与判断，省下一点时间。覆盖舟山四大锚地 MIO 供油指数、秀山东锚地抛锚时段、十大码头靠泊窗口、灌门航窗、河泥漕浅滩航道、船舶吨税测算与 2026 宁波舟山港船舶定线制及报告制 3D 海图。
             </p>
             <div class="home-hero__cta">
-              <a class="btn btn--primary btn--lg" href="#work">浏览六个工具 ↓</a>
+              <a class="btn btn--primary btn--lg" href="#work">浏览七个工具 ↓</a>
               <a class="btn btn--lg" href="/reportline/">3D 船舶报告制海图 →</a>
               <a class="btn btn--lg btn--soft" href="/skills/">Agent Skills 接入</a>
             </div>
@@ -179,6 +192,14 @@
                 <div class="ops-row__label" id="snap-mio-sub">条帚门 · 虾峙门外 · 马峙 · 秀山东</div>
               </div>
               <div class="ops-row__val" id="snap-mio-badge"><span class="badge badge--neutral"><span class="badge__dot"></span>实时读取中</span></div>
+            </a>
+
+            <a class="ops-row" href="/xiushandong/">
+              <div>
+                <div style="font-size:13.5px;font-weight:600;color:#FFF;">秀山东锚地抛锚指南</div>
+                <div class="ops-row__label">4 号 · 12 号 · X12 潮流预报</div>
+              </div>
+              <div class="ops-row__val">5 日预报<br><span style="font-size:11.5px;color:#58CBB9;">查看时间轴 →</span></div>
             </a>
 
             <a class="ops-row" href="/kaobo/">
@@ -234,8 +255,8 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="section-head__num">01 — 06 · WORKBENCH INDEX</div>
-            <h2 class="section-head__title">六个正在使用的工具</h2>
+            <div class="section-head__num">01 — 07 · WORKBENCH INDEX</div>
+            <h2 class="section-head__title">七个正在使用的工具</h2>
           </div>
           <p style="font-size:14px;color:var(--ink-secondary);">
             从作业条件到费用测算，选择你现在需要的工具。随时按 <span class="kbd-hint">⌘K</span> 快速跳转。
@@ -320,6 +341,19 @@
               <span class="tool-row__arrow" aria-hidden="true">→</span>
             </div>
           </a>
+
+          <a class="tool-row" href="/xiushandong/">
+            <div class="tool-row__num">07</div>
+            <div>
+              <div class="tool-row__title">秀山东锚地抛锚指南</div>
+              <div class="tool-row__tags">XIUSHAN EAST · 4 / 12 / X12</div>
+            </div>
+            <div class="tool-row__desc">选择锚位和日期，查看每半小时的流向、流速。时间轴用绿线标出符合潮流条件的参考时段。</div>
+            <div class="tool-row__right">
+              <span class="badge badge--accent">5 日预报</span>
+              <span class="tool-row__arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
         </div>
       </div>
     </section>
@@ -328,7 +362,7 @@
       <div class="agent-banner">
         <div>
           <div class="section-head__num">AGENT-READY WORKBENCH</div>
-          <h2 class="section-head__title" style="margin-bottom:10px;">全部 5 个工具均支持 AI Agent 直接调用</h2>
+          <h2 class="section-head__title" style="margin-bottom:10px;">其中 5 个工具支持 AI Agent 直接调用</h2>
           <p style="font-size:14.5px;color:var(--ink-secondary);line-height:1.75;margin-bottom:18px;">
             无需打开浏览器，在 Codex、Hermes 或 OpenClaw 中安装 <code class="mono">SKILL.md</code> 即可一句话查询锚地 MIO、靠泊时间窗口、灌门航窗、河泥漕浅滩潮高与船舶吨税。
           </p>

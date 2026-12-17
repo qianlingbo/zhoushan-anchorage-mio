@@ -31,6 +31,7 @@
     { id: 'tide',    zh: '浅滩航道', href: '/tide/',    tag: '04',   desc: '河泥漕船舶过浅滩 / 过航槽 UKC 判断' },
     { id: 'dues',       zh: '吨税计算',   href: '/dues/',       tag: '05',   desc: '77 国优惠税率 · 30日/90日/1年船舶吨税' },
     { id: 'reportline', zh: '船舶报告制', href: '/reportline/', tag: '06',   desc: '2026 宁波舟山港船舶定线制与报告制 · L1–L5 / Z5 · 5 大保税锚地 3D 海图' },
+    { id: 'xiushandong', zh: '秀山东抛锚', href: '/xiushandong/', tag: '07', desc: '秀山东锚地抛锚指南 · 五日潮流预报与抛锚时间轴' },
     { id: 'skills',     zh: 'Agent Skills', href: '/skills/',   tag: 'API',  desc: 'Codex / Hermes / OpenClaw 一键接入指南' }
   ];
 
@@ -210,6 +211,7 @@
             <li><a href="/tide/">04 · 河泥漕过浅滩 / 航槽判断</a></li>
             <li><a href="/dues/">05 · 中国船舶吨税计算器</a></li>
             <li><a href="/reportline/">06 · 宁波舟山港船舶报告制（3D 海图）</a></li>
+            <li><a href="/xiushandong/">07 · 秀山东锚地抛锚指南</a></li>
           </ul>
         </div>
 
@@ -295,6 +297,7 @@
       const filtered = allItems.filter((item) =>
         !query || `${item.zh} ${item.desc} ${item.tag} ${item.href}`.toLowerCase().includes(query)
       );
+      if (query) filtered.sort((a, b) => Number(b.zh.includes(query)) - Number(a.zh.includes(query)));
       list.innerHTML = filtered.length
         ? filtered.map((item, idx) => `
           <a class="cmdk-item${idx === 0 ? ' is-active' : ''}" href="${item.href}">

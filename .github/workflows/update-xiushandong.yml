@@ -2,7 +2,10 @@ name: Refresh Xiushan East forecast
 
 on:
   schedule:
-    - cron: "5 4 * * *"  # 12:05 Asia/Shanghai
+    # Asia/Shanghai: 12:05, 12:35, 13:15, 13:45 and a late check at 16:35.
+    - cron: "5,35 4 * * *"
+    - cron: "15,45 5 * * *"
+    - cron: "35 8 * * *"
   workflow_dispatch:
 
 permissions:
@@ -10,7 +13,7 @@ permissions:
   pages: write
 
 concurrency:
-  group: anchorage-data-update
+  group: xiushandong-forecast-update
   cancel-in-progress: false
 
 jobs:
