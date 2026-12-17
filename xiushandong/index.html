@@ -96,6 +96,13 @@ main.wrap{padding:24px 0}
 .bearing b{color:#155a90}
 .bearing .flood{color:#985118}
 .bearing small{font-size:13px;color:var(--muted)}
+.pilot{line-height:1.7}
+.pilot span{display:inline-block}
+@media screen{
+ .rules .bearing{flex-wrap:wrap;row-gap:6px}
+ .bearing>div{flex:1}
+ .pilot{width:100%;border-top:1px solid #ccdee6;padding-top:7px;font-size:14px}
+}
 .forecast{margin-bottom:20px;padding:19px 24px 17px}
 .tools{gap:20px}
 .forecast .title small{font-size:13px;color:var(--muted);font-weight:450;letter-spacing:0}
@@ -346,6 +353,7 @@ dialog .panelhead{border-bottom:1px solid var(--line);position:sticky;top:0;back
  .bearing{margin:5px 16px 2px;padding:4px 12px;gap:26px;line-height:1.6;font-size:15px}
  .bearing svg{width:102px}
  .bearing small{font-size:14px}
+ .pilot{flex:1;border-left:1px solid #bdd4de;padding-left:20px}
  .foot{font-size:15px;margin-top:8px}
  .print-only{display:block;font-size:13px;color:var(--muted);text-align:center;margin-top:6px;border-top:1px solid var(--line);padding:10px 0 8px}
 }
@@ -576,6 +584,7 @@ dialog .panelhead{border-bottom:1px solid var(--line);position:sticky;top:0;back
 <div><p><b>落流 ≤ 180°</b>　不受 1 节限制</p>
 <p><b class="flood">涨流 &gt; 180°</b>　按下列规则核对</p>
 <small>从正北顺时针读数，180° 计入落流。</small></div>
+<p class="pilot"><b>官方引水抛锚无限制</b><span>（仅指本页时段筛选），</span><span>实际抛锚须服从 VTS 指令。</span></p>
 </div>
 <div class="rulelist">
 <button class="rule" data-scope="n" aria-pressed="false">
