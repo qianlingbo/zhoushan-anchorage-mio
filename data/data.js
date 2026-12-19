@@ -1,9 +1,9 @@
 window.__ANCHOR_DATA__ = {
   "status": "沿用上次数据",
-  "lastUpdated": "2026-12-20 04:05:55",
-  "lastChecked": "2026-12-20 04:05:55",
+  "lastUpdated": "2026-12-20 07:18:17",
+  "lastChecked": "2026-12-20 07:18:17",
   "lastSuccessfulFetch": "2026-12-19 22:13:46",
-  "updateWindow": "2026-12-20T03:00+08:00",
+  "updateWindow": "2026-12-20T06:00+08:00",
   "publishTime": "2026年12月19日20时",
   "publishCode": "2026121920",
   "source": "https://www.zs121.com.cn/Portarea/Portarea",
