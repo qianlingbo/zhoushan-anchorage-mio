@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 from datetime import datetime
@@ -188,6 +189,41 @@ def build_manifest(results: dict, errors: list[str], existing: dict | None) -> d
     return manifest
 
 
+def validate_complete_batch(results: dict, existing: dict | None) -> None:
+    """Reject incomplete, mixed-issuance, or regressing operational batches."""
+    if set(results) != set(ANCHORS):
+        raise ValueError("四个锚地未全部返回")
+    codes = set()
+    for name, data in results.items():
+        code = data.get("Time")
+        issued = data.get("PreciseForecastTime")
+        if (not isinstance(code, str) or not re.fullmatch(r"[0-9]{10}", code)
+                or not isinstance(issued, str) or re.sub(r"[^0-9]", "", issued) != code):
+            raise ValueError(f"{name} 发布时间无效")
+        datetime.strptime(code, "%Y%m%d%H")
+        codes.add(code)
+        rows = data.get("PreciseForecast")
+        if not isinstance(rows, list) or len(rows) != 24:
+            raise ValueError(f"{name} 预报时段不完整")
+        times = set()
+        for row in rows:
+            if not isinstance(row, dict):
+                raise ValueError(f"{name} 时段格式无效")
+            time_label, rating = row.get("Time"), row.get("Riskrating")
+            if (not isinstance(time_label, str) or not time_label.strip()
+                    or not isinstance(rating, str)
+                    or not re.fullmatch(r"[1-4](?:\s+[1-4]){3}", rating.strip())):
+                raise ValueError(f"{name} 时段或评分无效")
+            times.add(time_label.strip())
+        if len(times) != len(rows):
+            raise ValueError(f"{name} 存在重复时段")
+    if len(codes) != 1:
+        raise ValueError("四个锚地发布时间不一致")
+    previous = (existing or {}).get("publishCode")
+    if isinstance(previous, str) and re.fullmatch(r"[0-9]{10}", previous) and next(iter(codes)) < previous:
+        raise ValueError("源站预报早于已发布批次")
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="更新舟山锚地供油指数数据")
     parser.add_argument(
@@ -266,9 +302,16 @@ def main() -> None:
         print("\n存在锚地抓取失败，按要求不写入部分更新。", file=sys.stderr)
         sys.exit(1)
 
+    if args.require_all:
+        try:
+            validate_complete_batch(results, existing)
+        except ValueError as exc:
+            print(f"\n整批验证失败，不更新预报: {exc}", flush=True)
+            sys.exit(1)
+
     manifest = build_manifest(results, errors, existing)
 
-    if same_forecast(existing, manifest) and not errors:
+    if same_forecast(existing, manifest) and not errors and not (existing or {}).get("sourceUnavailable"):
         print("\n源站预报内容未变化，跳过写入和提交。", flush=True)
         return
 
