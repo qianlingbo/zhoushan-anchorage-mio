@@ -1,11 +1,11 @@
 window.__ANCHOR_DATA__ = {
   "status": "更新完成",
-  "lastUpdated": "2026-12-22 10:10:03",
-  "lastChecked": "2026-12-22 10:10:03",
-  "lastSuccessfulFetch": "2026-12-22 10:10:03",
-  "updateWindow": "2026-12-22T09:00+08:00",
-  "publishTime": "2026年12月22日07时",
-  "publishCode": "2026122207",
+  "lastUpdated": "2026-12-22 19:39:08",
+  "lastChecked": "2026-12-22 19:39:08",
+  "lastSuccessfulFetch": "2026-12-22 19:39:08",
+  "updateWindow": "2026-12-22T18:00+08:00",
+  "publishTime": "2026年12月22日16时",
+  "publishCode": "2026122216",
   "source": "https://www.zs121.com.cn/Portarea/Portarea",
   "apiBase": "https://www.zs121.com.cn/gh/SubjectiveForecast/groundAnchorageNew",
   "sourceUnavailable": false,
@@ -115,30 +115,30 @@ window.__ANCHOR_DATA__ = {
         {
           "wd_en": "NNW",
           "Vis": ">1000m",
-          "WindWave": "0.5-1.0m",
-          "Riskrating": "4 4 4 4",
-          "WindSpeed": 10.6,
-          "WindSpeedAvg": "8.0",
+          "WindWave": "1.0-1.5m",
+          "Riskrating": "2 4 2 2",
+          "WindSpeed": 14.4,
+          "WindSpeedAvg": "10.8",
           "Time": "23日14时-17时",
           "WindDirect": "北到西北风"
         },
         {
           "wd_en": "NNW",
           "Vis": ">1000m",
-          "WindWave": "0.5-1.0m",
-          "Riskrating": "4 4 4 4",
-          "WindSpeed": 10.0,
-          "WindSpeedAvg": "7.5",
+          "WindWave": "1.0-1.5m",
+          "Riskrating": "2 4 2 2",
+          "WindSpeed": 14.1,
+          "WindSpeedAvg": "10.6",
           "Time": "23日17时-20时",
           "WindDirect": "北到西北风"
         },
         {
           "wd_en": "NNW",
           "Vis": ">1000m",
-          "WindWave": "0.5-1.0m",
-          "Riskrating": "4 4 4 4",
-          "WindSpeed": 8.7,
-          "WindSpeedAvg": "6.5",
+          "WindWave": "1.0-1.5m",
+          "Riskrating": "2 4 2 2",
+          "WindSpeed": 14.7,
+          "WindSpeedAvg": "11.0",
           "Time": "23日20时-24日02时",
           "WindDirect": "北到西北风"
         },
@@ -254,9 +254,9 @@ window.__ANCHOR_DATA__ = {
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天晴到多云。明天多云到阴，下午转阴局部小雨。后天阴有阵雨。25日阴有时有小雨，上午起阴到多云局部小雨，夜里起多云。26日阴转多云。<br><br>",
-      "Time": "2026122207",
-      "PreciseForecastTime": "2026年12月22日07时"
+      "Text": "天气预报：今天晴到多云，下午转阴到多云。明天多云到阴，上午转阴有小雨。后天阴有阵雨。25日阴有时有小雨，上午起阴到多云局部小雨，夜里起多云。26日阴转多云。<br><br>",
+      "Time": "2026122216",
+      "PreciseForecastTime": "2026年12月22日16时"
     },
     "虾峙门外锚地": {
       "PreciseForecast": [
@@ -502,9 +502,9 @@ window.__ANCHOR_DATA__ = {
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天晴到多云。明天多云到阴，下午转阴局部小雨。后天阴有阵雨。25日阴有时有小雨，上午起阴到多云局部小雨，夜里起多云。26日阴转多云。<br><br>",
-      "Time": "2026122207",
-      "PreciseForecastTime": "2026年12月22日07时"
+      "Text": "天气预报：今天晴到多云，下午转阴到多云。明天多云到阴，上午转阴有小雨。后天阴有阵雨。25日阴有时有小雨，上午起阴到多云局部小雨，夜里起多云。26日阴转多云。<br><br>",
+      "Time": "2026122216",
+      "PreciseForecastTime": "2026年12月22日16时"
     },
     "马峙锚地": {
       "PreciseForecast": [
@@ -750,9 +750,9 @@ window.__ANCHOR_DATA__ = {
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天晴到多云。明天多云到阴，中午转阴局部小雨。后天阴有阵雨。25日阴有时有小雨，上午起阴到多云局部小雨，夜里起多云。26日阴转多云。<br><br>",
-      "Time": "2026122207",
-      "PreciseForecastTime": "2026年12月22日07时"
+      "Text": "天气预报：今天晴到多云，下午转阴到多云。明天多云到阴，上午转阴有小雨。后天阴有阵雨。25日阴有时有小雨，上午起阴到多云局部小雨，夜里起多云。26日阴转多云。<br><br>",
+      "Time": "2026122216",
+      "PreciseForecastTime": "2026年12月22日16时"
     },
     "秀山东锚地": {
       "PreciseForecast": [
@@ -789,7 +789,7 @@ window.__ANCHOR_DATA__ = {
         {
           "wd_en": "PPE",
           "Vis": ">1000m",
-          "WindWave": "<0.5m",
+          "WindWave": "0.5-1.0m",
           "Riskrating": "4 4 4 4",
           "WindSpeed": 6.0,
           "WindSpeedAvg": "4.5",
@@ -799,7 +799,7 @@ window.__ANCHOR_DATA__ = {
         {
           "wd_en": "ESE",
           "Vis": ">1000m",
-          "WindWave": "<0.5m",
+          "WindWave": "0.5-1.0m",
           "Riskrating": "4 4 4 4",
           "WindSpeed": 7.7,
           "WindSpeedAvg": "5.8",
@@ -849,40 +849,40 @@ window.__ANCHOR_DATA__ = {
         {
           "wd_en": "PPE",
           "Vis": ">1000m",
-          "WindWave": "<0.5m",
+          "WindWave": "0.5-1.0m",
           "Riskrating": "4 4 4 4",
-          "WindSpeed": 4.1,
-          "WindSpeedAvg": "3.1",
+          "WindSpeed": 9.1,
+          "WindSpeedAvg": "6.8",
           "Time": "23日11时-14时",
           "WindDirect": "偏东风"
         },
         {
           "wd_en": "NNW",
           "Vis": ">1000m",
-          "WindWave": "<0.5m",
-          "Riskrating": "4 4 4 4",
-          "WindSpeed": 8.8,
-          "WindSpeedAvg": "6.6",
+          "WindWave": "1.0-1.5m",
+          "Riskrating": "2 4 2 2",
+          "WindSpeed": 14.0,
+          "WindSpeedAvg": "10.5",
           "Time": "23日14时-17时",
           "WindDirect": "北到西北风"
         },
         {
           "wd_en": "NNW",
           "Vis": ">1000m",
-          "WindWave": "<0.5m",
-          "Riskrating": "4 4 4 4",
-          "WindSpeed": 8.3,
-          "WindSpeedAvg": "6.2",
+          "WindWave": "1.0-1.5m",
+          "Riskrating": "3 4 2 2",
+          "WindSpeed": 13.2,
+          "WindSpeedAvg": "9.9",
           "Time": "23日17时-20时",
           "WindDirect": "北到西北风"
         },
         {
           "wd_en": "NNW",
           "Vis": ">1000m",
-          "WindWave": "<0.5m",
-          "Riskrating": "4 4 4 4",
-          "WindSpeed": 6.8,
-          "WindSpeedAvg": "5.1",
+          "WindWave": "1.0-1.5m",
+          "Riskrating": "3 4 2 2",
+          "WindSpeed": 10.8,
+          "WindSpeedAvg": "8.1",
           "Time": "23日20时-24日02时",
           "WindDirect": "北到西北风"
         },
@@ -998,9 +998,9 @@ window.__ANCHOR_DATA__ = {
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天晴到多云。明天多云到阴，下午转阴局部小雨。后天阴有阵雨。25日阴有时有小雨，上午起阴到多云局部小雨，夜里起多云。26日阴转多云。<br><br>",
-      "Time": "2026122207",
-      "PreciseForecastTime": "2026年12月22日07时"
+      "Text": "天气预报：今天晴到多云。明天多云到阴，上午转阴有小雨。后天阴有阵雨。25日阴有时有小雨，上午起阴到多云局部小雨，夜里起多云。26日阴转多云。<br><br>",
+      "Time": "2026122216",
+      "PreciseForecastTime": "2026年12月22日16时"
     }
   }
 };
