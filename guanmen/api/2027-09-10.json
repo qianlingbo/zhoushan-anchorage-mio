@@ -18,17 +18,28 @@
   },
   "slackWindows": [
     {
-      "start": "02:35",
-      "end": "24:00",
-      "durationMinutes": 1285,
-      "status": "partially_allowed"
+      "start": "05:19",
+      "end": "08:31",
+      "durationMinutes": 192,
+      "status": "allowed"
+    },
+    {
+      "start": "11:19",
+      "end": "14:17",
+      "durationMinutes": 178,
+      "status": "allowed"
     }
   ],
   "allowedWindows": [
     {
-      "start": "04:43",
-      "end": "18:58",
-      "durationMinutes": 855
+      "start": "05:19",
+      "end": "08:31",
+      "durationMinutes": 192
+    },
+    {
+      "start": "11:19",
+      "end": "14:17",
+      "durationMinutes": 178
     }
   ],
   "passageAllowed": true,

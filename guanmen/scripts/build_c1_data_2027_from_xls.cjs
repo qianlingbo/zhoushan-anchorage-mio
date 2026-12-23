@@ -80,37 +80,41 @@ function minutes(serial) {
   return Math.round((serial - Math.floor(serial)) * 1440);
 }
 
-const intervals = [];
+const data = {};
+for (let day = 0; day < 365; day += 1) data[addDays("2027-01-01", day)] = [];
+let sourceIntervals = 0;
 for (let sheet = 2; sheet <= 13; sheet += 1) {
+  const month = sheet - 1;
+  const daysInMonth = new Date(Date.UTC(2027, month, 0)).getUTCDate();
   for (const row of rowsForSheet(sheet)) {
-    const start = Number(row.cells[11]); // K: V <= 1.5 kn start
-    const end = Number(row.cells[12]); // L: V <= 1.5 kn end
+    if (row.number < 6) continue;
+    const dayOfMonth = Math.floor((row.number - 6) / 4) + 1;
+    if (dayOfMonth > daysInMonth) continue;
+    const start = Number(row.cells[16]); // P: V <= 1.5 kn start
+    const end = Number(row.cells[17]); // Q: V <= 1.5 kn end
     if (!Number.isFinite(start) || !Number.isFinite(end)) continue;
-    // Some legacy cells render a midnight end as numeric zero and a few
-    // direction-reversal rows store the two endpoints in reverse order.
-    const normalizedEnd = end === 0 && start > 0 ? Math.ceil(start) : end;
+    // A numeric zero in P:Q is a blank/no-window marker. A few legacy
+    // direction-reversal rows store the two valid endpoints in reverse order.
+    if (start === 0 || end === 0) continue;
+    const normalizedEnd = end;
     const intervalStart = Math.min(start, normalizedEnd);
     const intervalEnd = Math.max(start, normalizedEnd);
     if (intervalEnd <= intervalStart) continue;
-    intervals.push({ start: intervalStart, end: intervalEnd });
+    const iso = `2027-${String(month).padStart(2, "0")}-${String(dayOfMonth).padStart(2, "0")}`;
+    const dayStart = 46388 + Math.round((new Date(`${iso}T00:00:00Z`) - new Date("2027-01-01T00:00:00Z")) / 86400000);
+    const dayEnd = dayStart + 1;
+    const clippedStart = Math.max(intervalStart, dayStart);
+    const clippedEnd = Math.min(intervalEnd, dayEnd);
+    if (clippedEnd <= clippedStart) continue;
+    data[iso].push([clippedStart === dayStart ? 0 : minutes(clippedStart), clippedEnd === dayEnd ? 1440 : minutes(clippedEnd)]);
+    sourceIntervals += 1;
   }
 }
 
-const data = {};
-for (let day = 0; day < 365; day += 1) {
-  const iso = addDays("2027-01-01", day);
-  const dayStart = 46388 + day;
-  const dayEnd = dayStart + 1;
-  const clipped = [];
-  for (const interval of intervals) {
-    if (interval.end <= dayStart || interval.start >= dayEnd) continue;
-    const start = Math.max(interval.start, dayStart);
-    const end = Math.min(interval.end, dayEnd);
-    clipped.push([start === dayStart ? 0 : minutes(start), end === dayEnd ? 1440 : minutes(end)]);
-  }
-  clipped.sort((a, b) => a[0] - b[0]);
+for (const iso of Object.keys(data)) {
+  data[iso].sort((a, b) => a[0] - b[0]);
   const merged = [];
-  for (const window of clipped) {
+  for (const window of data[iso]) {
     const previous = merged[merged.length - 1];
     if (previous && window[0] <= previous[1]) previous[1] = Math.max(previous[1], window[1]);
     else merged.push(window);
@@ -124,8 +128,8 @@ if (missing.length) throw new Error(`Missing 2027 C1 windows for ${missing.lengt
 const output = path.join(root, "c1-data-2027.js");
 fs.writeFileSync(
   output,
-  `// Generated from 2--2027年缓流预报表_马岙进港航道窄口处C1站.xls, V <= 1.5 kn column.\nwindow.C1_WINDOWS_2027=${JSON.stringify(data)};\n`,
+  `// Generated from 2--2027年缓流预报表_马岙进港航道窄口处C1站.xls, V <= 1.5 kn (P:Q) column.\nwindow.C1_WINDOWS_2027=${JSON.stringify(data)};\n`,
 );
-console.log(`wrote ${output} (${Object.keys(data).length} days, ${intervals.length} source intervals)`);
+console.log(`wrote ${output} (${Object.keys(data).length} days, ${sourceIntervals} source intervals)`);
 console.log("2027-01-01", data["2027-01-01"]);
 console.log("2027-09-01", data["2027-09-01"]);

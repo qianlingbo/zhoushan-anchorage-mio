@@ -18,40 +18,40 @@
   },
   "slackWindows": [
     {
-      "start": "00:27",
-      "end": "03:04",
-      "durationMinutes": 157,
+      "start": "00:52",
+      "end": "02:44",
+      "durationMinutes": 112,
       "status": "night_prohibited"
     },
     {
-      "start": "06:44",
-      "end": "09:19",
-      "durationMinutes": 155,
+      "start": "07:07",
+      "end": "08:57",
+      "durationMinutes": 110,
       "status": "allowed"
     },
     {
-      "start": "12:50",
-      "end": "15:23",
-      "durationMinutes": 153,
+      "start": "13:16",
+      "end": "15:04",
+      "durationMinutes": 108,
       "status": "allowed"
     },
     {
-      "start": "19:12",
-      "end": "21:25",
-      "durationMinutes": 133,
+      "start": "19:32",
+      "end": "21:06",
+      "durationMinutes": 94,
       "status": "night_prohibited"
     }
   ],
   "allowedWindows": [
     {
-      "start": "06:44",
-      "end": "09:19",
-      "durationMinutes": 155
+      "start": "07:07",
+      "end": "08:57",
+      "durationMinutes": 110
     },
     {
-      "start": "12:50",
-      "end": "15:23",
-      "durationMinutes": 153
+      "start": "13:16",
+      "end": "15:04",
+      "durationMinutes": 108
     }
   ],
   "passageAllowed": true,
