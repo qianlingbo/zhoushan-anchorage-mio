@@ -66,10 +66,22 @@ function renderTimeline(day) {
   els.blockedLayer.innerHTML = day.blockedWindows.map(w => `<div class="blocked-segment" style="left:${pct(w.start)};width:${pct(w.duration)}" title="${fmtTime(w.start)}–${fmtTime(w.end)} 缓流但夜间禁行"></div>`).join('');
   els.markers.innerHTML = `<span class="sun-marker" style="left:${pct(sun.dawn)}"><span>曙光始 ${fmtTime(sun.dawn)}</span></span><span class="sun-marker end" style="left:${pct(sun.dusk)}"><span>暮光终 ${fmtTime(sun.dusk)}</span></span>`;
   if (day.windows.length) { const middle = day.windows[0].start + day.windows[0].duration / 2; els.ship.style.left = pct(middle); els.ship.hidden = false; } else { els.ship.hidden = true; }
-  els.callouts.innerHTML = day.rawWindows.length ? day.rawWindows.map((w,i) => {
-    const allowed = w.end > sun.dawn && w.start < sun.dusk;
-    return `<span class="time-callout${allowed ? '' : ' blocked-callout'}"><b>${allowed ? '允许' : '夜禁'} ${pad(i+1)}</b>${fmtTime(w.start)} — ${fmtTime(w.end)}</span>`;
-  }).join('') : '<span class="time-callout no-passage"><b>当日无缓流窗口</b>源站没有符合流速 ≤ 1.5 节的时段</span>';
+  const calloutParts = day.rawWindows.flatMap((w, i) => {
+    const parts = [];
+    const allowedStart = Math.max(w.start, sun.dawn);
+    const allowedEnd = Math.min(w.end, sun.dusk);
+    if (w.start < sun.dawn && Math.min(w.end, sun.dawn) > w.start) {
+      parts.push({ start: w.start, end: Math.min(w.end, sun.dawn), allowed: false, index: i });
+    }
+    if (allowedEnd > allowedStart) {
+      parts.push({ start: allowedStart, end: allowedEnd, allowed: true, index: i });
+    }
+    if (w.end > sun.dusk && w.end > Math.max(w.start, sun.dusk)) {
+      parts.push({ start: Math.max(w.start, sun.dusk), end: w.end, allowed: false, index: i });
+    }
+    return parts;
+  }).sort((a, b) => a.start - b.start);
+  els.callouts.innerHTML = calloutParts.length ? calloutParts.map(part => `<span class="time-callout${part.allowed ? '' : ' blocked-callout'}"><b>${part.allowed ? '允许' : '夜禁'} ${pad(part.index + 1)}</b>${fmtTime(part.start)} — ${fmtTime(part.end)}</span>`).join('') : '<span class="time-callout no-passage"><b>当日无缓流窗口</b>源站没有符合流速 ≤ 1.5 节的时段</span>';
 }
 function render(day) {
   selected = day;
