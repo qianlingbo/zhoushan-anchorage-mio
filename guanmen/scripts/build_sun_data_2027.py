@@ -22,6 +22,7 @@ ELEVATION_METERS = 18
 TIMEZONE = ZoneInfo("Asia/Shanghai")
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "ningbo-nautical-twilight-2027.json"
+OUTPUT_JS = ROOT / "data" / "ningbo-nautical-twilight-2027.js"
 
 # PyEphem and Timeanddate can straddle a minute boundary by less than one second.
 # This display calibration reproduces all 23 visible January rows in the user-supplied
@@ -138,6 +139,11 @@ def main() -> None:
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    OUTPUT_JS.write_text(
+        "// Generated from data/ningbo-nautical-twilight-2027.json.\n"
+        f"window.NINGBO_NAUTICAL_TWILIGHT_2027={json.dumps(days, ensure_ascii=False, separators=(',', ':'))};\n",
+        encoding="utf-8",
+    )
     print(f"wrote {len(days)} corrected days to {OUTPUT}")
 
 

@@ -4,13 +4,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const YEAR = 2026;
 const ROOT = path.resolve(__dirname, '..');
 const OUTPUT = path.join(ROOT, 'api');
-const source = fs.readFileSync(path.join(ROOT, 'c1-data-2026.js'), 'utf8');
-const context = { window: {} };
-vm.runInNewContext(source, context, { filename: 'c1-data-2026.js' });
-const windowsByDate = context.window.C1_WINDOWS_2026;
+const configs = [2026, 2027].map(year => {
+  const context = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, `c1-data-${year}.js`), 'utf8'), context, { filename: `c1-data-${year}.js` });
+  const twilight = year === 2027
+    ? JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ningbo-nautical-twilight-2027.json'), 'utf8')).days
+    : {};
+  return { year, windowsByDate: context.window[`C1_WINDOWS_${year}`], twilight };
+});
 
 const pad = value => String(value).padStart(2, '0');
 const dayOfYear = date => Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
@@ -45,12 +48,14 @@ function solarEvent(date, zenith, sunrise) {
   return Math.round((((utcHours + 8) % 24) + 24) % 24 * 60);
 }
 
-function solarTimes(date) {
+function solarTimes(date, twilightByDate) {
+  const iso = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  const twilight = twilightByDate[iso];
   return {
-    nauticalDawn: solarEvent(date, 102, true),
+    nauticalDawn: twilight ? Number(twilight.nauticalDawn.slice(0, 2)) * 60 + Number(twilight.nauticalDawn.slice(3)) : solarEvent(date, 102, true),
     sunrise: solarEvent(date, 90.833, true),
     sunset: solarEvent(date, 90.833, false),
-    nauticalDusk: solarEvent(date, 102, false),
+    nauticalDusk: twilight ? Number(twilight.nauticalDusk.slice(0, 2)) * 60 + Number(twilight.nauticalDusk.slice(3)) : solarEvent(date, 102, false),
   };
 }
 
@@ -63,9 +68,9 @@ function timeWindow(start, end, extra = {}) {
   };
 }
 
-function buildDay(iso, rawWindows) {
+function buildDay(iso, rawWindows, config) {
   const [year, month, day] = iso.split('-').map(Number);
-  const sun = solarTimes(new Date(year, month - 1, day));
+  const sun = solarTimes(new Date(year, month - 1, day), config.twilight);
   const allowed = rawWindows
     .map(([start, end]) => [Math.max(start, sun.nauticalDawn), Math.min(end, sun.nauticalDusk)])
     .filter(([start, end]) => end > start);
@@ -104,28 +109,32 @@ function buildDay(iso, rawWindows) {
     advisory: '本结果仅供航行计划参考，不代替引航、VTS 指令、现场气象海况核验或通航许可。',
     sources: {
       current: 'http://hai.tsphp.com/?',
-      light: `https://www.timeanddate.com/sun/china/ningbo?month=${month}&year=${YEAR}`,
+      light: `https://www.timeanddate.com/sun/china/ningbo?month=${month}&year=${config.year}`,
       website: `https://www.zsagent01.com/guanmen/?date=${iso}`,
     },
   };
 }
 
 fs.mkdirSync(OUTPUT, { recursive: true });
-const dates = Object.keys(windowsByDate).sort();
-for (const iso of dates) {
-  const payload = buildDay(iso, windowsByDate[iso]);
-  fs.writeFileSync(path.join(OUTPUT, `${iso}.json`), `${JSON.stringify(payload, null, 2)}\n`);
+const allDates = [];
+for (const config of configs) {
+  const dates = Object.keys(config.windowsByDate).sort();
+  allDates.push(...dates);
+  for (const iso of dates) {
+    const payload = buildDay(iso, config.windowsByDate[iso], config);
+    fs.writeFileSync(path.join(OUTPUT, `${iso}.json`), `${JSON.stringify(payload, null, 2)}\n`);
+  }
 }
 
 const index = {
   name: 'Guanmen Passage Window API',
-  description: '2026 年马岙航道窄口处 C1 站大型船舶允许过灌门时间。',
+  description: '2026–2027 年马岙航道窄口处 C1 站大型船舶允许过灌门时间。',
   timezone: 'Asia/Shanghai',
-  supportedFrom: dates[0],
-  supportedTo: dates[dates.length - 1],
+  supportedFrom: allDates.sort()[0],
+  supportedTo: allDates.sort().at(-1),
   dateEndpoint: 'https://www.zsagent01.com/guanmen/api/{YYYY-MM-DD}.json',
   skill: 'https://www.zsagent01.com/guanmen/skill/guanmen-passage/SKILL.md',
-  example: 'https://www.zsagent01.com/guanmen/api/2026-09-01.json',
+  example: 'https://www.zsagent01.com/guanmen/api/2027-09-01.json',
 };
 fs.writeFileSync(path.join(OUTPUT, 'index.json'), `${JSON.stringify(index, null, 2)}\n`);
-console.log(`wrote ${dates.length} daily API files to ${OUTPUT}`);
+console.log(`wrote ${allDates.length} daily API files to ${OUTPUT}`);

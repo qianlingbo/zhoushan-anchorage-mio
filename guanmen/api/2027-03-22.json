@@ -1,0 +1,75 @@
+{
+  "date": "2027-03-22",
+  "timezone": "Asia/Shanghai",
+  "station": {
+    "name": "马岙航道窄口处 C1 站",
+    "channelId": 2
+  },
+  "rule": {
+    "maxCurrentKnots": 1.5,
+    "lightLimit": "nautical_dawn_to_nautical_dusk",
+    "summary": "允许窗口 = C1 流速 ≤ 1.5 节的缓流时段，与航海曙光始至暮光终时段的交集。"
+  },
+  "light": {
+    "nauticalDawn": "05:04",
+    "sunrise": "05:56",
+    "sunset": "18:06",
+    "nauticalDusk": "18:57"
+  },
+  "slackWindows": [
+    {
+      "start": "00:00",
+      "end": "00:13",
+      "durationMinutes": 13,
+      "status": "night_prohibited"
+    },
+    {
+      "start": "05:19",
+      "end": "06:18",
+      "durationMinutes": 59,
+      "status": "allowed"
+    },
+    {
+      "start": "11:14",
+      "end": "12:29",
+      "durationMinutes": 75,
+      "status": "allowed"
+    },
+    {
+      "start": "17:45",
+      "end": "18:42",
+      "durationMinutes": 57,
+      "status": "allowed"
+    },
+    {
+      "start": "23:33",
+      "end": "24:00",
+      "durationMinutes": 27,
+      "status": "night_prohibited"
+    }
+  ],
+  "allowedWindows": [
+    {
+      "start": "05:19",
+      "end": "06:18",
+      "durationMinutes": 59
+    },
+    {
+      "start": "11:14",
+      "end": "12:29",
+      "durationMinutes": 75
+    },
+    {
+      "start": "17:45",
+      "end": "18:42",
+      "durationMinutes": 57
+    }
+  ],
+  "passageAllowed": true,
+  "advisory": "本结果仅供航行计划参考，不代替引航、VTS 指令、现场气象海况核验或通航许可。",
+  "sources": {
+    "current": "http://hai.tsphp.com/?",
+    "light": "https://www.timeanddate.com/sun/china/ningbo?month=3&year=2027",
+    "website": "https://www.zsagent01.com/guanmen/?date=2027-03-22"
+  }
+}
