@@ -1,0 +1,53 @@
+name: Refresh Xiushan East forecast
+
+on:
+  schedule:
+    # Asia/Shanghai: 12:05, 12:35, 13:15, 13:45 and a late check at 16:35.
+    - cron: "5,35 4 * * *"
+    - cron: "15,45 5 * * *"
+    - cron: "35 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: xiushandong-forecast-update
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Fetch and validate all three stations
+        run: |
+          for attempt in 1 2 3; do
+            if python scripts/update_xiushandong.py; then exit 0; fi
+            if [ "$attempt" != 3 ]; then sleep 90; fi
+          done
+          exit 1
+      - name: Update the forecast and request a Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- xiushandong/forecast.json xiushandong/index.html
+          if git diff --cached --quiet; then
+            echo "All three station forecasts are current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh Xiushan East tidal forecast"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          # A push with GITHUB_TOKEN does not trigger branch-based Pages builds.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
