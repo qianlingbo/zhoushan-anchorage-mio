@@ -1,11 +1,11 @@
 {
   "status": "更新完成",
-  "lastUpdated": "2026-12-24 08:23:49",
-  "lastChecked": "2026-12-24 08:23:49",
-  "lastSuccessfulFetch": "2026-12-24 08:23:49",
-  "updateWindow": "2026-12-24T06:00+08:00",
-  "publishTime": "2026年12月24日07时",
-  "publishCode": "2026122407",
+  "lastUpdated": "2026-12-24 19:30:23",
+  "lastChecked": "2026-12-24 19:30:23",
+  "lastSuccessfulFetch": "2026-12-24 19:30:23",
+  "updateWindow": "2026-12-24T18:00+08:00",
+  "publishTime": "2026年12月24日16时",
+  "publishCode": "2026122416",
   "source": "https://www.zs121.com.cn/Portarea/Portarea",
   "apiBase": "https://www.zs121.com.cn/gh/SubjectiveForecast/groundAnchorageNew",
   "sourceUnavailable": false,
@@ -37,8 +37,8 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "2 4 4 2",
-          "WindSpeed": 14.2,
-          "WindSpeedAvg": "10.7",
+          "WindSpeed": 15.0,
+          "WindSpeedAvg": "11.3",
           "Time": "24日14时-17时",
           "WindDirect": "北到西北风"
         },
@@ -67,8 +67,8 @@
           "Vis": ">1000m",
           "WindWave": "1.0-1.5m",
           "Riskrating": "1 4 2 1",
-          "WindSpeed": 20.0,
-          "WindSpeedAvg": "15.0",
+          "WindSpeed": 19.2,
+          "WindSpeedAvg": "14.4",
           "Time": "24日23时-25日02时",
           "WindDirect": "西北风"
         },
@@ -87,8 +87,8 @@
           "Vis": ">1000m",
           "WindWave": "1.0-1.5m",
           "Riskrating": "1 4 2 1",
-          "WindSpeed": 20.4,
-          "WindSpeedAvg": "15.3",
+          "WindSpeed": 20.5,
+          "WindSpeedAvg": "15.4",
           "Time": "25日05时-08时",
           "WindDirect": "北到西北风"
         },
@@ -97,8 +97,8 @@
           "Vis": ">1000m",
           "WindWave": "1.0-1.5m",
           "Riskrating": "1 4 2 1",
-          "WindSpeed": 20.5,
-          "WindSpeedAvg": "15.4",
+          "WindSpeed": 20.4,
+          "WindSpeedAvg": "15.3",
           "Time": "25日08时-11时",
           "WindDirect": "北到西北风"
         },
@@ -147,8 +147,8 @@
           "Vis": ">1000m",
           "WindWave": "1.5-2.0m",
           "Riskrating": "1 4 1 1",
-          "WindSpeed": 21.0,
-          "WindSpeedAvg": "15.8",
+          "WindSpeed": 21.2,
+          "WindSpeedAvg": "15.9",
           "Time": "26日02时-08时",
           "WindDirect": "北到西北风"
         },
@@ -195,30 +195,30 @@
         {
           "wd_en": "PNW",
           "Vis": ">1000m",
-          "WindWave": "1.0-1.5m",
-          "Riskrating": "4 4 2 2",
-          "WindSpeed": 10.2,
-          "WindSpeedAvg": "7.7",
+          "WindWave": "1.5-2.0m",
+          "Riskrating": "2 4 1 1",
+          "WindSpeed": 17.0,
+          "WindSpeedAvg": "12.8",
           "Time": "27日08时-14时",
           "WindDirect": "西北风"
         },
         {
           "wd_en": "NNW",
           "Vis": ">1000m",
-          "WindWave": "<0.5m",
-          "Riskrating": "4 4 4 4",
-          "WindSpeed": 3.4,
-          "WindSpeedAvg": "2.6",
+          "WindWave": "1.5-2.0m",
+          "Riskrating": "2 4 1 1",
+          "WindSpeed": 14.6,
+          "WindSpeedAvg": "11.0",
           "Time": "27日14时-20时",
           "WindDirect": "北到西北风"
         },
         {
           "wd_en": "PSW",
           "Vis": ">1000m",
-          "WindWave": "0.5-1.0m",
-          "Riskrating": "4 4 4 4",
-          "WindSpeed": 8.4,
-          "WindSpeedAvg": "6.3",
+          "WindWave": "1.0-1.5m",
+          "Riskrating": "3 4 2 2",
+          "WindSpeed": 13.0,
+          "WindSpeedAvg": "9.8",
           "Time": "27日20时-28日02时",
           "WindDirect": "西南风"
         },
@@ -227,8 +227,8 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "4 4 4 4",
-          "WindSpeed": 7.3,
-          "WindSpeedAvg": "5.5",
+          "WindSpeed": 10.0,
+          "WindSpeedAvg": "7.5",
           "Time": "28日02时-08时",
           "WindDirect": "西到西南风"
         },
@@ -237,7 +237,7 @@
           "Vis": ">1000m",
           "WindWave": "<0.5m",
           "Riskrating": "4 4 4 4",
-          "WindSpeed": 3.9,
+          "WindSpeed": 3.8,
           "WindSpeedAvg": "2.9",
           "Time": "28日08时-14时",
           "WindDirect": "偏南风"
@@ -247,16 +247,16 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "4 4 4 4",
-          "WindSpeed": 5.8,
-          "WindSpeedAvg": "4.4",
+          "WindSpeed": 5.2,
+          "WindSpeedAvg": "3.9",
           "Time": "28日14时-20时",
           "WindDirect": "东到东南风"
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天阴有时有阵雨，中午起阴有阵雨。明天阴有时有小雨，上午起阴到多云局部小雨，夜里起多云。后天阴转多云。27日、28日晴到多云。<br><br>",
-      "Time": "2026122407",
-      "PreciseForecastTime": "2026年12月24日07时"
+      "Text": "天气预报：今天阴天，中午起有时有小雨。明天阴有时有小雨，上午起阴到多云局部小雨，夜里起多云。后天多云转晴。27日、28日晴到多云。<br><br>",
+      "Time": "2026122416",
+      "PreciseForecastTime": "2026年12月24日16时"
     },
     "虾峙门外锚地": {
       "PreciseForecast": [
@@ -285,8 +285,8 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "2 4 4 2",
-          "WindSpeed": 14.2,
-          "WindSpeedAvg": "10.7",
+          "WindSpeed": 15.0,
+          "WindSpeedAvg": "11.3",
           "Time": "24日14时-17时",
           "WindDirect": "北到西北风"
         },
@@ -315,8 +315,8 @@
           "Vis": ">1000m",
           "WindWave": "1.0-1.5m",
           "Riskrating": "1 4 2 1",
-          "WindSpeed": 20.0,
-          "WindSpeedAvg": "15.0",
+          "WindSpeed": 19.2,
+          "WindSpeedAvg": "14.4",
           "Time": "24日23时-25日02时",
           "WindDirect": "西北风"
         },
@@ -335,8 +335,8 @@
           "Vis": ">1000m",
           "WindWave": "1.0-1.5m",
           "Riskrating": "1 4 2 1",
-          "WindSpeed": 20.4,
-          "WindSpeedAvg": "15.3",
+          "WindSpeed": 20.5,
+          "WindSpeedAvg": "15.4",
           "Time": "25日05时-08时",
           "WindDirect": "北到西北风"
         },
@@ -345,8 +345,8 @@
           "Vis": ">1000m",
           "WindWave": "1.0-1.5m",
           "Riskrating": "1 4 2 1",
-          "WindSpeed": 20.5,
-          "WindSpeedAvg": "15.4",
+          "WindSpeed": 20.4,
+          "WindSpeedAvg": "15.3",
           "Time": "25日08时-11时",
           "WindDirect": "北到西北风"
         },
@@ -395,8 +395,8 @@
           "Vis": ">1000m",
           "WindWave": "1.5-2.0m",
           "Riskrating": "1 4 1 1",
-          "WindSpeed": 21.0,
-          "WindSpeedAvg": "15.8",
+          "WindSpeed": 21.2,
+          "WindSpeedAvg": "15.9",
           "Time": "26日02时-08时",
           "WindDirect": "北到西北风"
         },
@@ -443,30 +443,30 @@
         {
           "wd_en": "PNW",
           "Vis": ">1000m",
-          "WindWave": "1.0-1.5m",
-          "Riskrating": "4 4 2 2",
-          "WindSpeed": 10.2,
-          "WindSpeedAvg": "7.7",
+          "WindWave": "1.5-2.0m",
+          "Riskrating": "2 4 1 1",
+          "WindSpeed": 17.0,
+          "WindSpeedAvg": "12.8",
           "Time": "27日08时-14时",
           "WindDirect": "西北风"
         },
         {
           "wd_en": "NNW",
           "Vis": ">1000m",
-          "WindWave": "<0.5m",
-          "Riskrating": "4 4 4 4",
-          "WindSpeed": 3.4,
-          "WindSpeedAvg": "2.6",
+          "WindWave": "1.5-2.0m",
+          "Riskrating": "2 4 1 1",
+          "WindSpeed": 14.6,
+          "WindSpeedAvg": "11.0",
           "Time": "27日14时-20时",
           "WindDirect": "北到西北风"
         },
         {
           "wd_en": "PSW",
           "Vis": ">1000m",
-          "WindWave": "0.5-1.0m",
-          "Riskrating": "4 4 4 4",
-          "WindSpeed": 7.8,
-          "WindSpeedAvg": "5.9",
+          "WindWave": "1.0-1.5m",
+          "Riskrating": "3 4 2 2",
+          "WindSpeed": 13.0,
+          "WindSpeedAvg": "9.8",
           "Time": "27日20时-28日02时",
           "WindDirect": "西南风"
         },
@@ -475,8 +475,8 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "4 4 4 4",
-          "WindSpeed": 7.3,
-          "WindSpeedAvg": "5.5",
+          "WindSpeed": 10.0,
+          "WindSpeedAvg": "7.5",
           "Time": "28日02时-08时",
           "WindDirect": "西南风"
         },
@@ -502,9 +502,9 @@
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天阴有时有阵雨，中午起阴有阵雨。明天阴有时有小雨，上午起阴到多云局部小雨，夜里起多云。后天阴转多云。27日、28日晴到多云。今天局部有雾。<br><br>",
-      "Time": "2026122407",
-      "PreciseForecastTime": "2026年12月24日07时"
+      "Text": "天气预报：今天阴天，中午起有时有小雨。明天阴有时有小雨，上午起阴到多云局部小雨，夜里起多云。后天多云转晴。27日、28日晴到多云。今天局部有雾。<br><br>",
+      "Time": "2026122416",
+      "PreciseForecastTime": "2026年12月24日16时"
     },
     "马峙锚地": {
       "PreciseForecast": [
@@ -512,9 +512,9 @@
           "wd_en": "PNW",
           "Vis": ">1000m",
           "WindWave": "<0.5m",
-          "Riskrating": "3 4 4 3",
-          "WindSpeed": 13.6,
-          "WindSpeedAvg": "10.2",
+          "Riskrating": "2 4 4 2",
+          "WindSpeed": 14.0,
+          "WindSpeedAvg": "10.5",
           "Time": "24日08时-11时",
           "WindDirect": "西北风"
         },
@@ -523,8 +523,8 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "2 4 4 2",
-          "WindSpeed": 14.2,
-          "WindSpeedAvg": "10.7",
+          "WindSpeed": 15.2,
+          "WindSpeedAvg": "11.4",
           "Time": "24日11时-14时",
           "WindDirect": "北到西北风"
         },
@@ -533,8 +533,8 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "2 4 4 2",
-          "WindSpeed": 14.4,
-          "WindSpeedAvg": "10.8",
+          "WindSpeed": 16.0,
+          "WindSpeedAvg": "12.0",
           "Time": "24日14时-17时",
           "WindDirect": "西北风"
         },
@@ -553,7 +553,7 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "2 4 4 2",
-          "WindSpeed": 17.0,
+          "WindSpeed": 17.1,
           "WindSpeedAvg": "12.8",
           "Time": "24日20时-23时",
           "WindDirect": "西北风"
@@ -563,7 +563,7 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "2 4 4 2",
-          "WindSpeed": 17.0,
+          "WindSpeed": 17.1,
           "WindSpeedAvg": "12.8",
           "Time": "24日23时-25日02时",
           "WindDirect": "西北风"
@@ -573,8 +573,8 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "1 4 4 1",
-          "WindSpeed": 18.2,
-          "WindSpeedAvg": "13.7",
+          "WindSpeed": 18.0,
+          "WindSpeedAvg": "13.5",
           "Time": "25日02时-05时",
           "WindDirect": "北到西北风"
         },
@@ -673,38 +673,38 @@
           "Vis": ">1000m",
           "WindWave": "1.5-2.0m",
           "Riskrating": "2 4 1 1",
-          "WindSpeed": 14.5,
-          "WindSpeedAvg": "10.9",
+          "WindSpeed": 16.9,
+          "WindSpeedAvg": "12.7",
           "Time": "26日20时-27日02时",
           "WindDirect": "北到西北风"
         },
         {
           "wd_en": "PNW",
           "Vis": ">1000m",
-          "WindWave": "1.0-1.5m",
-          "Riskrating": "3 4 2 2",
-          "WindSpeed": 11.4,
-          "WindSpeedAvg": "8.6",
+          "WindWave": "1.5-2.0m",
+          "Riskrating": "2 4 1 1",
+          "WindSpeed": 14.5,
+          "WindSpeedAvg": "10.9",
           "Time": "27日02时-08时",
           "WindDirect": "西北风"
         },
         {
           "wd_en": "PNW",
           "Vis": ">1000m",
-          "WindWave": "0.5-1.0m",
-          "Riskrating": "4 4 4 4",
-          "WindSpeed": 9.3,
-          "WindSpeedAvg": "7.0",
+          "WindWave": "1.0-1.5m",
+          "Riskrating": "3 4 2 2",
+          "WindSpeed": 11.2,
+          "WindSpeedAvg": "8.4",
           "Time": "27日08时-14时",
           "WindDirect": "西北风"
         },
         {
           "wd_en": "WSW",
           "Vis": ">1000m",
-          "WindWave": "<0.5m",
-          "Riskrating": "4 4 4 4",
-          "WindSpeed": 3.2,
-          "WindSpeedAvg": "2.4",
+          "WindWave": "1.0-1.5m",
+          "Riskrating": "3 4 2 2",
+          "WindSpeed": 10.8,
+          "WindSpeedAvg": "8.1",
           "Time": "27日14时-20时",
           "WindDirect": "西到西南风"
         },
@@ -750,9 +750,9 @@
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天阴有时有阵雨，中午起阴有阵雨。明天阴有时有小雨，上午起阴到多云局部小雨，夜里起多云。后天阴转多云。27日、28日晴到多云。<br><br>",
-      "Time": "2026122407",
-      "PreciseForecastTime": "2026年12月24日07时"
+      "Text": "天气预报：今天阴天，中午起有时有小雨。明天阴有时有小雨，上午起阴到多云局部小雨，夜里起多云。后天多云转晴。27日、28日晴到多云。<br><br>",
+      "Time": "2026122416",
+      "PreciseForecastTime": "2026年12月24日16时"
     },
     "秀山东锚地": {
       "PreciseForecast": [
@@ -791,8 +791,8 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "2 4 4 2",
-          "WindSpeed": 15.4,
-          "WindSpeedAvg": "11.6",
+          "WindSpeed": 16.0,
+          "WindSpeedAvg": "12.0",
           "Time": "24日17时-20时",
           "WindDirect": "西北风"
         },
@@ -811,8 +811,8 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "1 4 4 1",
-          "WindSpeed": 18.4,
-          "WindSpeedAvg": "13.8",
+          "WindSpeed": 18.8,
+          "WindSpeedAvg": "14.1",
           "Time": "24日23时-25日02时",
           "WindDirect": "西北风"
         },
@@ -821,8 +821,8 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "1 4 4 1",
-          "WindSpeed": 20.0,
-          "WindSpeedAvg": "15.0",
+          "WindSpeed": 20.9,
+          "WindSpeedAvg": "15.7",
           "Time": "25日02时-05时",
           "WindDirect": "西北风"
         },
@@ -841,8 +841,8 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "1 4 4 1",
-          "WindSpeed": 21.0,
-          "WindSpeedAvg": "15.8",
+          "WindSpeed": 20.0,
+          "WindSpeedAvg": "15.0",
           "Time": "25日08时-11时",
           "WindDirect": "西北风"
         },
@@ -851,8 +851,8 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "1 4 4 1",
-          "WindSpeed": 19.5,
-          "WindSpeedAvg": "14.6",
+          "WindSpeed": 19.6,
+          "WindSpeedAvg": "14.7",
           "Time": "25日11时-14时",
           "WindDirect": "西北风"
         },
@@ -941,28 +941,28 @@
           "Vis": ">1000m",
           "WindWave": "1.5-2.0m",
           "Riskrating": "2 4 1 1",
-          "WindSpeed": 16.2,
-          "WindSpeedAvg": "12.2",
+          "WindSpeed": 16.4,
+          "WindSpeedAvg": "12.3",
           "Time": "27日08时-14时",
           "WindDirect": "西到西北风"
         },
         {
           "wd_en": "PPW",
           "Vis": ">1000m",
-          "WindWave": "0.5-1.0m",
-          "Riskrating": "4 4 4 4",
-          "WindSpeed": 6.7,
-          "WindSpeedAvg": "5.0",
+          "WindWave": "1.0-1.5m",
+          "Riskrating": "2 4 2 2",
+          "WindSpeed": 14.0,
+          "WindSpeedAvg": "10.5",
           "Time": "27日14时-20时",
           "WindDirect": "偏西风"
         },
         {
           "wd_en": "PSW",
           "Vis": ">1000m",
-          "WindWave": "0.5-1.0m",
-          "Riskrating": "4 4 4 4",
-          "WindSpeed": 7.2,
-          "WindSpeedAvg": "5.4",
+          "WindWave": "1.0-1.5m",
+          "Riskrating": "3 4 2 2",
+          "WindSpeed": 11.4,
+          "WindSpeedAvg": "8.6",
           "Time": "27日20时-28日02时",
           "WindDirect": "西南风"
         },
@@ -971,8 +971,8 @@
           "Vis": ">1000m",
           "WindWave": "0.5-1.0m",
           "Riskrating": "4 4 4 4",
-          "WindSpeed": 6.7,
-          "WindSpeedAvg": "5.0",
+          "WindSpeed": 8.7,
+          "WindSpeedAvg": "6.5",
           "Time": "28日02时-08时",
           "WindDirect": "西南风"
         },
@@ -998,9 +998,9 @@
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天阴有阵雨。明天阴有时有小雨，上午起阴到多云局部小雨，夜里起多云。后天阴转多云。27日、28日晴到多云。<br><br>",
-      "Time": "2026122407",
-      "PreciseForecastTime": "2026年12月24日07时"
+      "Text": "天气预报：今天阴天，中午起有时有小雨。明天阴有时有小雨，上午起阴到多云局部小雨，夜里起多云。后天多云转晴。27日、28日晴到多云。<br><br>",
+      "Time": "2026122416",
+      "PreciseForecastTime": "2026年12月24日16时"
     }
   }
 }
