@@ -26,7 +26,7 @@
   const NAV_ITEMS = [
     { id: 'home',    zh: '概览',     href: '/',         tag: 'HOME', desc: '舟山船舶代理笔记 · 工作台首页' },
     { id: 'weather', zh: '锚地天气', href: '/weather/', tag: '01',   desc: '条帚门 / 虾峙门外 / 马峙 / 秀山东 MIO 供油指数' },
-    { id: 'kaobo',   zh: '靠泊窗口', href: '/kaobo/',   tag: '02',   desc: '10 大码头靠泊与到线时间 · 2026 定海潮汐' },
+    { id: 'kaobo',   zh: '靠泊窗口', href: '/kaobo/',   tag: '02',   desc: '10 大码头靠泊与到线时间 · 2026–2027 定海潮汐' },
     { id: 'guanmen', zh: '灌门航窗', href: '/guanmen/', tag: '03',   desc: '马岙航道 C1 站缓流 + 航海曙暮光通航表' },
     { id: 'tide',    zh: '浅滩航道', href: '/tide/',    tag: '04',   desc: '河泥漕船舶过浅滩 / 过航槽 UKC 判断' },
     { id: 'dues',       zh: '吨税计算',   href: '/dues/',       tag: '05',   desc: '77 国优惠税率 · 30日/90日/1年船舶吨税' },

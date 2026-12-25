@@ -1,980 +1,1796 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>宁波舟山港核心港区舟山港域大型船舶靠泊时间窗口</title>
-<meta name="description" content="基于2026定海潮汐和码头规则计算大型船舶靠泊时间与报告线时间。">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="alternate" type="application/json" title="zhoushan-berth-window skill manifest" href="skill-manifest.json">
-<script>try{const theme=localStorage.getItem("kaobo-theme");if(theme==="light"||theme==="dark")document.documentElement.dataset.theme=theme}catch{}</script>
-<style>
-:root {
-  color-scheme: light;
-  --background: #f5f5f7;
-  --foreground: #1d1d1f;
-  --surface: #ffffff;
-  --surface-strong: #f2f2f7;
-  --material: rgba(255, 255, 255, 0.72);
-  --material-strong: rgba(255, 255, 255, 0.9);
-  --border: rgba(60, 60, 67, 0.18);
-  --muted: #6e6e73;
-  --muted-strong: #3a3a3c;
-  --teal: #00796b;
-  --teal-soft: #d8f1ed;
-  --amber: #b15c00;
-  --amber-soft: #fff0d6;
-  --blue: #007aff;
-  --blue-soft: #e5f0ff;
-  --danger: #b91c1c;
-  --shadow: 0 1.5rem 4.5rem rgba(0, 0, 0, 0.08);
-  --shadow-soft: 0 0.45rem 1.4rem rgba(0, 0, 0, 0.07);
-  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.72);
-  --page-max: 220rem;
-  --page-pad: clamp(0.75rem, 1.4vw, 2rem);
-  --gap-xs: clamp(0.25rem, 0.25vw, 0.45rem);
-  --gap-sm: clamp(0.45rem, 0.45vw, 0.85rem);
-  --gap-md: clamp(0.75rem, 0.8vw, 1.35rem);
-  --gap-lg: clamp(1rem, 1.2vw, 2rem);
-  --panel-pad: clamp(0.85rem, 0.9vw, 1.5rem);
-  --radius: 0.5rem;
-  --control-size: clamp(2.4rem, 2.1vw, 3rem);
-  --dock-min-block: clamp(3.6rem, 3.2vw, 5rem);
-  --curve-height: clamp(5.25rem, 7vh, 9rem);
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --background: #0f1115;
-  --foreground: #f5f5f7;
-  --surface: #1c1c1e;
-  --surface-strong: #2c2c2e;
-  --material: rgba(28, 28, 30, 0.72);
-  --material-strong: rgba(28, 28, 30, 0.9);
-  --border: rgba(235, 235, 245, 0.16);
-  --muted: #a1a1a6;
-  --muted-strong: #d1d1d6;
-  --teal: #64d2c0;
-  --teal-soft: rgba(100, 210, 192, 0.18);
-  --amber: #ffd166;
-  --amber-soft: rgba(255, 209, 102, 0.16);
-  --blue: #64a9ff;
-  --blue-soft: rgba(100, 169, 255, 0.18);
-  --danger: #fca5a5;
-  --shadow: 0 1.5rem 4.5rem rgba(0, 0, 0, 0.36);
-  --shadow-soft: 0 0.45rem 1.4rem rgba(0, 0, 0, 0.28);
-  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    color-scheme: dark;
-    --background: #0f1115;
-    --foreground: #f5f5f7;
-    --surface: #1c1c1e;
-    --surface-strong: #2c2c2e;
-    --material: rgba(28, 28, 30, 0.72);
-    --material-strong: rgba(28, 28, 30, 0.9);
-    --border: rgba(235, 235, 245, 0.16);
-    --muted: #a1a1a6;
-    --muted-strong: #d1d1d6;
-    --teal: #64d2c0;
-    --teal-soft: rgba(100, 210, 192, 0.18);
-    --amber: #ffd166;
-    --amber-soft: rgba(255, 209, 102, 0.16);
-    --blue: #64a9ff;
-    --blue-soft: rgba(100, 169, 255, 0.18);
-    --danger: #fca5a5;
-    --shadow: 0 1.5rem 4.5rem rgba(0, 0, 0, 0.36);
-    --shadow-soft: 0 0.45rem 1.4rem rgba(0, 0, 0, 0.28);
-    --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  }
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  background: var(--background);
-}
-
-body {
-  margin: 0;
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--teal-soft) 34%, transparent), transparent 36rem),
-    radial-gradient(circle at right top, color-mix(in srgb, var(--amber-soft) 42%, transparent), transparent 34rem),
-    linear-gradient(180deg, color-mix(in srgb, var(--surface) 30%, transparent), transparent 24rem),
-    var(--background);
-  color: var(--foreground);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
-  font-optical-sizing: auto;
-  font-size: clamp(0.9rem, 0.82rem + 0.18vw, 1.05rem);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-button,
-select {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-  transition:
-    transform 140ms ease,
-    background-color 160ms ease,
-    border-color 160ms ease,
-    box-shadow 160ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-button:active,
-a:active {
-  transform: scale(0.985);
-}
-
-button:focus-visible,
-a:focus-visible,
-select:focus-visible {
-  outline: 0.18rem solid color-mix(in srgb, var(--blue) 54%, transparent);
-  outline-offset: 0.15rem;
-}
-
-.page-shell {
-  width: 100%;
-  max-width: min(96vw, var(--page-max));
-  min-height: 100vh;
-  margin: 0 auto;
-  padding: var(--page-pad);
-}
-
-.topbar {
-  position: sticky;
-  top: var(--page-pad);
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gap-lg);
-  padding: clamp(0.9rem, 1vw, 1.5rem) clamp(1rem, 1.2vw, 1.8rem);
-  background: var(--material);
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 0.35rem);
-  box-shadow: var(--shadow), var(--inner-highlight);
-  backdrop-filter: blur(1.6rem) saturate(180%);
-  -webkit-backdrop-filter: blur(1.6rem) saturate(180%);
-}
-
-.topbar:hover {
-  background: var(--material-strong);
-}
-
-.date-controls select,
-.today-button,
-.icon-button,
-.theme-toggle {
-  box-shadow: var(--inner-highlight), var(--shadow-soft);
-}
-
-.date-controls select,
-.today-button,
-.icon-button,
-.theme-toggle {
-  border: 1px solid var(--border);
-}
-
-.eyebrow {
-  margin: 0 0 var(--gap-xs);
-  color: var(--teal);
-  font-size: clamp(0.72rem, 0.68rem + 0.12vw, 0.88rem);
-  font-weight: 500;
-}
-
-h1,
-h2 {
-  margin: 0;
-  font-weight: 500;
-  letter-spacing: 0;
-}
-
-h1 {
-  font-size: clamp(1.35rem, 0.98rem + 0.95vw, 2.6rem);
-  max-width: clamp(36rem, 48vw, 92rem);
-  line-height: 1.28;
-}
-
-h2 {
-  font-size: clamp(1.05rem, 0.92rem + 0.34vw, 1.5rem);
-}
-
-.date-controls {
-  display: flex;
-  align-items: center;
-  gap: var(--gap-sm);
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.date-controls select {
-  min-height: var(--control-size);
-  padding: 0 clamp(1.9rem, 2vw, 2.6rem) 0 clamp(0.7rem, 0.8vw, 1rem);
-  background: var(--material-strong);
-  color: var(--foreground);
-  border-radius: 999px;
-  appearance: none;
-}
-
-.today-button {
-  min-height: var(--control-size);
-  padding: 0 clamp(0.8rem, 0.8vw, 1.2rem);
-  background: var(--material-strong);
-  border-radius: 999px;
-  color: var(--teal);
-  font-weight: 500;
-}
-
-.icon-button {
-  inline-size: var(--control-size);
-  block-size: var(--control-size);
-  background: var(--material-strong);
-  color: var(--foreground);
-  border-radius: 50%;
-  font-size: clamp(1.25rem, 1rem + 0.65vw, 1.9rem);
-  line-height: 1;
-}
-
-.theme-toggle {
-  min-height: var(--control-size);
-  min-width: clamp(5.4rem, 5vw, 6.6rem);
-  display: inline-grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.125rem;
-  padding: 0.15rem;
-  background: var(--material-strong);
-  color: var(--foreground);
-  border-radius: 999px;
-}
-
-.theme-toggle span {
-  display: grid;
-  place-items: center;
-  padding: 0 clamp(0.4rem, 0.45vw, 0.65rem);
-  border-radius: calc(var(--radius) - 0.15rem);
-  color: var(--muted);
-  font-size: clamp(0.72rem, 0.68rem + 0.12vw, 0.88rem);
-  line-height: 1;
-}
-
-.theme-toggle span.active {
-  background: var(--teal);
-  color: var(--surface);
-  box-shadow: var(--inner-highlight);
-}
-
-.dock-strip {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--gap-sm);
-  margin: var(--gap-md) 0;
-}
-
-.dock-tab {
-  min-height: var(--dock-min-block);
-  display: grid;
-  align-content: center;
-  gap: var(--gap-xs);
-  padding: clamp(0.55rem, 0.62vw, 0.9rem) clamp(0.65rem, 0.8vw, 1.1rem);
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 0.2rem);
-  background: var(--material);
-  color: var(--foreground);
-  text-align: left;
-  box-shadow: var(--inner-highlight), var(--shadow-soft);
-  backdrop-filter: blur(1.2rem) saturate(160%);
-  -webkit-backdrop-filter: blur(1.2rem) saturate(160%);
-}
-
-.dock-tab span {
-  font-weight: 500;
-}
-
-.dock-tab small {
-  color: var(--muted);
-  font-size: clamp(0.72rem, 0.68rem + 0.12vw, 0.88rem);
-}
-
-.dock-tab.active {
-  border-color: var(--teal);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--teal-soft) 82%, var(--surface)), var(--material-strong));
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--teal) 26%, transparent),
-    var(--shadow-soft),
-    var(--inner-highlight);
-}
-
-.skill-install-panel {
-  display: grid;
-  grid-template-columns: minmax(16rem, 0.9fr) minmax(20rem, 1.2fr) auto;
-  align-items: center;
-  gap: var(--gap-md);
-  margin: var(--gap-md) 0;
-  padding: var(--panel-pad);
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 0.35rem);
-  background: var(--material);
-  box-shadow: var(--shadow), var(--inner-highlight);
-  backdrop-filter: blur(1.4rem) saturate(170%);
-  -webkit-backdrop-filter: blur(1.4rem) saturate(170%);
-}
-
-.install-command {
-  min-width: 0;
-  padding: clamp(0.55rem, 0.55vw, 0.85rem) clamp(0.6rem, 0.65vw, 0.95rem);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--surface-strong) 84%, transparent);
-  color: var(--muted-strong);
-  font-family: var(--font-geist-mono, "SFMono-Regular"), "SFMono-Regular", Consolas, monospace;
-  font-size: clamp(0.72rem, 0.68rem + 0.12vw, 0.88rem);
-  line-height: 1.45;
-  overflow-x: auto;
-  white-space: nowrap;
-}
-
-.skill-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--gap-sm);
-  flex-wrap: wrap;
-}
-
-.install-button,
-.install-link {
-  min-height: clamp(2.3rem, 2vw, 2.8rem);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 clamp(0.75rem, 0.75vw, 1.1rem);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  font-size: clamp(0.78rem, 0.74rem + 0.12vw, 0.95rem);
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.install-button {
-  border-color: var(--teal);
-  background: var(--teal);
-  color: var(--surface);
-  box-shadow: var(--shadow-soft), var(--inner-highlight);
-}
-
-.install-link {
-  background: var(--material-strong);
-  color: var(--teal);
-  box-shadow: var(--inner-highlight);
-}
-
-.content-grid {
-  display: grid;
-  grid-template-columns: minmax(17rem, clamp(22rem, 24vw, 36rem)) minmax(0, 1fr);
-  gap: var(--gap-md);
-  align-items: start;
-}
-
-.side-panel,
-.tide-panel,
-.windows-panel {
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 0.35rem);
-  background: var(--material);
-  box-shadow: var(--shadow), var(--inner-highlight);
-  backdrop-filter: blur(1.4rem) saturate(170%);
-  -webkit-backdrop-filter: blur(1.4rem) saturate(170%);
-}
-
-.side-panel {
-  padding: var(--panel-pad);
-}
-
-.dock-title {
-  padding-bottom: var(--gap-md);
-  border-bottom: 1px solid var(--border);
-}
-
-.dock-title span {
-  display: inline-block;
-  margin-top: var(--gap-xs);
-  color: var(--muted);
-  font-size: clamp(0.78rem, 0.74rem + 0.12vw, 0.95rem);
-}
-
-.rule-list {
-  display: grid;
-  gap: var(--gap-sm);
-  margin-top: var(--gap-md);
-}
-
-.rule-row {
-  display: grid;
-  gap: var(--gap-xs);
-  padding: clamp(0.65rem, 0.7vw, 1rem);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
-}
-
-.rule-row strong {
-  font-weight: 500;
-}
-
-.rule-row span,
-.rule-row small,
-.notice,
-.window-meta {
-  color: var(--muted);
-  font-size: clamp(0.72rem, 0.68rem + 0.12vw, 0.88rem);
-}
-
-.notice {
-  margin: var(--gap-md) 0 0;
-  padding: clamp(0.65rem, 0.75vw, 1rem) clamp(0.75rem, 0.85vw, 1.15rem);
-  border-left: 3px solid var(--amber);
-  background: color-mix(in srgb, var(--amber-soft) 86%, var(--material-strong));
-  border-radius: 0 var(--radius) var(--radius) 0;
-}
-
-.main-panel {
-  display: grid;
-  gap: var(--gap-sm);
-}
-
-.tide-panel,
-.windows-panel {
-  padding: var(--panel-pad);
-}
-
-.section-heading {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: var(--gap-sm);
-  margin-bottom: var(--gap-sm);
-}
-
-.legend,
-.count-pill {
-  display: flex;
-  align-items: center;
-  gap: var(--gap-sm);
-  color: var(--muted);
-  font-size: clamp(0.72rem, 0.68rem + 0.12vw, 0.88rem);
-  white-space: nowrap;
-}
-
-.legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--gap-xs);
-}
-
-.legend-dot {
-  width: clamp(0.5rem, 0.45vw, 0.7rem);
-  height: clamp(0.5rem, 0.45vw, 0.7rem);
-  border-radius: 50%;
-  display: inline-block;
-}
-
-.legend-dot.high,
-.mark-pill.high,
-.curve-point.high {
-  background: var(--amber);
-  color: var(--amber);
-}
-
-.legend-dot.low,
-.mark-pill.low,
-.curve-point.low {
-  background: var(--blue);
-  color: var(--blue);
-}
-
-.curve-wrap {
-  position: relative;
-  min-height: calc(var(--curve-height) + clamp(3.25rem, 4vh, 5rem));
-  padding-top: var(--gap-sm);
-}
-
-.curve-wrap svg {
-  width: 100%;
-  height: var(--curve-height);
-  overflow: visible;
-}
-
-.axis-line {
-  stroke: var(--border);
-  stroke-width: 0.7;
-}
-
-.tide-path {
-  fill: none;
-  stroke: var(--teal);
-  stroke-width: 1.35;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.9;
-  vector-effect: non-scaling-stroke;
-}
-
-.curve-point {
-  stroke: var(--surface);
-  stroke-width: 0.7;
-  opacity: 0.92;
-  vector-effect: non-scaling-stroke;
-}
-
-.tide-marks {
-  position: absolute;
-  inset: 0 0 auto;
-  height: calc(var(--curve-height) + 2.75rem);
-  pointer-events: none;
-}
-
-.tide-mark {
-  position: absolute;
-  top: calc(var(--curve-height) + 0.25rem);
-  display: grid;
-  gap: var(--gap-xs);
-  justify-items: center;
-  transform: translateX(-50%);
-  min-width: clamp(4rem, 5vw, 6.5rem);
-  color: var(--foreground);
-}
-
-.mark-pill {
-  padding: 0.125rem 0.4rem;
-  border-radius: 999px;
-  color: var(--surface);
-  font-size: clamp(0.66rem, 0.62rem + 0.1vw, 0.8rem);
-}
-
-.tide-mark strong {
-  font-size: clamp(0.9rem, 0.8rem + 0.25vw, 1.15rem);
-  font-weight: 500;
-}
-
-.tide-mark small {
-  color: var(--muted);
-  font-size: clamp(0.66rem, 0.62rem + 0.1vw, 0.8rem);
-}
-
-.time-axis {
-  display: flex;
-  justify-content: space-between;
-  color: var(--muted);
-  font-size: clamp(0.66rem, 0.62rem + 0.1vw, 0.8rem);
-  border-top: 1px solid var(--border);
-  padding-top: var(--gap-sm);
-}
-
-.count-pill {
-  padding: 0.4rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-strong) 86%, transparent);
-}
-
-.window-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(18rem, 18vw, 30rem)), 1fr));
-  gap: var(--gap-sm);
-}
-
-.window-card {
-  display: grid;
-  gap: var(--gap-sm);
-  padding: clamp(0.72rem, 0.7vw, 1rem);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  box-shadow: var(--inner-highlight);
-}
-
-.window-card.next {
-  border-color: var(--teal);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--teal-soft) 80%, var(--surface)), color-mix(in srgb, var(--surface) 90%, transparent));
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--teal) 22%, transparent),
-    var(--shadow-soft),
-    var(--inner-highlight);
-}
-
-.window-topline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gap-sm);
-}
-
-.window-label {
-  font-weight: 500;
-}
-
-.next-badge {
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  background: var(--teal);
-  color: var(--surface);
-  font-size: clamp(0.72rem, 0.68rem + 0.12vw, 0.88rem);
-  white-space: nowrap;
-}
-
-.window-times {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap-sm);
-}
-
-.window-times div {
-  min-height: clamp(3.25rem, 4.2vh, 5rem);
-  display: grid;
-  align-content: center;
-  gap: var(--gap-xs);
-  padding: clamp(0.5rem, 0.55vw, 0.75rem);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
-}
-
-.window-times span {
-  color: var(--muted);
-  font-size: clamp(0.72rem, 0.68rem + 0.12vw, 0.88rem);
-}
-
-.window-times strong {
-  font-size: clamp(1.05rem, 0.92rem + 0.35vw, 1.55rem);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-.window-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap-xs);
-}
-
-.window-meta span {
-  padding: 0.25rem 0.55rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
-}
-
-.tide-note-panel {
-  margin-top: var(--gap-md);
-  padding: clamp(0.75rem, 0.85vw, 1.2rem) clamp(0.85rem, 0.95vw, 1.35rem);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--amber);
-  border-radius: 0 var(--radius) var(--radius) 0;
-  background: color-mix(in srgb, var(--amber-soft) 86%, var(--material-strong));
-  color: var(--muted-strong);
-  font-size: clamp(0.78rem, 0.74rem + 0.12vw, 0.95rem);
-  line-height: 1.65;
-}
-
-.tide-note-panel p {
-  margin: 0;
-}
-
-.contact-card {
-  position: fixed;
-  right: var(--page-pad);
-  bottom: var(--page-pad);
-  z-index: 20;
-  display: grid;
-  gap: var(--gap-xs);
-  padding: clamp(0.6rem, 0.65vw, 0.9rem) clamp(0.7rem, 0.75vw, 1rem);
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 0.35rem);
-  background: var(--material);
-  box-shadow: var(--shadow), var(--inner-highlight);
-  color: var(--muted-strong);
-  font-size: clamp(0.72rem, 0.68rem + 0.12vw, 0.88rem);
-  line-height: 1.35;
-  backdrop-filter: blur(1.2rem) saturate(170%);
-  -webkit-backdrop-filter: blur(1.2rem) saturate(170%);
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .topbar,
-  .dock-tab,
-  .skill-install-panel,
-  .side-panel,
-  .tide-panel,
-  .windows-panel,
-  .contact-card {
-    background: var(--surface);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-}
-
-@media (prefers-contrast: more) {
-  :root {
-    --border: rgba(60, 60, 67, 0.44);
-  }
-
-  :root[data-theme="dark"] {
-    --border: rgba(235, 235, 245, 0.34);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
-
-  button:active,
-  a:active {
-    transform: none;
-  }
-}
-
-@media (min-width: 120rem) {
-  .window-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 72rem) {
-  .dock-strip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .skill-install-panel {
-    grid-template-columns: 1fr;
-    align-items: stretch;
-  }
-
-  .skill-actions {
-    justify-content: flex-start;
-  }
-
-  .content-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 42rem) {
-  .page-shell {
-    max-width: 100%;
-    padding: clamp(0.6rem, 3vw, 1rem);
-  }
-
-  .topbar {
-    align-items: stretch;
-    flex-direction: column;
-    padding: clamp(0.85rem, 3vw, 1.1rem);
-  }
-
-  .date-controls {
-    justify-content: start;
-  }
-
-  .date-controls select {
-    flex: 1;
-    min-width: 5.75rem;
-  }
-
-  .dock-strip {
-    display: flex;
-    overflow-x: auto;
-    padding-bottom: 0.125rem;
-  }
-
-  .dock-tab {
-    min-width: clamp(9rem, 44vw, 11rem);
-  }
-
-  .install-command {
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
-
-  .skill-actions {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-
-  .section-heading {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .curve-wrap {
-    min-height: auto;
-  }
-
-  .tide-marks {
-    position: static;
-    height: auto;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--gap-sm);
-    margin-top: var(--gap-sm);
-  }
-
-  .tide-mark {
-    position: static;
-    transform: none;
-    min-width: 0;
-    justify-items: start;
-    padding: var(--gap-sm);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface-strong);
-  }
-
-  .window-times {
-    grid-template-columns: 1fr;
-  }
-
-  .contact-card {
-    position: static;
-    width: fit-content;
-    margin: var(--gap-md) 0 0 auto;
-  }
-}
-</style>
-<link rel="stylesheet" href="/assets/tool-polish.css?v=20261123-kaobo" />
-<script src="/assets/tool-navigation.js?v=20261122-unified" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>大型船舶靠泊时间窗口 · 2026–2027 定海潮汐 | 舟山船舶代理笔记</title>
+  <meta name="description" content="基于 2026–2027 年定海站潮汐表与宁波舟山港核心港区舟山港域 10 大码头靠泊规则，计算大型船舶靠泊时间窗口与 L1/L2 报告线到线时间。">
+  <meta name="theme-color" content="#F5F2EA">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/json" title="zhoushan-berth-window skill manifest" href="skill-manifest.json">
+  <script>
+    try {
+      const t = localStorage.getItem('zs-theme') || localStorage.getItem('kaobo-theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/assets/tool-polish.css?v=20261225-kaobo">
+  <script src="/assets/tool-navigation.js?v=20261225-kaobo" defer></script>
+  <script src="tide-data.js?v=20261225"></script>
+  <style>
+    /* ========================================================================
+       /kaobo/ — Large Vessel Berth Window Workbench (2026–2027 Dinghai Tide)
+       Built natively on zsagent01.com tokens.css (Chart Paper + Night Watch)
+       ======================================================================== */
+
+    .kaobo-shell {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 28px var(--gutter) 44px;
+    }
+
+    /* 1. Editorial Page Header + Date Control Strip */
+    .kaobo-hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px 28px;
+      flex-wrap: wrap;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 22px;
+    }
+
+    .kaobo-hero__copy {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .kaobo-hero__eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent-primary);
+      letter-spacing: 0.02em;
+    }
+
+    .kaobo-hero__tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-primary-soft);
+      border: 1px solid var(--accent-primary-border);
+      color: var(--accent-primary);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .kaobo-hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(25px, 2.7vw, 34px);
+      font-weight: 700;
+      line-height: 1.22;
+      color: var(--ink-primary);
+    }
+
+    .kaobo-hero__sub {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+
+    .kaobo-hero__sub .sep {
+      color: var(--border-strong);
+    }
+
+    /* Controls Cluster */
+    .kaobo-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .year-switch {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      gap: 2px;
+    }
+
+    .year-btn {
+      height: 34px;
+      padding: 0 13px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
+    }
+
+    .year-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .year-btn.is-active {
+      background: var(--bg-surface);
+      color: var(--accent-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .date-stepper {
+      display: inline-flex;
+      align-items: center;
+      height: 42px;
+      padding: 3px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      box-shadow: var(--shadow-xs);
+      gap: 2px;
+    }
+
+    .step-btn {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 18px;
+      line-height: 1;
+      transition: background-color var(--t-fast), color var(--t-fast);
+    }
+
+    .step-btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .step-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .date-input {
+      height: 34px;
+      border: 0;
+      background: transparent;
+      padding: 0 8px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .date-input:focus {
+      outline: none;
+    }
+
+    .today-btn {
+      height: 42px;
+      padding: 0 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent-primary-border);
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+    }
+
+    .today-btn:hover {
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      border-color: var(--accent-primary);
+    }
+
+    /* 2. 10-Terminal Selector Grid */
+    .dock-section {
+      margin-bottom: 22px;
+    }
+
+    .dock-section__bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .dock-section__label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .dock-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .dock-tab {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      min-height: 64px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      text-align: left;
+      box-shadow: var(--shadow-xs);
+      transition: border-color var(--t-fast), background-color var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
+    }
+
+    .dock-tab:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dock-tab__name {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.3;
+    }
+
+    .dock-tab__dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity var(--t-fast), transform var(--t-fast);
+      flex-shrink: 0;
+    }
+
+    .dock-tab__meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.3;
+    }
+
+    .dock-tab.is-active {
+      border-color: var(--accent-primary);
+      background: linear-gradient(180deg, var(--accent-primary-soft), var(--bg-surface));
+      box-shadow: 0 0 0 1px var(--accent-primary-border), var(--shadow-sm);
+    }
+
+    .dock-tab.is-active .dock-tab__name {
+      color: var(--accent-primary);
+    }
+
+    .dock-tab.is-active .dock-tab__dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .dock-tab.is-active .dock-tab__meta {
+      color: var(--ink-secondary);
+    }
+
+    /* 3. Main Two-Column Workbench */
+    .workbench {
+      display: grid;
+      grid-template-columns: 312px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+      padding: 22px;
+    }
+
+    /* Sidebar: Terminal Rules */
+    .side-panel {
+      position: sticky;
+      top: calc(var(--header-height) + 18px);
+    }
+
+    .dock-header {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-kicker {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent-primary);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .dock-header h2 {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.28;
+      margin-bottom: 10px;
+    }
+
+    .dock-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .chip--mono {
+      font-family: var(--font-mono);
+    }
+
+    .chip--teal {
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      border: 1px solid var(--accent-primary-border);
+      font-weight: 600;
+    }
+
+    .chip--amber {
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+      font-weight: 600;
+    }
+
+    .chip--twilight {
+      background: var(--accent-twilight-soft);
+      color: var(--accent-twilight);
+      font-weight: 600;
+    }
+
+    .rule-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .rule-item {
+      display: grid;
+      gap: 5px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .rule-item__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rule-item__name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .rule-item__pilot {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .rule-item__formula {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .rule-item__cond {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--accent-amber);
+      font-weight: 500;
+    }
+
+    .dock-notice {
+      margin-top: 16px;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--accent-amber-soft);
+      border: 1px solid rgba(196, 130, 36, 0.24);
+      border-left: 3px solid var(--accent-amber);
+      font-size: 12.8px;
+      line-height: 1.6;
+      color: var(--ink-primary);
+    }
+
+    .dock-notice strong {
+      display: block;
+      font-size: 12px;
+      color: var(--accent-amber);
+      margin-bottom: 3px;
+    }
+
+    /* Main Column Stack */
+    .main-stack {
+      display: grid;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .panel-head h2 {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .date-context {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background: var(--bg-elevated);
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+    }
+
+    .action-btn:hover {
+      border-color: var(--accent-primary-border);
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary);
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    /* Berth Window Cards */
+    .window-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .window-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      transition: border-color var(--t-fast), box-shadow var(--t-fast), background-color var(--t-fast);
+    }
+
+    .window-card:hover {
+      border-color: var(--border-default);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .window-card.is-next {
+      background: linear-gradient(180deg, var(--accent-primary-soft) 0%, var(--bg-surface) 64%);
+      border: 1.5px solid var(--accent-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .window-card.is-past {
+      opacity: 0.72;
+    }
+
+    .window-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .window-card__label {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.3;
+    }
+
+    .window-card__badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .next-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .card-copy-btn {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink-muted);
+      transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+    }
+
+    .card-copy-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border-default);
+      color: var(--accent-primary);
+    }
+
+    .window-times {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .time-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      min-width: 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .time-box--primary {
+      border-color: var(--accent-primary-border);
+      background: var(--bg-surface);
+    }
+
+    .time-box__label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .time-box__value {
+      font-family: var(--font-mono);
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      word-break: keep-all;
+      overflow-wrap: normal;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .time-box--primary .time-box__value {
+      color: var(--accent-primary);
+    }
+
+    .day-tag {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      vertical-align: middle;
+      letter-spacing: 0;
+    }
+
+    .window-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .meta-pill--warn {
+      background: var(--accent-amber-soft);
+      border-color: rgba(196, 130, 36, 0.24);
+      color: var(--accent-amber);
+      font-weight: 500;
+    }
+
+    /* 4. Tide Curve Panel */
+    .tide-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .legend-dot--high { background: var(--accent-amber); }
+    .legend-dot--low { background: var(--accent-twilight); }
+
+    .tide-chart-box {
+      padding: 14px 12px 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tide-svg {
+      display: block;
+      width: 100%;
+      height: 188px;
+    }
+
+    .tide-grid-line {
+      stroke: var(--border-subtle);
+      stroke-width: 1;
+      stroke-dasharray: 3 4;
+    }
+
+    .tide-axis-base {
+      stroke: var(--border-default);
+      stroke-width: 1;
+    }
+
+    .tide-axis-label {
+      fill: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .tide-curve-line {
+      fill: none;
+      stroke: var(--accent-primary);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tide-now-line {
+      stroke: var(--accent-editorial);
+      stroke-width: 1.4;
+      stroke-dasharray: 4 3;
+    }
+
+    .tide-now-label {
+      fill: var(--accent-editorial);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .tide-point-high {
+      fill: var(--accent-amber);
+      stroke: var(--bg-surface);
+      stroke-width: 2.5;
+    }
+
+    .tide-point-low {
+      fill: var(--accent-twilight);
+      stroke: var(--bg-surface);
+      stroke-width: 2.5;
+    }
+
+    .tide-val-label {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      fill: var(--ink-primary);
+    }
+
+    .tide-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .tide-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tide-card__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tide-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .tide-badge--high {
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+    }
+
+    .tide-badge--low {
+      background: var(--accent-twilight-soft);
+      color: var(--accent-twilight);
+    }
+
+    .tide-card__seq {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .tide-card__time {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .tide-card__height {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    /* 5. Bottom Info Row (Tide Note + Agent Skill) */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 20px;
+      margin-top: 22px;
+    }
+
+    .note-card {
+      padding: 20px 22px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-xs);
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+
+    .note-card h3 {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .note-card p {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+    }
+
+    .note-card__meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding-top: 6px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .skill-card {
+      padding: 20px 22px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-xs);
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .skill-card__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .skill-card h3 {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .skill-cmd {
+      display: block;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .skill-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .skill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background: var(--bg-elevated);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+    }
+
+    .skill-btn:hover {
+      border-color: var(--accent-primary-border);
+      color: var(--accent-primary);
+    }
+
+    .skill-btn--primary {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #FFFFFF;
+    }
+
+    .skill-btn--primary:hover {
+      background: var(--accent-primary-hover);
+      border-color: var(--accent-primary-hover);
+      color: #FFFFFF;
+    }
+
+    .empty-state {
+      padding: 28px 20px;
+      text-align: center;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border-default);
+      color: var(--ink-secondary);
+      display: grid;
+      gap: 12px;
+      justify-items: center;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1040px) {
+      .dock-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .workbench {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .side-panel {
+        position: static;
+      }
+      .bottom-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .kaobo-shell {
+        padding-top: 20px;
+      }
+      .dock-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .dock-tab {
+        min-height: 58px;
+        padding: 10px 12px;
+      }
+      .window-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .panel {
+        padding: 16px;
+      }
+      .window-card {
+        padding: 15px 16px;
+      }
+      .time-box__value {
+        font-size: 18px;
+      }
+      .tide-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kaobo-controls {
+        width: 100%;
+      }
+      .date-stepper {
+        flex: 1;
+        justify-content: space-between;
+      }
+    }
+  </style>
 </head>
 <body>
-<main class="page-shell">
-  <header class="topbar">
-    <div><p class="eyebrow">2026 定海潮汐参照</p><h1>宁波舟山港核心港区舟山港域大型船舶靠泊时间窗口</h1></div>
-    <div class="date-controls">
-      <button class="icon-button" id="prev" aria-label="前一天">‹</button>
-      <select id="month" aria-label="月份"></select>
-      <select id="day" aria-label="日期"></select>
-      <button class="icon-button" id="next" aria-label="后一天">›</button>
-      <button class="today-button" id="today">今天</button>
-      <button class="today-button" id="history" type="button" hidden>查 2026 年历史</button>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换 Light 和 Dark 主题" title="切换 Light / Dark"><span data-theme-option="light">Light</span><span data-theme-option="dark">Dark</span></button>
+  <main class="kaobo-shell">
+    <!-- 1. Editorial Header + Unified 2026–2027 Date Controls -->
+    <header class="kaobo-hero">
+      <div class="kaobo-hero__copy">
+        <div class="kaobo-hero__eyebrow">
+          <span>02 · 舟山港域大型船舶靠泊窗口</span>
+          <span class="kaobo-hero__tag">2026–2027 定海潮汐</span>
+        </div>
+        <h1>宁波舟山港舟山港域靠泊时间窗口</h1>
+        <p class="kaobo-hero__sub">
+          <span>定海站 30°00'N, 122°04'E</span>
+          <span class="sep">·</span>
+          <span>北京时间 UTC+8</span>
+          <span class="sep">·</span>
+          <span>基准面：平均海面下 226 cm</span>
+        </p>
+      </div>
+
+      <div class="kaobo-controls" aria-label="年份与日期选择">
+        <div class="year-switch" role="group" aria-label="潮汐年份">
+          <button type="button" class="year-btn" data-year="2026">2026年</button>
+          <button type="button" class="year-btn" data-year="2027">2027年</button>
+        </div>
+
+        <div class="date-stepper">
+          <button type="button" class="step-btn" id="prev-day" aria-label="前一天" title="前一天">‹</button>
+          <input type="date" class="date-input" id="date-picker" min="2026-01-01" max="2027-12-31" aria-label="选择日期">
+          <button type="button" class="step-btn" id="next-day" aria-label="后一天" title="后一天">›</button>
+        </div>
+
+        <button type="button" class="today-btn" id="today-btn">今天</button>
+      </div>
+    </header>
+
+    <!-- 2. 10 Terminals Selector -->
+    <section class="dock-section" aria-label="选择码头">
+      <div class="dock-section__bar">
+        <span class="dock-section__label">选择作业码头（10 座大型泊位）</span>
+      </div>
+      <div class="dock-strip" id="docks"></div>
+    </section>
+
+    <!-- 3. Comfortable Two-Column Workbench -->
+    <div class="workbench">
+      <aside class="panel side-panel" id="side" aria-label="当前码头靠泊规则"></aside>
+
+      <div class="main-stack">
+        <section class="panel" id="windows" aria-label="合适靠泊时间窗口"></section>
+        <section class="panel" id="tide" aria-label="定海站当日潮汐曲线"></section>
+      </div>
     </div>
-  </header>
-  <section class="dock-strip" id="docks" aria-label="码头选择"></section>
-  <section class="skill-install-panel" aria-label="靠泊窗口 Skill 安装">
-    <div><p class="eyebrow">Agent Skill</p><h2>一键安装靠泊窗口 Skill</h2></div>
-    <code class="install-command">curl -fsSL https://www.zsagent01.com/kaobo/install-zhoushan-berth-window.sh | bash</code>
-    <div class="skill-actions">
-      <button class="install-button" id="install-copy" type="button">复制安装命令</button>
-      <a class="install-link" href="zhoushan-berth-window.zip" download>下载 Skill 包</a>
-      <a class="install-link" href="skill-manifest.json">Manifest</a>
-    </div>
-  </section>
-  <div class="content-grid">
-    <aside class="side-panel" id="side"></aside>
-    <div class="main-panel">
-      <section class="windows-panel" id="windows"></section>
-      <section class="tide-panel" id="tide"></section>
-    </div>
-  </div>
-  <section class="tide-note-panel" aria-label="潮汛备注"><p class="eyebrow">潮汛备注</p><p>大潮汛是指农历初一、十六前二天后三天；小潮汛是指农历初八至十一，廿三至廿六；其他日期为中潮汛。</p></section>
-  <aside class="contact-card" aria-label="联系方式"><span>公众号：舟山船舶代理笔记</span><span>个人微信号：zsagent01</span></aside>
-</main>
-<script>
-const YEAR=2026;
-const INSTALL_COMMAND="curl -fsSL https://www.zsagent01.com/kaobo/install-zhoushan-berth-window.sh | bash";
-const THEME_STORAGE_KEY="kaobo-theme";
-const TIDE_DATA={"01-01":[{"time":"01:51","height":69,"type":"low"},{"time":"08:33","height":341,"type":"high"},{"time":"15:06","height":148,"type":"low"},{"time":"19:45","height":278,"type":"high"}],"01-02":[{"time":"02:51","height":49,"type":"low"},{"time":"09:30","height":365,"type":"high"},{"time":"16:03","height":133,"type":"low"},{"time":"20:42","height":284,"type":"high"}],"01-03":[{"time":"03:48","height":33,"type":"low"},{"time":"10:22","height":380,"type":"high"},{"time":"16:54","height":121,"type":"low"},{"time":"21:34","height":292,"type":"high"}],"01-04":[{"time":"04:41","height":23,"type":"low"},{"time":"11:10","height":387,"type":"high"},{"time":"17:39","height":114,"type":"low"},{"time":"22:24","height":298,"type":"high"}],"01-05":[{"time":"05:30","height":21,"type":"low"},{"time":"11:55","height":385,"type":"high"},{"time":"18:23","height":111,"type":"low"},{"time":"23:11","height":301,"type":"high"}],"01-06":[{"time":"06:16","height":29,"type":"low"},{"time":"12:35","height":377,"type":"high"},{"time":"19:05","height":112,"type":"low"},{"time":"23:59","height":299,"type":"high"}],"01-07":[{"time":"06:58","height":46,"type":"low"},{"time":"13:12","height":363,"type":"high"},{"time":"19:45","height":115,"type":"low"}],"01-08":[{"time":"00:48","height":292,"type":"high"},{"time":"07:38","height":72,"type":"low"},{"time":"13:44","height":347,"type":"high"},{"time":"20:25","height":119,"type":"low"}],"01-09":[{"time":"01:39","height":282,"type":"high"},{"time":"08:15","height":103,"type":"low"},{"time":"14:14","height":327,"type":"high"},{"time":"21:04","height":124,"type":"low"}],"01-10":[{"time":"02:34","height":271,"type":"high"},{"time":"08:52","height":135,"type":"low"},{"time":"14:45","height":306,"type":"high"},{"time":"21:45","height":128,"type":"low"}],"01-11":[{"time":"03:35","height":262,"type":"high"},{"time":"09:34","height":165,"type":"low"},{"time":"15:21","height":284,"type":"high"},{"time":"22:33","height":131,"type":"low"}],"01-12":[{"time":"04:58","height":260,"type":"high"},{"time":"10:48","height":189,"type":"low"},{"time":"16:10","height":262,"type":"high"},{"time":"23:34","height":130,"type":"low"}],"01-13":[{"time":"06:39","height":272,"type":"high"},{"time":"12:40","height":195,"type":"low"},{"time":"17:32","height":245,"type":"high"}],"01-14":[{"time":"00:37","height":123,"type":"low"},{"time":"07:49","height":293,"type":"high"},{"time":"14:05","height":185,"type":"low"},{"time":"18:52","height":241,"type":"high"}],"01-15":[{"time":"01:32","height":111,"type":"low"},{"time":"08:39","height":315,"type":"high"},{"time":"15:09","height":169,"type":"low"},{"time":"19:50","height":248,"type":"high"}],"01-16":[{"time":"02:21","height":97,"type":"low"},{"time":"09:21","height":334,"type":"high"},{"time":"15:51","height":155,"type":"low"},{"time":"20:35","height":261,"type":"high"}],"01-17":[{"time":"03:09","height":81,"type":"low"},{"time":"09:59","height":349,"type":"high"},{"time":"16:26","height":144,"type":"low"},{"time":"21:14","height":276,"type":"high"}],"01-18":[{"time":"03:56","height":66,"type":"low"},{"time":"10:36","height":358,"type":"high"},{"time":"16:58","height":134,"type":"low"},{"time":"21:49","height":292,"type":"high"}],"01-19":[{"time":"04:40","height":54,"type":"low"},{"time":"11:11","height":363,"type":"high"},{"time":"17:31","height":125,"type":"low"},{"time":"22:24","height":305,"type":"high"}],"01-20":[{"time":"05:22","height":46,"type":"low"},{"time":"11:44","height":364,"type":"high"},{"time":"18:05","height":117,"type":"low"},{"time":"23:00","height":313,"type":"high"}],"01-21":[{"time":"06:01","height":45,"type":"low"},{"time":"12:16","height":362,"type":"high"},{"time":"18:40","height":109,"type":"low"},{"time":"23:36","height":316,"type":"high"}],"01-22":[{"time":"06:39","height":52,"type":"low"},{"time":"12:45","height":357,"type":"high"},{"time":"19:15","height":103,"type":"low"}],"01-23":[{"time":"00:14","height":314,"type":"high"},{"time":"07:15","height":65,"type":"low"},{"time":"13:09","height":349,"type":"high"},{"time":"19:51","height":99,"type":"low"}],"01-24":[{"time":"00:55","height":308,"type":"high"},{"time":"07:50","height":85,"type":"low"},{"time":"13:30","height":338,"type":"high"},{"time":"20:27","height":98,"type":"low"}],"01-25":[{"time":"01:42","height":299,"type":"high"},{"time":"08:25","height":111,"type":"low"},{"time":"13:55","height":322,"type":"high"},{"time":"21:05","height":99,"type":"low"}],"01-26":[{"time":"02:40","height":290,"type":"high"},{"time":"09:04","height":140,"type":"low"},{"time":"14:31","height":301,"type":"high"},{"time":"21:48","height":101,"type":"low"}],"01-27":[{"time":"03:50","height":284,"type":"high"},{"time":"10:00","height":170,"type":"low"},{"time":"15:20","height":276,"type":"high"},{"time":"22:49","height":102,"type":"low"}],"01-28":[{"time":"05:19","height":284,"type":"high"},{"time":"12:04","height":189,"type":"low"},{"time":"16:37","height":251,"type":"high"}],"01-29":[{"time":"00:06","height":97,"type":"low"},{"time":"07:19","height":301,"type":"high"},{"time":"13:54","height":180,"type":"low"},{"time":"18:25","height":242,"type":"high"}],"01-30":[{"time":"01:25","height":84,"type":"low"},{"time":"08:35","height":329,"type":"high"},{"time":"15:11","height":157,"type":"low"},{"time":"19:48","height":252,"type":"high"}],"01-31":[{"time":"02:42","height":64,"type":"low"},{"time":"09:31","height":354,"type":"high"},{"time":"16:04","height":132,"type":"low"},{"time":"20:54","height":270,"type":"high"}],"02-01":[{"time":"03:47","height":43,"type":"low"},{"time":"10:19","height":371,"type":"high"},{"time":"16:48","height":111,"type":"low"},{"time":"21:49","height":290,"type":"high"}],"02-02":[{"time":"04:40","height":26,"type":"low"},{"time":"11:01","height":378,"type":"high"},{"time":"17:28","height":96,"type":"low"},{"time":"22:35","height":306,"type":"high"}],"02-03":[{"time":"05:25","height":21,"type":"low"},{"time":"11:38","height":376,"type":"high"},{"time":"18:06","height":87,"type":"low"},{"time":"23:17","height":314,"type":"high"}],"02-04":[{"time":"06:06","height":28,"type":"low"},{"time":"12:10","height":367,"type":"high"},{"time":"18:41","height":85,"type":"low"},{"time":"23:56","height":316,"type":"high"}],"02-05":[{"time":"06:42","height":47,"type":"low"},{"time":"12:37","height":354,"type":"high"},{"time":"19:14","height":87,"type":"low"}],"02-06":[{"time":"00:34","height":311,"type":"high"},{"time":"07:15","height":73,"type":"low"},{"time":"12:59","height":338,"type":"high"},{"time":"19:44","height":92,"type":"low"}],"02-07":[{"time":"01:13","height":302,"type":"high"},{"time":"07:45","height":104,"type":"low"},{"time":"13:19","height":322,"type":"high"},{"time":"20:10","height":100,"type":"low"}],"02-08":[{"time":"01:55","height":291,"type":"high"},{"time":"08:11","height":133,"type":"low"},{"time":"13:40","height":302,"type":"high"},{"time":"20:34","height":108,"type":"low"}],"02-09":[{"time":"02:42","height":279,"type":"high"},{"time":"08:41","height":161,"type":"low"},{"time":"14:08","height":279,"type":"high"},{"time":"21:03","height":118,"type":"low"}],"02-10":[{"time":"03:39","height":269,"type":"high"},{"time":"09:25","height":188,"type":"low"},{"time":"14:46","height":254,"type":"high"},{"time":"21:47","height":129,"type":"low"}],"02-11":[{"time":"05:23","height":267,"type":"high"},{"time":"11:36","height":206,"type":"low"},{"time":"15:52","height":229,"type":"high"},{"time":"23:06","height":137,"type":"low"}],"02-12":[{"time":"07:11","height":283,"type":"high"},{"time":"13:55","height":197,"type":"low"},{"time":"18:17","height":220,"type":"high"}],"02-13":[{"time":"00:33","height":131,"type":"low"},{"time":"08:12","height":306,"type":"high"},{"time":"15:10","height":176,"type":"low"},{"time":"19:31","height":232,"type":"high"}],"02-14":[{"time":"01:47","height":116,"type":"low"},{"time":"08:59","height":327,"type":"high"},{"time":"15:43","height":157,"type":"low"},{"time":"20:20","height":253,"type":"high"}],"02-15":[{"time":"02:53","height":95,"type":"low"},{"time":"09:39","height":344,"type":"high"},{"time":"16:12","height":139,"type":"low"},{"time":"21:01","height":276,"type":"high"}],"02-16":[{"time":"03:47","height":73,"type":"low"},{"time":"10:14","height":356,"type":"high"},{"time":"16:41","height":122,"type":"low"},{"time":"21:39","height":299,"type":"high"}],"02-17":[{"time":"04:32","height":54,"type":"low"},{"time":"10:47","height":363,"type":"high"},{"time":"17:11","height":104,"type":"low"},{"time":"22:15","height":319,"type":"high"}],"02-18":[{"time":"05:12","height":42,"type":"low"},{"time":"11:18","height":365,"type":"high"},{"time":"17:43","height":88,"type":"low"},{"time":"22:51","height":332,"type":"high"}],"02-19":[{"time":"05:49","height":40,"type":"low"},{"time":"11:45","height":363,"type":"high"},{"time":"18:16","height":75,"type":"low"},{"time":"23:27","height":338,"type":"high"}],"02-20":[{"time":"06:25","height":48,"type":"low"},{"time":"12:07","height":357,"type":"high"},{"time":"18:49","height":67,"type":"low"}],"02-21":[{"time":"00:04","height":338,"type":"high"},{"time":"07:00","height":65,"type":"low"},{"time":"12:22","height":347,"type":"high"},{"time":"19:23","height":65,"type":"low"}],"02-22":[{"time":"00:43","height":333,"type":"high"},{"time":"07:34","height":90,"type":"low"},{"time":"12:39","height":334,"type":"high"},{"time":"19:55","height":69,"type":"low"}],"02-23":[{"time":"01:26","height":323,"type":"high"},{"time":"08:09","height":121,"type":"low"},{"time":"13:06","height":315,"type":"high"},{"time":"20:28","height":79,"type":"low"}],"02-24":[{"time":"02:18","height":310,"type":"high"},{"time":"08:48","height":156,"type":"low"},{"time":"13:41","height":289,"type":"high"},{"time":"21:06","height":92,"type":"low"}],"02-25":[{"time":"03:25","height":296,"type":"high"},{"time":"09:51","height":189,"type":"low"},{"time":"14:27","height":259,"type":"high"},{"time":"22:04","height":108,"type":"low"}],"02-26":[{"time":"05:06","height":287,"type":"high"},{"time":"12:11","height":202,"type":"low"},{"time":"15:55","height":229,"type":"high"},{"time":"23:41","height":115,"type":"low"}],"02-27":[{"time":"07:23","height":303,"type":"high"},{"time":"14:12","height":181,"type":"low"},{"time":"18:43","height":228,"type":"high"}],"02-28":[{"time":"01:20","height":105,"type":"low"},{"time":"08:33","height":329,"type":"high"},{"time":"15:12","height":149,"type":"low"},{"time":"20:13","height":251,"type":"high"}],"03-01":[{"time":"02:46","height":81,"type":"low"},{"time":"09:24","height":351,"type":"high"},{"time":"15:55","height":120,"type":"low"},{"time":"21:13","height":280,"type":"high"}],"03-02":[{"time":"03:44","height":56,"type":"low"},{"time":"10:05","height":364,"type":"high"},{"time":"16:33","height":96,"type":"low"},{"time":"22:00","height":305,"type":"high"}],"03-03":[{"time":"04:31","height":40,"type":"low"},{"time":"10:41","height":367,"type":"high"},{"time":"17:08","height":79,"type":"low"},{"time":"22:39","height":323,"type":"high"}],"03-04":[{"time":"05:12","height":37,"type":"low"},{"time":"11:11","height":363,"type":"high"},{"time":"17:41","height":69,"type":"low"},{"time":"23:14","height":333,"type":"high"}],"03-05":[{"time":"05:48","height":47,"type":"low"},{"time":"11:36","height":353,"type":"high"},{"time":"18:12","height":66,"type":"low"},{"time":"23:47","height":335,"type":"high"}],"03-06":[{"time":"06:21","height":67,"type":"low"},{"time":"11:55","height":342,"type":"high"},{"time":"18:40","height":69,"type":"low"}],"03-07":[{"time":"00:19","height":331,"type":"high"},{"time":"06:51","height":91,"type":"low"},{"time":"12:10","height":330,"type":"high"},{"time":"19:04","height":76,"type":"low"}],"03-08":[{"time":"00:52","height":324,"type":"high"},{"time":"07:17","height":116,"type":"low"},{"time":"12:27","height":316,"type":"high"},{"time":"19:25","height":85,"type":"low"}],"03-09":[{"time":"01:28","height":315,"type":"high"},{"time":"07:43","height":140,"type":"low"},{"time":"12:52","height":299,"type":"high"},{"time":"19:48","height":97,"type":"low"}],"03-10":[{"time":"02:08","height":305,"type":"high"},{"time":"08:14","height":164,"type":"low"},{"time":"13:22","height":277,"type":"high"},{"time":"20:15","height":111,"type":"low"}],"03-11":[{"time":"02:57","height":294,"type":"high"},{"time":"08:57","height":188,"type":"low"},{"time":"13:57","height":252,"type":"high"},{"time":"20:51","height":128,"type":"low"}],"03-12":[{"time":"04:05","height":284,"type":"high"},{"time":"10:32","height":208,"type":"low"},{"time":"14:55","height":228,"type":"high"},{"time":"21:51","height":145,"type":"low"}],"03-13":[{"time":"06:16","height":288,"type":"high"},{"time":"13:25","height":201,"type":"low"},{"time":"17:22","height":215,"type":"high"},{"time":"23:38","height":150,"type":"low"}],"03-14":[{"time":"07:30","height":306,"type":"high"},{"time":"14:40","height":180,"type":"low"},{"time":"19:08","height":231,"type":"high"}],"03-15":[{"time":"01:15","height":137,"type":"low"},{"time":"08:23","height":324,"type":"high"},{"time":"15:11","height":158,"type":"low"},{"time":"20:02","height":257,"type":"high"}],"03-16":[{"time":"02:35","height":114,"type":"low"},{"time":"09:05","height":341,"type":"high"},{"time":"15:40","height":134,"type":"low"},{"time":"20:45","height":286,"type":"high"}],"03-17":[{"time":"03:30","height":88,"type":"low"},{"time":"09:40","height":352,"type":"high"},{"time":"16:11","height":110,"type":"low"},{"time":"21:25","height":314,"type":"high"}],"03-18":[{"time":"04:13","height":67,"type":"low"},{"time":"10:12","height":359,"type":"high"},{"time":"16:43","height":85,"type":"low"},{"time":"22:03","height":338,"type":"high"}],"03-19":[{"time":"04:53","height":55,"type":"low"},{"time":"10:41","height":361,"type":"high"},{"time":"17:15","height":64,"type":"low"},{"time":"22:41","height":354,"type":"high"}],"03-20":[{"time":"05:30","height":54,"type":"low"},{"time":"11:04","height":358,"type":"high"},{"time":"17:49","height":49,"type":"low"},{"time":"23:19","height":362,"type":"high"}],"03-21":[{"time":"06:07","height":64,"type":"low"},{"time":"11:20","height":350,"type":"high"},{"time":"18:22","height":42,"type":"low"},{"time":"23:58","height":363,"type":"high"}],"03-22":[{"time":"06:43","height":83,"type":"low"},{"time":"11:38","height":338,"type":"high"},{"time":"18:55","height":45,"type":"low"}],"03-23":[{"time":"00:39","height":358,"type":"high"},{"time":"07:21","height":111,"type":"low"},{"time":"12:04","height":322,"type":"high"},{"time":"19:28","height":56,"type":"low"}],"03-24":[{"time":"01:23","height":347,"type":"high"},{"time":"08:01","height":142,"type":"low"},{"time":"12:37","height":299,"type":"high"},{"time":"20:02","height":74,"type":"low"}],"03-25":[{"time":"02:15","height":331,"type":"high"},{"time":"08:51","height":175,"type":"low"},{"time":"13:19","height":272,"type":"high"},{"time":"20:42","height":98,"type":"low"}],"03-26":[{"time":"03:23","height":313,"type":"high"},{"time":"10:16","height":199,"type":"low"},{"time":"14:17","height":243,"type":"high"},{"time":"21:50","height":123,"type":"low"}],"03-27":[{"time":"05:12","height":303,"type":"high"},{"time":"12:28","height":194,"type":"low"},{"time":"16:44","height":222,"type":"high"},{"time":"23:35","height":133,"type":"low"}],"03-28":[{"time":"07:03","height":315,"type":"high"},{"time":"13:57","height":167,"type":"low"},{"time":"19:09","height":240,"type":"high"}],"03-29":[{"time":"01:21","height":122,"type":"low"},{"time":"08:11","height":331,"type":"high"},{"time":"14:49","height":137,"type":"low"},{"time":"20:19","height":270,"type":"high"}],"03-30":[{"time":"02:36","height":100,"type":"low"},{"time":"08:59","height":344,"type":"high"},{"time":"15:30","height":110,"type":"low"},{"time":"21:10","height":300,"type":"high"}],"03-31":[{"time":"03:30","height":80,"type":"low"},{"time":"09:38","height":350,"type":"high"},{"time":"16:06","height":88,"type":"low"},{"time":"21:52","height":324,"type":"high"}],"04-01":[{"time":"04:14","height":70,"type":"low"},{"time":"10:10","height":349,"type":"high"},{"time":"16:40","height":71,"type":"low"},{"time":"22:28","height":340,"type":"high"}],"04-02":[{"time":"04:52","height":71,"type":"low"},{"time":"10:36","height":343,"type":"high"},{"time":"17:11","height":62,"type":"low"},{"time":"23:01","height":349,"type":"high"}],"04-03":[{"time":"05:27","height":81,"type":"low"},{"time":"10:56","height":335,"type":"high"},{"time":"17:40","height":61,"type":"low"},{"time":"23:32","height":351,"type":"high"}],"04-04":[{"time":"05:59","height":97,"type":"low"},{"time":"11:10","height":327,"type":"high"},{"time":"18:05","height":65,"type":"low"}],"04-05":[{"time":"00:03","height":349,"type":"high"},{"time":"06:28","height":115,"type":"low"},{"time":"11:28","height":319,"type":"high"},{"time":"18:28","height":72,"type":"low"}],"04-06":[{"time":"00:35","height":344,"type":"high"},{"time":"06:55","height":133,"type":"low"},{"time":"11:55","height":307,"type":"high"},{"time":"18:51","height":83,"type":"low"}],"04-07":[{"time":"01:09","height":338,"type":"high"},{"time":"07:25","height":151,"type":"low"},{"time":"12:27","height":292,"type":"high"},{"time":"19:16","height":96,"type":"low"}],"04-08":[{"time":"01:47","height":330,"type":"high"},{"time":"08:00","height":169,"type":"low"},{"time":"13:02","height":273,"type":"high"},{"time":"19:45","height":112,"type":"low"}],"04-09":[{"time":"02:32","height":320,"type":"high"},{"time":"08:48","height":189,"type":"low"},{"time":"13:44","height":253,"type":"high"},{"time":"20:21","height":131,"type":"low"}],"04-10":[{"time":"03:30","height":310,"type":"high"},{"time":"10:13","height":202,"type":"low"},{"time":"14:45","height":235,"type":"high"},{"time":"21:14","height":150,"type":"low"}],"04-11":[{"time":"04:58","height":304,"type":"high"},{"time":"12:13","height":198,"type":"low"},{"time":"16:29","height":227,"type":"high"},{"time":"22:54","height":160,"type":"low"}],"04-12":[{"time":"06:27","height":311,"type":"high"},{"time":"13:28","height":179,"type":"low"},{"time":"18:30","height":242,"type":"high"}],"04-13":[{"time":"00:35","height":153,"type":"low"},{"time":"07:25","height":321,"type":"high"},{"time":"14:16","height":156,"type":"low"},{"time":"19:30","height":269,"type":"high"}],"04-14":[{"time":"02:02","height":134,"type":"low"},{"time":"08:11","height":332,"type":"high"},{"time":"14:55","height":129,"type":"low"},{"time":"20:18","height":300,"type":"high"}],"04-15":[{"time":"03:01","height":110,"type":"low"},{"time":"08:50","height":341,"type":"high"},{"time":"15:32","height":101,"type":"low"},{"time":"21:02","height":330,"type":"high"}],"04-16":[{"time":"03:47","height":91,"type":"low"},{"time":"09:22","height":346,"type":"high"},{"time":"16:08","height":73,"type":"low"},{"time":"21:44","height":355,"type":"high"}],"04-17":[{"time":"04:29","height":81,"type":"low"},{"time":"09:50","height":346,"type":"high"},{"time":"16:43","height":51,"type":"low"},{"time":"22:26","height":373,"type":"high"}],"04-18":[{"time":"05:10","height":80,"type":"low"},{"time":"10:13","height":343,"type":"high"},{"time":"17:19","height":37,"type":"low"},{"time":"23:09","height":383,"type":"high"}],"04-19":[{"time":"05:49","height":90,"type":"low"},{"time":"10:37","height":334,"type":"high"},{"time":"17:55","height":32,"type":"low"},{"time":"23:52","height":384,"type":"high"}],"04-20":[{"time":"06:30","height":108,"type":"low"},{"time":"11:08","height":321,"type":"high"},{"time":"18:31","height":39,"type":"low"}],"04-21":[{"time":"00:37","height":378,"type":"high"},{"time":"07:13","height":131,"type":"low"},{"time":"11:46","height":304,"type":"high"},{"time":"19:08","height":55,"type":"low"}],"04-22":[{"time":"01:25","height":366,"type":"high"},{"time":"08:02","height":156,"type":"low"},{"time":"12:32","height":282,"type":"high"},{"time":"19:49","height":79,"type":"low"}],"04-23":[{"time":"02:20","height":350,"type":"high"},{"time":"09:03","height":177,"type":"low"},{"time":"13:28","height":260,"type":"high"},{"time":"20:40","height":107,"type":"low"}],"04-24":[{"time":"03:27","height":333,"type":"high"},{"time":"10:30","height":185,"type":"low"},{"time":"14:49","height":240,"type":"high"},{"time":"21:54","height":132,"type":"low"}],"04-25":[{"time":"04:54","height":323,"type":"high"},{"time":"12:03","height":174,"type":"low"},{"time":"17:23","height":240,"type":"high"},{"time":"23:30","height":142,"type":"low"}],"04-26":[{"time":"06:15","height":322,"type":"high"},{"time":"13:15","height":152,"type":"low"},{"time":"18:55","height":262,"type":"high"}],"04-27":[{"time":"01:01","height":138,"type":"low"},{"time":"07:23","height":324,"type":"high"},{"time":"14:09","height":129,"type":"low"},{"time":"20:01","height":289,"type":"high"}],"04-28":[{"time":"02:12","height":125,"type":"low"},{"time":"08:16","height":326,"type":"high"},{"time":"14:53","height":106,"type":"low"},{"time":"20:52","height":315,"type":"high"}],"04-29":[{"time":"03:06","height":114,"type":"low"},{"time":"08:56","height":325,"type":"high"},{"time":"15:32","height":88,"type":"low"},{"time":"21:33","height":336,"type":"high"}],"04-30":[{"time":"03:51","height":107,"type":"low"},{"time":"09:28","height":322,"type":"high"},{"time":"16:06","height":75,"type":"low"},{"time":"22:10","height":350,"type":"high"}],"05-01":[{"time":"04:30","height":108,"type":"low"},{"time":"09:53","height":317,"type":"high"},{"time":"16:37","height":68,"type":"low"},{"time":"22:43","height":358,"type":"high"}],"05-02":[{"time":"05:05","height":114,"type":"low"},{"time":"10:12","height":314,"type":"high"},{"time":"17:05","height":67,"type":"low"},{"time":"23:14","height":361,"type":"high"}],"05-03":[{"time":"05:38","height":123,"type":"low"},{"time":"10:34","height":310,"type":"high"},{"time":"17:31","height":71,"type":"low"},{"time":"23:46","height":361,"type":"high"}],"05-04":[{"time":"06:09","height":134,"type":"low"},{"time":"11:02","height":305,"type":"high"},{"time":"17:57","height":77,"type":"low"}],"05-05":[{"time":"00:19","height":359,"type":"high"},{"time":"06:40","height":146,"type":"low"},{"time":"11:35","height":297,"type":"high"},{"time":"18:24","height":86,"type":"low"}],"05-06":[{"time":"00:54","height":355,"type":"high"},{"time":"07:14","height":158,"type":"low"},{"time":"12:12","height":287,"type":"high"},{"time":"18:55","height":99,"type":"low"}],"05-07":[{"time":"01:33","height":349,"type":"high"},{"time":"07:54","height":171,"type":"low"},{"time":"12:51","height":274,"type":"high"},{"time":"19:28","height":114,"type":"low"}],"05-08":[{"time":"02:16","height":341,"type":"high"},{"time":"08:44","height":182,"type":"low"},{"time":"13:37","height":261,"type":"high"},{"time":"20:08","height":131,"type":"low"}],"05-09":[{"time":"03:05","height":332,"type":"high"},{"time":"09:50","height":187,"type":"low"},{"time":"14:36","height":250,"type":"high"},{"time":"21:01","height":148,"type":"low"}],"05-10":[{"time":"04:03","height":323,"type":"high"},{"time":"11:07","height":183,"type":"low"},{"time":"15:57","height":247,"type":"high"},{"time":"22:18","height":160,"type":"low"}],"05-11":[{"time":"05:10","height":318,"type":"high"},{"time":"12:16","height":169,"type":"low"},{"time":"17:30","height":259,"type":"high"},{"time":"23:46","height":161,"type":"low"}],"05-12":[{"time":"06:12","height":318,"type":"high"},{"time":"13:13","height":148,"type":"low"},{"time":"18:43","height":283,"type":"high"}],"05-13":[{"time":"01:16","height":151,"type":"low"},{"time":"07:02","height":320,"type":"high"},{"time":"14:02","height":122,"type":"low"},{"time":"19:40","height":312,"type":"high"}],"05-14":[{"time":"02:24","height":135,"type":"low"},{"time":"07:44","height":323,"type":"high"},{"time":"14:46","height":95,"type":"low"},{"time":"20:32","height":342,"type":"high"}],"05-15":[{"time":"03:18","height":120,"type":"low"},{"time":"08:21","height":325,"type":"high"},{"time":"15:28","height":69,"type":"low"},{"time":"21:22","height":368,"type":"high"}],"05-16":[{"time":"04:06","height":110,"type":"low"},{"time":"08:56","height":324,"type":"high"},{"time":"16:09","height":48,"type":"low"},{"time":"22:10","height":386,"type":"high"}],"05-17":[{"time":"04:51","height":108,"type":"low"},{"time":"09:32","height":321,"type":"high"},{"time":"16:50","height":36,"type":"low"},{"time":"22:58","height":396,"type":"high"}],"05-18":[{"time":"05:36","height":113,"type":"low"},{"time":"10:11","height":314,"type":"high"},{"time":"17:31","height":33,"type":"low"},{"time":"23:46","height":397,"type":"high"}],"05-19":[{"time":"06:22","height":124,"type":"low"},{"time":"10:55","height":304,"type":"high"},{"time":"18:14","height":41,"type":"low"}],"05-20":[{"time":"00:35","height":391,"type":"high"},{"time":"07:10","height":138,"type":"low"},{"time":"11:44","height":291,"type":"high"},{"time":"18:58","height":58,"type":"low"}],"05-21":[{"time":"01:26","height":380,"type":"high"},{"time":"08:02","height":151,"type":"low"},{"time":"12:40","height":277,"type":"high"},{"time":"19:46","height":81,"type":"low"}],"05-22":[{"time":"02:19","height":366,"type":"high"},{"time":"09:02","height":159,"type":"low"},{"time":"13:46","height":264,"type":"high"},{"time":"20:41","height":107,"type":"low"}],"05-23":[{"time":"03:15","height":350,"type":"high"},{"time":"10:09","height":160,"type":"low"},{"time":"15:19","height":257,"type":"high"},{"time":"21:46","height":131,"type":"low"}],"05-24":[{"time":"04:16","height":334,"type":"high"},{"time":"11:18","height":153,"type":"low"},{"time":"16:58","height":261,"type":"high"},{"time":"23:03","height":149,"type":"low"}],"05-25":[{"time":"05:17","height":320,"type":"high"},{"time":"12:22","height":140,"type":"low"},{"time":"18:20","height":276,"type":"high"}],"05-26":[{"time":"00:25","height":157,"type":"low"},{"time":"06:14","height":309,"type":"high"},{"time":"13:18","height":125,"type":"low"},{"time":"19:31","height":298,"type":"high"}],"05-27":[{"time":"01:38","height":155,"type":"low"},{"time":"07:08","height":301,"type":"high"},{"time":"14:07","height":110,"type":"low"},{"time":"20:26","height":320,"type":"high"}],"05-28":[{"time":"02:38","height":149,"type":"low"},{"time":"07:56","height":295,"type":"high"},{"time":"14:49","height":97,"type":"low"},{"time":"21:10","height":339,"type":"high"}],"05-29":[{"time":"03:28","height":142,"type":"low"},{"time":"08:35","height":293,"type":"high"},{"time":"15:26","height":87,"type":"low"},{"time":"21:47","height":353,"type":"high"}],"05-30":[{"time":"04:09","height":138,"type":"low"},{"time":"09:08","height":292,"type":"high"},{"time":"15:59","height":81,"type":"low"},{"time":"22:23","height":363,"type":"high"}],"05-31":[{"time":"04:46","height":138,"type":"low"},{"time":"09:38","height":294,"type":"high"},{"time":"16:30","height":78,"type":"low"},{"time":"22:56","height":367,"type":"high"}],"06-01":[{"time":"05:21","height":140,"type":"low"},{"time":"10:09","height":296,"type":"high"},{"time":"17:01","height":78,"type":"low"},{"time":"23:30","height":369,"type":"high"}],"06-02":[{"time":"05:54","height":145,"type":"low"},{"time":"10:42","height":296,"type":"high"},{"time":"17:33","height":81,"type":"low"}],"06-03":[{"time":"00:05","height":368,"type":"high"},{"time":"06:28","height":151,"type":"low"},{"time":"11:18","height":295,"type":"high"},{"time":"18:07","height":87,"type":"low"}],"06-04":[{"time":"00:41","height":365,"type":"high"},{"time":"07:05","height":157,"type":"low"},{"time":"11:56","height":291,"type":"high"},{"time":"18:43","height":97,"type":"low"}],"06-05":[{"time":"01:18","height":361,"type":"high"},{"time":"07:45","height":162,"type":"low"},{"time":"12:36","height":285,"type":"high"},{"time":"19:22","height":109,"type":"low"}],"06-06":[{"time":"01:56","height":354,"type":"high"},{"time":"08:29","height":165,"type":"low"},{"time":"13:21","height":277,"type":"high"},{"time":"20:03","height":124,"type":"low"}],"06-07":[{"time":"02:36","height":346,"type":"high"},{"time":"09:17","height":165,"type":"low"},{"time":"14:17","height":271,"type":"high"},{"time":"20:50","height":139,"type":"low"}],"06-08":[{"time":"03:19","height":335,"type":"high"},{"time":"10:10","height":161,"type":"low"},{"time":"15:24","height":270,"type":"high"},{"time":"21:45","height":154,"type":"low"}],"06-09":[{"time":"04:07","height":324,"type":"high"},{"time":"11:06","height":151,"type":"low"},{"time":"16:36","height":278,"type":"high"},{"time":"22:56","height":165,"type":"low"}],"06-10":[{"time":"04:59","height":314,"type":"high"},{"time":"12:04","height":136,"type":"low"},{"time":"17:49","height":296,"type":"high"}],"06-11":[{"time":"00:26","height":167,"type":"low"},{"time":"05:53","height":306,"type":"high"},{"time":"13:00","height":116,"type":"low"},{"time":"18:59","height":320,"type":"high"}],"06-12":[{"time":"01:48","height":159,"type":"low"},{"time":"06:46","height":302,"type":"high"},{"time":"13:54","height":93,"type":"low"},{"time":"20:05","height":348,"type":"high"}],"06-13":[{"time":"02:52","height":147,"type":"low"},{"time":"07:35","height":300,"type":"high"},{"time":"14:46","height":71,"type":"low"},{"time":"21:04","height":373,"type":"high"}],"06-14":[{"time":"03:48","height":136,"type":"low"},{"time":"08:22","height":300,"type":"high"},{"time":"15:37","height":53,"type":"low"},{"time":"21:58","height":391,"type":"high"}],"06-15":[{"time":"04:39","height":128,"type":"low"},{"time":"09:11","height":301,"type":"high"},{"time":"16:27","height":41,"type":"low"},{"time":"22:51","height":402,"type":"high"}],"06-16":[{"time":"05:28","height":125,"type":"low"},{"time":"10:00","height":301,"type":"high"},{"time":"17:17","height":37,"type":"low"},{"time":"23:41","height":404,"type":"high"}],"06-17":[{"time":"06:16","height":126,"type":"low"},{"time":"10:51","height":300,"type":"high"},{"time":"18:06","height":42,"type":"low"}],"06-18":[{"time":"00:30","height":399,"type":"high"},{"time":"07:03","height":129,"type":"low"},{"time":"11:45","height":296,"type":"high"},{"time":"18:54","height":55,"type":"low"}],"06-19":[{"time":"01:17","height":388,"type":"high"},{"time":"07:51","height":133,"type":"low"},{"time":"12:44","height":290,"type":"high"},{"time":"19:41","height":77,"type":"low"}],"06-20":[{"time":"02:01","height":373,"type":"high"},{"time":"08:40","height":136,"type":"low"},{"time":"13:51","height":283,"type":"high"},{"time":"20:29","height":104,"type":"low"}],"06-21":[{"time":"02:43","height":354,"type":"high"},{"time":"09:31","height":138,"type":"low"},{"time":"15:00","height":278,"type":"high"},{"time":"21:20","height":133,"type":"low"}],"06-22":[{"time":"03:25","height":333,"type":"high"},{"time":"10:25","height":138,"type":"low"},{"time":"16:12","height":277,"type":"high"},{"time":"22:21","height":161,"type":"low"}],"06-23":[{"time":"04:10","height":311,"type":"high"},{"time":"11:22","height":135,"type":"low"},{"time":"17:33","height":283,"type":"high"},{"time":"23:39","height":180,"type":"low"}],"06-24":[{"time":"05:04","height":291,"type":"high"},{"time":"12:19","height":130,"type":"low"},{"time":"18:54","height":298,"type":"high"}],"06-25":[{"time":"00:59","height":185,"type":"low"},{"time":"06:04","height":277,"type":"high"},{"time":"13:12","height":122,"type":"low"},{"time":"19:57","height":318,"type":"high"}],"06-26":[{"time":"02:10","height":179,"type":"low"},{"time":"07:03","height":269,"type":"high"},{"time":"13:59","height":113,"type":"low"},{"time":"20:45","height":338,"type":"high"}],"06-27":[{"time":"03:08","height":168,"type":"low"},{"time":"07:54","height":269,"type":"high"},{"time":"14:41","height":104,"type":"low"},{"time":"21:26","height":354,"type":"high"}],"06-28":[{"time":"03:54","height":158,"type":"low"},{"time":"08:37","height":274,"type":"high"},{"time":"15:21","height":96,"type":"low"},{"time":"22:03","height":366,"type":"high"}],"06-29":[{"time":"04:33","height":151,"type":"low"},{"time":"09:15","height":282,"type":"high"},{"time":"16:00","height":88,"type":"low"},{"time":"22:39","height":373,"type":"high"}],"06-30":[{"time":"05:08","height":148,"type":"low"},{"time":"09:49","height":291,"type":"high"},{"time":"16:40","height":83,"type":"low"},{"time":"23:14","height":376,"type":"high"}],"07-01":[{"time":"05:41","height":147,"type":"low"},{"time":"10:24","height":300,"type":"high"},{"time":"17:19","height":80,"type":"low"},{"time":"23:49","height":376,"type":"high"}],"07-02":[{"time":"06:15","height":146,"type":"low"},{"time":"10:59","height":305,"type":"high"},{"time":"17:58","height":82,"type":"low"}],"07-03":[{"time":"00:23","height":373,"type":"high"},{"time":"06:49","height":145,"type":"low"},{"time":"11:37","height":307,"type":"high"},{"time":"18:37","height":88,"type":"low"}],"07-04":[{"time":"00:56","height":369,"type":"high"},{"time":"07:25","height":144,"type":"low"},{"time":"12:16","height":305,"type":"high"},{"time":"19:15","height":99,"type":"low"}],"07-05":[{"time":"01:27","height":362,"type":"high"},{"time":"08:02","height":142,"type":"low"},{"time":"13:00","height":301,"type":"high"},{"time":"19:53","height":113,"type":"low"}],"07-06":[{"time":"01:57","height":353,"type":"high"},{"time":"08:41","height":140,"type":"low"},{"time":"13:50","height":297,"type":"high"},{"time":"20:31","height":131,"type":"low"}],"07-07":[{"time":"02:28","height":341,"type":"high"},{"time":"09:22","height":137,"type":"low"},{"time":"14:49","height":295,"type":"high"},{"time":"21:14","height":151,"type":"low"}],"07-08":[{"time":"03:05","height":325,"type":"high"},{"time":"10:08","height":133,"type":"low"},{"time":"15:54","height":298,"type":"high"},{"time":"22:11","height":172,"type":"low"}],"07-09":[{"time":"03:52","height":307,"type":"high"},{"time":"11:02","height":126,"type":"low"},{"time":"17:05","height":307,"type":"high"},{"time":"23:45","height":187,"type":"low"}],"07-10":[{"time":"04:51","height":289,"type":"high"},{"time":"12:05","height":114,"type":"low"},{"time":"18:28","height":325,"type":"high"}],"07-11":[{"time":"01:23","height":184,"type":"low"},{"time":"06:02","height":278,"type":"high"},{"time":"13:09","height":98,"type":"low"},{"time":"19:53","height":350,"type":"high"}],"07-12":[{"time":"02:39","height":170,"type":"low"},{"time":"07:10","height":277,"type":"high"},{"time":"14:13","height":80,"type":"low"},{"time":"20:58","height":375,"type":"high"}],"07-13":[{"time":"03:41","height":152,"type":"low"},{"time":"08:11","height":284,"type":"high"},{"time":"15:18","height":63,"type":"low"},{"time":"21:55","height":394,"type":"high"}],"07-14":[{"time":"04:34","height":135,"type":"low"},{"time":"09:07","height":294,"type":"high"},{"time":"16:18","height":48,"type":"low"},{"time":"22:46","height":405,"type":"high"}],"07-15":[{"time":"05:21","height":122,"type":"low"},{"time":"10:00","height":305,"type":"high"},{"time":"17:11","height":39,"type":"low"},{"time":"23:33","height":407,"type":"high"}],"07-16":[{"time":"06:04","height":114,"type":"low"},{"time":"10:53","height":313,"type":"high"},{"time":"17:59","height":41,"type":"low"}],"07-17":[{"time":"00:16","height":401,"type":"high"},{"time":"06:46","height":111,"type":"low"},{"time":"11:46","height":315,"type":"high"},{"time":"18:43","height":54,"type":"low"}],"07-18":[{"time":"00:54","height":388,"type":"high"},{"time":"07:27","height":112,"type":"low"},{"time":"12:40","height":313,"type":"high"},{"time":"19:25","height":78,"type":"low"}],"07-19":[{"time":"01:27","height":370,"type":"high"},{"time":"08:06","height":116,"type":"low"},{"time":"13:32","height":307,"type":"high"},{"time":"20:05","height":109,"type":"low"}],"07-20":[{"time":"01:57","height":349,"type":"high"},{"time":"08:45","height":123,"type":"low"},{"time":"14:24","height":299,"type":"high"},{"time":"20:45","height":144,"type":"low"}],"07-21":[{"time":"02:26","height":327,"type":"high"},{"time":"09:25","height":131,"type":"low"},{"time":"15:20","height":292,"type":"high"},{"time":"21:31","height":176,"type":"low"}],"07-22":[{"time":"02:59","height":302,"type":"high"},{"time":"10:09","height":138,"type":"low"},{"time":"16:32","height":289,"type":"high"},{"time":"22:41","height":202,"type":"low"}],"07-23":[{"time":"03:43","height":278,"type":"high"},{"time":"11:04","height":143,"type":"low"},{"time":"18:10","height":298,"type":"high"}],"07-24":[{"time":"00:22","height":210,"type":"low"},{"time":"04:55","height":257,"type":"high"},{"time":"12:08","height":142,"type":"low"},{"time":"19:26","height":316,"type":"high"}],"07-25":[{"time":"01:51","height":201,"type":"low"},{"time":"06:28","height":250,"type":"high"},{"time":"13:07","height":136,"type":"low"},{"time":"20:21","height":337,"type":"high"}],"07-26":[{"time":"02:59","height":184,"type":"low"},{"time":"07:32","height":255,"type":"high"},{"time":"14:01","height":125,"type":"low"},{"time":"21:05","height":355,"type":"high"}],"07-27":[{"time":"03:44","height":169,"type":"low"},{"time":"08:19","height":267,"type":"high"},{"time":"14:53","height":111,"type":"low"},{"time":"21:44","height":369,"type":"high"}],"07-28":[{"time":"04:20","height":157,"type":"low"},{"time":"08:57","height":284,"type":"high"},{"time":"15:42","height":97,"type":"low"},{"time":"22:20","height":378,"type":"high"}],"07-29":[{"time":"04:51","height":148,"type":"low"},{"time":"09:32","height":301,"type":"high"},{"time":"16:27","height":85,"type":"low"},{"time":"22:54","height":383,"type":"high"}],"07-30":[{"time":"05:22","height":140,"type":"low"},{"time":"10:07","height":316,"type":"high"},{"time":"17:09","height":77,"type":"low"},{"time":"23:26","height":383,"type":"high"}],"07-31":[{"time":"05:53","height":132,"type":"low"},{"time":"10:43","height":327,"type":"high"},{"time":"17:48","height":75,"type":"low"},{"time":"23:54","height":380,"type":"high"}],"08-01":[{"time":"06:25","height":125,"type":"low"},{"time":"11:19","height":332,"type":"high"},{"time":"18:24","height":80,"type":"low"}],"08-02":[{"time":"00:23","height":375,"type":"high"},{"time":"06:58","height":119,"type":"low"},{"time":"11:56","height":333,"type":"high"},{"time":"19:00","height":93,"type":"low"}],"08-03":[{"time":"00:44","height":367,"type":"high"},{"time":"07:32","height":115,"type":"low"},{"time":"12:37","height":330,"type":"high"},{"time":"19:35","height":110,"type":"low"}],"08-04":[{"time":"01:02","height":356,"type":"high"},{"time":"08:06","height":115,"type":"low"},{"time":"13:22","height":325,"type":"high"},{"time":"20:10","height":133,"type":"low"}],"08-05":[{"time":"01:27","height":342,"type":"high"},{"time":"08:41","height":117,"type":"low"},{"time":"14:16","height":320,"type":"high"},{"time":"20:49","height":160,"type":"low"}],"08-06":[{"time":"02:01","height":322,"type":"high"},{"time":"09:20","height":120,"type":"low"},{"time":"15:20","height":316,"type":"high"},{"time":"21:42","height":188,"type":"low"}],"08-07":[{"time":"02:47","height":297,"type":"high"},{"time":"10:11","height":124,"type":"low"},{"time":"16:37","height":317,"type":"high"},{"time":"23:27","height":208,"type":"low"}],"08-08":[{"time":"03:57","height":272,"type":"high"},{"time":"11:26","height":124,"type":"low"},{"time":"18:22","height":328,"type":"high"}],"08-09":[{"time":"01:19","height":202,"type":"low"},{"time":"05:43","height":259,"type":"high"},{"time":"12:45","height":114,"type":"low"},{"time":"19:56","height":353,"type":"high"}],"08-10":[{"time":"02:41","height":179,"type":"low"},{"time":"07:13","height":266,"type":"high"},{"time":"14:04","height":96,"type":"low"},{"time":"20:58","height":379,"type":"high"}],"08-11":[{"time":"03:38","height":152,"type":"low"},{"time":"08:21","height":285,"type":"high"},{"time":"15:17","height":74,"type":"low"},{"time":"21:50","height":397,"type":"high"}],"08-12":[{"time":"04:24","height":128,"type":"low"},{"time":"09:20","height":307,"type":"high"},{"time":"16:14","height":54,"type":"low"},{"time":"22:35","height":406,"type":"high"}],"08-13":[{"time":"05:06","height":110,"type":"low"},{"time":"10:12","height":325,"type":"high"},{"time":"17:03","height":44,"type":"low"},{"time":"23:15","height":405,"type":"high"}],"08-14":[{"time":"05:44","height":98,"type":"low"},{"time":"10:59","height":337,"type":"high"},{"time":"17:46","height":48,"type":"low"},{"time":"23:49","height":395,"type":"high"}],"08-15":[{"time":"06:21","height":93,"type":"low"},{"time":"11:43","height":342,"type":"high"},{"time":"18:26","height":65,"type":"low"}],"08-16":[{"time":"00:18","height":379,"type":"high"},{"time":"06:56","height":95,"type":"low"},{"time":"12:25","height":339,"type":"high"},{"time":"19:02","height":93,"type":"low"}],"08-17":[{"time":"00:42","height":361,"type":"high"},{"time":"07:28","height":102,"type":"low"},{"time":"13:06","height":332,"type":"high"},{"time":"19:37","height":126,"type":"low"}],"08-18":[{"time":"01:00","height":341,"type":"high"},{"time":"07:57","height":113,"type":"low"},{"time":"13:48","height":322,"type":"high"},{"time":"20:09","height":158,"type":"low"}],"08-19":[{"time":"01:22","height":320,"type":"high"},{"time":"08:24","height":126,"type":"low"},{"time":"14:34","height":312,"type":"high"},{"time":"20:44","height":189,"type":"low"}],"08-20":[{"time":"01:51","height":297,"type":"high"},{"time":"08:52","height":140,"type":"low"},{"time":"15:30","height":304,"type":"high"},{"time":"21:37","height":215,"type":"low"}],"08-21":[{"time":"02:34","height":271,"type":"high"},{"time":"09:31","height":153,"type":"low"},{"time":"17:08","height":303,"type":"high"},{"time":"23:46","height":226,"type":"low"}],"08-22":[{"time":"03:43","height":248,"type":"high"},{"time":"10:47","height":163,"type":"low"},{"time":"18:48","height":317,"type":"high"}],"08-23":[{"time":"01:46","height":212,"type":"low"},{"time":"06:03","height":240,"type":"high"},{"time":"12:17","height":160,"type":"low"},{"time":"19:49","height":337,"type":"high"}],"08-24":[{"time":"02:49","height":192,"type":"low"},{"time":"07:16","height":253,"type":"high"},{"time":"13:30","height":146,"type":"low"},{"time":"20:37","height":356,"type":"high"}],"08-25":[{"time":"03:25","height":174,"type":"low"},{"time":"08:03","height":273,"type":"high"},{"time":"14:35","height":127,"type":"low"},{"time":"21:17","height":371,"type":"high"}],"08-26":[{"time":"03:55","height":158,"type":"low"},{"time":"08:42","height":297,"type":"high"},{"time":"15:29","height":106,"type":"low"},{"time":"21:52","height":380,"type":"high"}],"08-27":[{"time":"04:24","height":142,"type":"low"},{"time":"09:18","height":320,"type":"high"},{"time":"16:13","height":89,"type":"low"},{"time":"22:23","height":385,"type":"high"}],"08-28":[{"time":"04:53","height":126,"type":"low"},{"time":"09:53","height":340,"type":"high"},{"time":"16:53","height":79,"type":"low"},{"time":"22:52","height":385,"type":"high"}],"08-29":[{"time":"05:24","height":111,"type":"low"},{"time":"10:29","height":354,"type":"high"},{"time":"17:30","height":76,"type":"low"},{"time":"23:17","height":382,"type":"high"}],"08-30":[{"time":"05:56","height":99,"type":"low"},{"time":"11:05","height":361,"type":"high"},{"time":"18:06","height":83,"type":"low"},{"time":"23:35","height":376,"type":"high"}],"08-31":[{"time":"06:28","height":92,"type":"low"},{"time":"11:41","height":363,"type":"high"},{"time":"18:41","height":97,"type":"low"},{"time":"23:46","height":367,"type":"high"}],"09-01":[{"time":"07:00","height":90,"type":"low"},{"time":"12:20","height":360,"type":"high"},{"time":"19:16","height":119,"type":"low"}],"09-02":[{"time":"00:09","height":354,"type":"high"},{"time":"07:33","height":94,"type":"low"},{"time":"13:03","height":353,"type":"high"},{"time":"19:52","height":146,"type":"low"}],"09-03":[{"time":"00:38","height":336,"type":"high"},{"time":"08:06","height":103,"type":"low"},{"time":"13:56","height":344,"type":"high"},{"time":"20:34","height":177,"type":"low"}],"09-04":[{"time":"01:16","height":311,"type":"high"},{"time":"08:43","height":117,"type":"low"},{"time":"15:02","height":333,"type":"high"},{"time":"21:35","height":207,"type":"low"}],"09-05":[{"time":"02:06","height":283,"type":"high"},{"time":"09:36","height":132,"type":"low"},{"time":"16:28","height":326,"type":"high"},{"time":"23:36","height":220,"type":"low"}],"09-06":[{"time":"03:37","height":256,"type":"high"},{"time":"11:07","height":141,"type":"low"},{"time":"18:30","height":336,"type":"high"}],"09-07":[{"time":"01:29","height":201,"type":"low"},{"time":"06:09","height":254,"type":"high"},{"time":"12:42","height":132,"type":"low"},{"time":"19:52","height":359,"type":"high"}],"09-08":[{"time":"02:36","height":170,"type":"low"},{"time":"07:38","height":276,"type":"high"},{"time":"14:09","height":110,"type":"low"},{"time":"20:48","height":380,"type":"high"}],"09-09":[{"time":"03:24","height":140,"type":"low"},{"time":"08:41","height":305,"type":"high"},{"time":"15:14","height":84,"type":"low"},{"time":"21:34","height":393,"type":"high"}],"09-10":[{"time":"04:05","height":114,"type":"low"},{"time":"09:32","height":332,"type":"high"},{"time":"16:05","height":66,"type":"low"},{"time":"22:13","height":396,"type":"high"}],"09-11":[{"time":"04:42","height":94,"type":"low"},{"time":"10:16","height":351,"type":"high"},{"time":"16:48","height":61,"type":"low"},{"time":"22:46","height":390,"type":"high"}],"09-12":[{"time":"05:18","height":83,"type":"low"},{"time":"10:55","height":362,"type":"high"},{"time":"17:28","height":70,"type":"low"},{"time":"23:13","height":378,"type":"high"}],"09-13":[{"time":"05:51","height":79,"type":"low"},{"time":"11:32","height":365,"type":"high"},{"time":"18:04","height":90,"type":"low"},{"time":"23:32","height":363,"type":"high"}],"09-14":[{"time":"06:21","height":84,"type":"low"},{"time":"12:07","height":361,"type":"high"},{"time":"18:38","height":117,"type":"low"},{"time":"23:44","height":348,"type":"high"}],"09-15":[{"time":"06:48","height":94,"type":"low"},{"time":"12:42","height":353,"type":"high"},{"time":"19:08","height":144,"type":"low"}],"09-16":[{"time":"00:01","height":332,"type":"high"},{"time":"07:12","height":107,"type":"low"},{"time":"13:18","height":344,"type":"high"},{"time":"19:38","height":170,"type":"low"}],"09-17":[{"time":"00:29","height":313,"type":"high"},{"time":"07:34","height":122,"type":"low"},{"time":"14:00","height":334,"type":"high"},{"time":"20:11","height":194,"type":"low"}],"09-18":[{"time":"01:04","height":291,"type":"high"},{"time":"08:00","height":138,"type":"low"},{"time":"14:49","height":324,"type":"high"},{"time":"20:58","height":216,"type":"low"}],"09-19":[{"time":"01:51","height":268,"type":"high"},{"time":"08:35","height":156,"type":"low"},{"time":"15:58","height":317,"type":"high"},{"time":"23:04","height":228,"type":"low"}],"09-20":[{"time":"03:05","height":247,"type":"high"},{"time":"09:34","height":173,"type":"low"},{"time":"17:54","height":321,"type":"high"}],"09-21":[{"time":"01:11","height":215,"type":"low"},{"time":"05:30","height":241,"type":"high"},{"time":"11:26","height":178,"type":"low"},{"time":"19:02","height":336,"type":"high"}],"09-22":[{"time":"02:10","height":195,"type":"low"},{"time":"06:54","height":259,"type":"high"},{"time":"13:03","height":165,"type":"low"},{"time":"19:54","height":350,"type":"high"}],"09-23":[{"time":"02:45","height":174,"type":"low"},{"time":"07:42","height":284,"type":"high"},{"time":"14:14","height":143,"type":"low"},{"time":"20:35","height":363,"type":"high"}],"09-24":[{"time":"03:16","height":153,"type":"low"},{"time":"08:23","height":312,"type":"high"},{"time":"15:08","height":120,"type":"low"},{"time":"21:10","height":371,"type":"high"}],"09-25":[{"time":"03:47","height":130,"type":"low"},{"time":"09:01","height":339,"type":"high"},{"time":"15:51","height":101,"type":"low"},{"time":"21:41","height":376,"type":"high"}],"09-26":[{"time":"04:18","height":108,"type":"low"},{"time":"09:39","height":362,"type":"high"},{"time":"16:30","height":90,"type":"low"},{"time":"22:07","height":377,"type":"high"}],"09-27":[{"time":"04:51","height":88,"type":"low"},{"time":"10:16","height":378,"type":"high"},{"time":"17:08","height":87,"type":"low"},{"time":"22:27","height":374,"type":"high"}],"09-28":[{"time":"05:24","height":73,"type":"low"},{"time":"10:54","height":386,"type":"high"},{"time":"17:45","height":94,"type":"low"},{"time":"22:44","height":368,"type":"high"}],"09-29":[{"time":"05:57","height":66,"type":"low"},{"time":"11:32","height":388,"type":"high"},{"time":"18:22","height":110,"type":"low"},{"time":"23:05","height":357,"type":"high"}],"09-30":[{"time":"06:31","height":68,"type":"low"},{"time":"12:13","height":384,"type":"high"},{"time":"19:00","height":133,"type":"low"},{"time":"23:34","height":341,"type":"high"}],"10-01":[{"time":"07:05","height":78,"type":"low"},{"time":"12:59","height":374,"type":"high"},{"time":"19:41","height":160,"type":"low"}],"10-02":[{"time":"00:10","height":319,"type":"high"},{"time":"07:40","height":95,"type":"low"},{"time":"13:54","height":361,"type":"high"},{"time":"20:31","height":189,"type":"low"}],"10-03":[{"time":"00:57","height":293,"type":"high"},{"time":"08:22","height":117,"type":"low"},{"time":"15:01","height":346,"type":"high"},{"time":"21:47","height":210,"type":"low"}],"10-04":[{"time":"02:04","height":266,"type":"high"},{"time":"09:25","height":141,"type":"low"},{"time":"16:32","height":337,"type":"high"},{"time":"23:45","height":208,"type":"low"}],"10-05":[{"time":"04:22","height":250,"type":"high"},{"time":"11:03","height":152,"type":"low"},{"time":"18:14","height":343,"type":"high"}],"10-06":[{"time":"01:14","height":183,"type":"low"},{"time":"06:33","height":267,"type":"high"},{"time":"12:44","height":142,"type":"low"},{"time":"19:27","height":356,"type":"high"}],"10-07":[{"time":"02:11","height":152,"type":"low"},{"time":"07:44","height":296,"type":"high"},{"time":"14:02","height":121,"type":"low"},{"time":"20:21","height":367,"type":"high"}],"10-08":[{"time":"02:57","height":124,"type":"low"},{"time":"08:39","height":326,"type":"high"},{"time":"15:00","height":101,"type":"low"},{"time":"21:04","height":371,"type":"high"}],"10-09":[{"time":"03:37","height":99,"type":"low"},{"time":"09:25","height":351,"type":"high"},{"time":"15:48","height":90,"type":"low"},{"time":"21:40","height":369,"type":"high"}],"10-10":[{"time":"04:13","height":82,"type":"low"},{"time":"10:06","height":368,"type":"high"},{"time":"16:29","height":90,"type":"low"},{"time":"22:08","height":362,"type":"high"}],"10-11":[{"time":"04:47","height":72,"type":"low"},{"time":"10:42","height":376,"type":"high"},{"time":"17:07","height":101,"type":"low"},{"time":"22:28","height":351,"type":"high"}],"10-12":[{"time":"05:18","height":71,"type":"low"},{"time":"11:16","height":377,"type":"high"},{"time":"17:42","height":117,"type":"low"},{"time":"22:40","height":341,"type":"high"}],"10-13":[{"time":"05:46","height":77,"type":"low"},{"time":"11:49","height":373,"type":"high"},{"time":"18:14","height":137,"type":"low"},{"time":"22:59","height":331,"type":"high"}],"10-14":[{"time":"06:11","height":88,"type":"low"},{"time":"12:22","height":366,"type":"high"},{"time":"18:44","height":156,"type":"low"},{"time":"23:28","height":319,"type":"high"}],"10-15":[{"time":"06:33","height":101,"type":"low"},{"time":"12:56","height":359,"type":"high"},{"time":"19:15","height":174,"type":"low"}],"10-16":[{"time":"00:04","height":303,"type":"high"},{"time":"06:58","height":116,"type":"low"},{"time":"13:36","height":350,"type":"high"},{"time":"19:50","height":191,"type":"low"}],"10-17":[{"time":"00:45","height":285,"type":"high"},{"time":"07:27","height":132,"type":"low"},{"time":"14:22","height":341,"type":"high"},{"time":"20:38","height":207,"type":"low"}],"10-18":[{"time":"01:35","height":267,"type":"high"},{"time":"08:04","height":151,"type":"low"},{"time":"15:19","height":331,"type":"high"},{"time":"22:08","height":216,"type":"low"}],"10-19":[{"time":"02:44","height":252,"type":"high"},{"time":"08:57","height":170,"type":"low"},{"time":"16:37","height":326,"type":"high"},{"time":"23:58","height":208,"type":"low"}],"10-20":[{"time":"04:26","height":247,"type":"high"},{"time":"10:34","height":181,"type":"low"},{"time":"17:58","height":330,"type":"high"}],"10-21":[{"time":"01:03","height":189,"type":"low"},{"time":"06:14","height":264,"type":"high"},{"time":"12:18","height":175,"type":"low"},{"time":"18:53","height":337,"type":"high"}],"10-22":[{"time":"01:48","height":167,"type":"low"},{"time":"07:10","height":290,"type":"high"},{"time":"13:39","height":157,"type":"low"},{"time":"19:38","height":344,"type":"high"}],"10-23":[{"time":"02:27","height":142,"type":"low"},{"time":"07:57","height":320,"type":"high"},{"time":"14:36","height":136,"type":"low"},{"time":"20:16","height":351,"type":"high"}],"10-24":[{"time":"03:04","height":115,"type":"low"},{"time":"08:39","height":348,"type":"high"},{"time":"15:23","height":118,"type":"low"},{"time":"20:48","height":355,"type":"high"}],"10-25":[{"time":"03:40","height":89,"type":"low"},{"time":"09:20","height":373,"type":"high"},{"time":"16:04","height":107,"type":"low"},{"time":"21:15","height":356,"type":"high"}],"10-26":[{"time":"04:15","height":67,"type":"low"},{"time":"10:01","height":390,"type":"high"},{"time":"16:45","height":104,"type":"low"},{"time":"21:40","height":354,"type":"high"}],"10-27":[{"time":"04:52","height":51,"type":"low"},{"time":"10:43","height":400,"type":"high"},{"time":"17:25","height":109,"type":"low"},{"time":"22:07","height":348,"type":"high"}],"10-28":[{"time":"05:28","height":45,"type":"low"},{"time":"11:26","height":401,"type":"high"},{"time":"18:06","height":123,"type":"low"},{"time":"22:39","height":337,"type":"high"}],"10-29":[{"time":"06:06","height":50,"type":"low"},{"time":"12:12","height":396,"type":"high"},{"time":"18:49","height":142,"type":"low"},{"time":"23:18","height":321,"type":"high"}],"10-30":[{"time":"06:44","height":63,"type":"low"},{"time":"13:02","height":385,"type":"high"},{"time":"19:37","height":163,"type":"low"}],"10-31":[{"time":"00:06","height":301,"type":"high"},{"time":"07:26","height":85,"type":"low"},{"time":"13:58","height":370,"type":"high"},{"time":"20:34","height":181,"type":"low"}],"11-01":[{"time":"01:06","height":279,"type":"high"},{"time":"08:17","height":111,"type":"low"},{"time":"15:02","height":355,"type":"high"},{"time":"21:50","height":189,"type":"low"}],"11-02":[{"time":"02:31","height":260,"type":"high"},{"time":"09:25","height":136,"type":"low"},{"time":"16:17","height":344,"type":"high"},{"time":"23:20","height":180,"type":"low"}],"11-03":[{"time":"04:43","height":259,"type":"high"},{"time":"10:54","height":149,"type":"low"},{"time":"17:33","height":339,"type":"high"}],"11-04":[{"time":"00:35","height":159,"type":"low"},{"time":"06:17","height":278,"type":"high"},{"time":"12:25","height":148,"type":"low"},{"time":"18:38","height":338,"type":"high"}],"11-05":[{"time":"01:33","height":134,"type":"low"},{"time":"07:28","height":304,"type":"high"},{"time":"13:39","height":138,"type":"low"},{"time":"19:34","height":337,"type":"high"}],"11-06":[{"time":"02:21","height":110,"type":"low"},{"time":"08:24","height":331,"type":"high"},{"time":"14:38","height":127,"type":"low"},{"time":"20:20","height":334,"type":"high"}],"11-07":[{"time":"03:03","height":89,"type":"low"},{"time":"09:09","height":353,"type":"high"},{"time":"15:27","height":121,"type":"low"},{"time":"20:56","height":330,"type":"high"}],"11-08":[{"time":"03:40","height":75,"type":"low"},{"time":"09:50","height":367,"type":"high"},{"time":"16:09","height":121,"type":"low"},{"time":"21:24","height":325,"type":"high"}],"11-09":[{"time":"04:14","height":68,"type":"low"},{"time":"10:26","height":375,"type":"high"},{"time":"16:47","height":126,"type":"low"},{"time":"21:45","height":321,"type":"high"}],"11-10":[{"time":"04:45","height":68,"type":"low"},{"time":"11:00","height":376,"type":"high"},{"time":"17:22","height":135,"type":"low"},{"time":"22:09","height":317,"type":"high"}],"11-11":[{"time":"05:13","height":72,"type":"low"},{"time":"11:32","height":373,"type":"high"},{"time":"17:54","height":146,"type":"low"},{"time":"22:38","height":313,"type":"high"}],"11-12":[{"time":"05:39","height":80,"type":"low"},{"time":"12:06","height":369,"type":"high"},{"time":"18:26","height":157,"type":"low"},{"time":"23:13","height":306,"type":"high"}],"11-13":[{"time":"06:06","height":90,"type":"low"},{"time":"12:41","height":363,"type":"high"},{"time":"18:59","height":168,"type":"low"},{"time":"23:51","height":296,"type":"high"}],"11-14":[{"time":"06:35","height":102,"type":"low"},{"time":"13:18","height":356,"type":"high"},{"time":"19:36","height":178,"type":"low"}],"11-15":[{"time":"00:32","height":285,"type":"high"},{"time":"07:09","height":117,"type":"low"},{"time":"14:00","height":348,"type":"high"},{"time":"20:22","height":186,"type":"low"}],"11-16":[{"time":"01:19","height":272,"type":"high"},{"time":"07:48","height":135,"type":"low"},{"time":"14:47","height":339,"type":"high"},{"time":"21:21","height":190,"type":"low"}],"11-17":[{"time":"02:20","height":261,"type":"high"},{"time":"08:38","height":152,"type":"low"},{"time":"15:40","height":330,"type":"high"},{"time":"22:34","height":186,"type":"low"}],"11-18":[{"time":"03:38","height":256,"type":"high"},{"time":"09:45","height":167,"type":"low"},{"time":"16:40","height":322,"type":"high"},{"time":"23:43","height":173,"type":"low"}],"11-19":[{"time":"05:06","height":265,"type":"high"},{"time":"11:11","height":174,"type":"low"},{"time":"17:41","height":319,"type":"high"}],"11-20":[{"time":"00:42","height":153,"type":"low"},{"time":"06:22","height":286,"type":"high"},{"time":"12:44","height":168,"type":"low"},{"time":"18:33","height":319,"type":"high"}],"11-21":[{"time":"01:31","height":128,"type":"low"},{"time":"07:21","height":313,"type":"high"},{"time":"13:55","height":153,"type":"low"},{"time":"19:17","height":321,"type":"high"}],"11-22":[{"time":"02:15","height":101,"type":"low"},{"time":"08:12","height":342,"type":"high"},{"time":"14:50","height":138,"type":"low"},{"time":"19:56","height":323,"type":"high"}],"11-23":[{"time":"02:58","height":74,"type":"low"},{"time":"09:01","height":368,"type":"high"},{"time":"15:39","height":126,"type":"low"},{"time":"20:33","height":325,"type":"high"}],"11-24":[{"time":"03:40","height":52,"type":"low"},{"time":"09:47","height":387,"type":"high"},{"time":"16:25","height":120,"type":"low"},{"time":"21:09","height":326,"type":"high"}],"11-25":[{"time":"04:22","height":36,"type":"low"},{"time":"10:35","height":398,"type":"high"},{"time":"17:10","height":120,"type":"low"},{"time":"21:48","height":323,"type":"high"}],"11-26":[{"time":"05:05","height":30,"type":"low"},{"time":"11:23","height":402,"type":"high"},{"time":"17:56","height":126,"type":"low"},{"time":"22:30","height":316,"type":"high"}],"11-27":[{"time":"05:49","height":33,"type":"low"},{"time":"12:12","height":397,"type":"high"},{"time":"18:43","height":135,"type":"low"},{"time":"23:18","height":306,"type":"high"}],"11-28":[{"time":"06:35","height":46,"type":"low"},{"time":"13:02","height":387,"type":"high"},{"time":"19:33","height":145,"type":"low"}],"11-29":[{"time":"00:12","height":293,"type":"high"},{"time":"07:23","height":66,"type":"low"},{"time":"13:54","height":374,"type":"high"},{"time":"20:27","height":153,"type":"low"}],"11-30":[{"time":"01:16","height":279,"type":"high"},{"time":"08:15","height":92,"type":"low"},{"time":"14:46","height":357,"type":"high"},{"time":"21:28","height":155,"type":"low"}],"12-01":[{"time":"02:41","height":269,"type":"high"},{"time":"09:14","height":119,"type":"low"},{"time":"15:41","height":340,"type":"high"},{"time":"22:35","height":149,"type":"low"}],"12-02":[{"time":"04:13","height":267,"type":"high"},{"time":"10:23","height":143,"type":"low"},{"time":"16:39","height":323,"type":"high"},{"time":"23:42","height":138,"type":"low"}],"12-03":[{"time":"05:38","height":277,"type":"high"},{"time":"11:46","height":158,"type":"low"},{"time":"17:36","height":309,"type":"high"}],"12-04":[{"time":"00:44","height":121,"type":"low"},{"time":"06:59","height":295,"type":"high"},{"time":"13:06","height":161,"type":"low"},{"time":"18:32","height":298,"type":"high"}],"12-05":[{"time":"01:37","height":104,"type":"low"},{"time":"08:02","height":317,"type":"high"},{"time":"14:13","height":156,"type":"low"},{"time":"19:24","height":292,"type":"high"}],"12-06":[{"time":"02:24","height":89,"type":"low"},{"time":"08:52","height":338,"type":"high"},{"time":"15:07","height":148,"type":"low"},{"time":"20:10","height":289,"type":"high"}],"12-07":[{"time":"03:04","height":78,"type":"low"},{"time":"09:33","height":353,"type":"high"},{"time":"15:52","height":142,"type":"low"},{"time":"20:49","height":290,"type":"high"}],"12-08":[{"time":"03:41","height":71,"type":"low"},{"time":"10:11","height":362,"type":"high"},{"time":"16:32","height":140,"type":"low"},{"time":"21:22","height":293,"type":"high"}],"12-09":[{"time":"04:15","height":67,"type":"low"},{"time":"10:46","height":366,"type":"high"},{"time":"17:07","height":141,"type":"low"},{"time":"21:53","height":297,"type":"high"}],"12-10":[{"time":"04:47","height":67,"type":"low"},{"time":"11:19","height":366,"type":"high"},{"time":"17:41","height":144,"type":"low"},{"time":"22:26","height":300,"type":"high"}],"12-11":[{"time":"05:18","height":69,"type":"low"},{"time":"11:53","height":364,"type":"high"},{"time":"18:13","height":148,"type":"low"},{"time":"23:01","height":301,"type":"high"}],"12-12":[{"time":"05:52","height":74,"type":"low"},{"time":"12:27","height":361,"type":"high"},{"time":"18:47","height":152,"type":"low"},{"time":"23:37","height":298,"type":"high"}],"12-13":[{"time":"06:26","height":83,"type":"low"},{"time":"13:01","height":356,"type":"high"},{"time":"19:22","height":154,"type":"low"}],"12-14":[{"time":"00:16","height":292,"type":"high"},{"time":"07:02","height":95,"type":"low"},{"time":"13:36","height":349,"type":"high"},{"time":"20:01","height":156,"type":"low"}],"12-15":[{"time":"00:59","height":283,"type":"high"},{"time":"07:40","height":110,"type":"low"},{"time":"14:12","height":340,"type":"high"},{"time":"20:43","height":155,"type":"low"}],"12-16":[{"time":"01:50","height":274,"type":"high"},{"time":"08:20","height":127,"type":"low"},{"time":"14:50","height":329,"type":"high"},{"time":"21:30","height":152,"type":"low"}],"12-17":[{"time":"02:53","height":267,"type":"high"},{"time":"09:07","height":145,"type":"low"},{"time":"15:33","height":316,"type":"high"},{"time":"22:22","height":146,"type":"low"}],"12-18":[{"time":"04:03","height":268,"type":"high"},{"time":"10:05","height":162,"type":"low"},{"time":"16:22","height":303,"type":"high"},{"time":"23:21","height":134,"type":"low"}],"12-19":[{"time":"05:17","height":278,"type":"high"},{"time":"11:29","height":172,"type":"low"},{"time":"17:18","height":292,"type":"high"}],"12-20":[{"time":"00:22","height":116,"type":"low"},{"time":"06:36","height":298,"type":"high"},{"time":"13:09","height":169,"type":"low"},{"time":"18:17","height":286,"type":"high"}],"12-21":[{"time":"01:20","height":93,"type":"low"},{"time":"07:47","height":325,"type":"high"},{"time":"14:21","height":157,"type":"low"},{"time":"19:13","height":287,"type":"high"}],"12-22":[{"time":"02:14","height":69,"type":"low"},{"time":"08:46","height":352,"type":"high"},{"time":"15:20","height":142,"type":"low"},{"time":"20:05","height":291,"type":"high"}],"12-23":[{"time":"03:08","height":47,"type":"low"},{"time":"09:39","height":374,"type":"high"},{"time":"16:13","height":130,"type":"low"},{"time":"20:54","height":297,"type":"high"}],"12-24":[{"time":"04:01","height":30,"type":"low"},{"time":"10:30","height":389,"type":"high"},{"time":"17:03","height":121,"type":"low"},{"time":"21:42","height":303,"type":"high"}],"12-25":[{"time":"04:53","height":19,"type":"low"},{"time":"11:19","height":395,"type":"high"},{"time":"17:50","height":115,"type":"low"},{"time":"22:31","height":307,"type":"high"}],"12-26":[{"time":"05:43","height":17,"type":"low"},{"time":"12:07","height":393,"type":"high"},{"time":"18:36","height":113,"type":"low"},{"time":"23:21","height":307,"type":"high"}],"12-27":[{"time":"06:31","height":26,"type":"low"},{"time":"12:52","height":385,"type":"high"},{"time":"19:21","height":114,"type":"low"}],"12-28":[{"time":"00:15","height":302,"type":"high"},{"time":"07:17","height":44,"type":"low"},{"time":"13:34","height":370,"type":"high"},{"time":"20:07","height":116,"type":"low"}],"12-29":[{"time":"01:15","height":293,"type":"high"},{"time":"08:03","height":72,"type":"low"},{"time":"14:14","height":351,"type":"high"},{"time":"20:53","height":119,"type":"low"}],"12-30":[{"time":"02:20","height":282,"type":"high"},{"time":"08:49","height":106,"type":"low"},{"time":"14:52","height":328,"type":"high"},{"time":"21:43","height":121,"type":"low"}],"12-31":[{"time":"03:27","height":273,"type":"high"},{"time":"09:41","height":141,"type":"low"},{"time":"15:32","height":304,"type":"high"},{"time":"22:38","height":122,"type":"low"}]};
-const DOCKS=[{"id":"wugang","name":"舟山武港","line":"L2","distance":"5NM","windows":[{"label":"初落(左靠)","ref":"high","occ":1,"offset":120,"pilot":80,"cond":""},{"label":"落末(左靠)","ref":"low","occ":2,"offset":60,"pilot":90,"cond":""},{"label":"初涨(右靠)","ref":"low","occ":1,"offset":120,"pilot":90,"cond":"10万吨级及以下"},{"label":"涨末(右靠)","ref":"high","occ":2,"offset":60,"pilot":80,"cond":"10万吨级及以下"}],"note":"10万吨级(不含)以上船舶不靠涨流"},{"id":"meidian","name":"舟山煤电(六横)","line":"L2","distance":"9NM","windows":[{"label":"初落(卸货1号泊位)","ref":"high","occ":1,"offset":120,"pilot":105,"cond":""},{"label":"落末(卸货1号泊位)","ref":"low","occ":2,"offset":60,"pilot":120,"cond":""},{"label":"初涨(卸货2号泊位)","ref":"low","occ":1,"offset":120,"pilot":120,"cond":""},{"label":"涨末(卸货2号泊位)","ref":"high","occ":2,"offset":60,"pilot":105,"cond":""}],"note":""},{"id":"zhongao","name":"海港中奥","line":"L2","distance":"10NM","windows":[{"label":"初落(左靠)","ref":"high","occ":1,"offset":120,"pilot":105,"cond":""},{"label":"落末(左靠)","ref":"low","occ":2,"offset":60,"pilot":120,"cond":""},{"label":"初涨(右靠)","ref":"low","occ":1,"offset":120,"pilot":120,"cond":"1号泊位"},{"label":"涨末(右靠)","ref":"high","occ":2,"offset":60,"pilot":105,"cond":"1号泊位"}],"note":""},{"id":"jinrun","name":"金润石油","line":"L2","distance":"17NM","windows":[{"label":"涨末(左靠)","ref":"high","occ":2,"offset":60,"pilot":150,"cond":""},{"label":"初涨(左靠)","ref":"low","occ":1,"offset":120,"pilot":150,"cond":"5万吨级以下"},{"label":"初落","ref":"high","occ":1,"offset":120,"pilot":150,"cond":"5万吨级以下"},{"label":"落末","ref":"low","occ":2,"offset":60,"pilot":150,"cond":"5万吨级以下"}],"note":"5万吨级(不含)以上不靠初涨和落水"},{"id":"huatai","name":"华泰石油","line":"L2/L1","distance":"13/12NM","windows":[{"label":"涨末(左靠)","ref":"high","occ":2,"offset":0,"pilot":120,"cond":""},{"label":"初涨(左靠)","ref":"low","occ":1,"offset":210,"pilot":135,"cond":"中小潮汛 10万吨级及以下"}],"note":"10万吨级(不含)以上不靠初涨; 冬季涨末提前0.5h"},{"id":"xingzhong","name":"兴中岙山","line":"L1","distance":"15NM","windows":[{"label":"初落(右靠)","ref":"high","occ":1,"offset":180,"pilot":135,"cond":""},{"label":"落末(右靠)","ref":"low","occ":2,"offset":-120,"pilot":150,"cond":"15万吨级及以下;重载VLCC中小潮汛"},{"label":"初涨(左靠)","ref":"low","occ":1,"offset":180,"pilot":150,"cond":"15万吨级及以下;重载VLCC中小潮汛"},{"label":"涨末(左靠)","ref":"high","occ":2,"offset":60,"pilot":135,"cond":""}],"note":"1、15万吨级（不含）以上重载船舶限制大潮汛落末初涨靠泊；小潮汛涨流可全时段靠泊。2、岙山 2 期靠初落（定海高潮后 2 小时）和落末(定海低潮后 1 小时)。"},{"id":"dading","name":"大鼎油储","line":"L1","distance":"15NM","windows":[{"label":"初落(右靠)","ref":"high","occ":1,"offset":150,"pilot":120,"cond":""},{"label":"落末(右靠)","ref":"low","occ":2,"offset":60,"pilot":135,"cond":""},{"label":"初涨(左靠)","ref":"low","occ":1,"offset":150,"pilot":135,"cond":""},{"label":"涨末(左靠)","ref":"high","occ":2,"offset":60,"pilot":120,"cond":""}],"note":""},{"id":"laotangshan","name":"老塘山","line":"L1/L2","distance":"30/38NM","windows":[{"label":"初落(右靠)","ref":"high","occ":1,"offset":30,"pilot":180,"cond":""},{"label":"落末(右靠)","ref":"low","occ":2,"offset":-30,"pilot":240,"cond":""},{"label":"初涨(左靠)","ref":"low","occ":1,"offset":60,"pilot":240,"cond":""},{"label":"涨末(左靠)","ref":"high","occ":2,"offset":-30,"pilot":180,"cond":""}],"note":"大潮汛避免靠落末; 冬季提前0.5h"},{"id":"waidiao","name":"外钓油品","line":"L1","distance":"32NM","windows":[{"label":"初落(右靠)","ref":"high","occ":1,"offset":120,"pilot":210,"cond":""}],"note":""},{"id":"cezi","name":"册子实华","line":"L1","distance":"32NM","windows":[{"label":"初落(左靠)","ref":"high","occ":1,"offset":150,"pilot":210,"cond":""}],"note":""}];
-const pad=n=>String(n).padStart(2,"0");
-const dateKey=(m,d)=>pad(m)+"-"+pad(d);
-const split=k=>{const [y,m,d]=k.split("-").map(Number);return{y,m,d}};
-const daysInMonth=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
-const beijingParts=()=>Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts().map(x=>[x.type,x.value]));
-const fullKey=(y,m,d)=>y+"-"+dateKey(m,d);
-const typeLabel=t=>t==="high"?"高潮":"低潮";
-const timeToMinutes=t=>{const [h,m]=t.split(":").map(Number);return h*60+m};
-const smoothNumber=n=>Number(n.toFixed(2));
-const buildTideCurvePath=pts=>pts.length?pts.slice(1).reduce((path,p,i)=>{const prev=pts[i];const span=p.x-prev.x;const handle=Math.max(span*.42,0);return path+" C "+smoothNumber(prev.x+handle)+" "+smoothNumber(prev.y)+" "+smoothNumber(p.x-handle)+" "+smoothNumber(p.y)+" "+smoothNumber(p.x)+" "+smoothNumber(p.y)},"M "+smoothNumber(pts[0].x)+" "+smoothNumber(pts[0].y)):"";
-const minutesToClock=m=>pad(Math.floor(m/60))+":"+pad(m%60);
-const formatTime=total=>{const day=Math.floor(total/1440);const minutes=((total%1440)+1440)%1440;const prefix=day===0?"":day===1?"次日 ":day===-1?"前日 ":(day>0?"+":"")+day+"日 ";return{absolute:total,dayOffset:day,minutes,label:prefix+minutesToClock(minutes)}};
-const formatOffset=m=>{const sign=m>=0?"后":"前";const value=Math.abs(m);const h=Math.floor(value/60);const mm=value%60;return sign+(h?h+"小时":"")+(mm?mm+"分钟":h?"":"0分钟")};
-const formatDuration=m=>{const h=Math.floor(m/60);const mm=m%60;return (h?h+"小时":"")+(mm?mm+"分钟":"")||"0分钟"};
-const todayKey=()=>{const p=beijingParts();return p.year+"-"+p.month+"-"+p.day};
-const addDay=(key,delta)=>{const {y,m,d}=split(key);return new Date(Date.UTC(y,m-1,d+delta)).toISOString().slice(0,10)};
-const buildWindows=(dock,tides)=>dock.windows.flatMap(rule=>tides.filter(t=>t.type===rule.ref).map((tide,index)=>{const berthAbs=timeToMinutes(tide.time)+rule.offset;return{id:rule.label+"-"+tide.time+"-"+index,rule,tide,berth:formatTime(berthAbs),report:formatTime(berthAbs-rule.pilot)}})).sort((a,b)=>a.berth.absolute-b.berth.absolute);
-let selectedDate=todayKey();
-let selectedDock="meidian";
-let selectedTheme=readTheme();
-function readTheme(){try{const theme=localStorage.getItem(THEME_STORAGE_KEY);if(theme==="light"||theme==="dark")return theme}catch{}return typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
-function renderThemeToggle(){const button=document.getElementById("theme-toggle");button.querySelectorAll("[data-theme-option]").forEach(option=>option.classList.toggle("active",option.dataset.themeOption===selectedTheme))}
-function selectTheme(theme){selectedTheme=theme;document.documentElement.dataset.theme=theme;try{localStorage.setItem(THEME_STORAGE_KEY,theme)}catch{}renderThemeToggle()}
-function renderControls(){const {y,m,d}=split(selectedDate);document.getElementById("history").hidden=y===YEAR;month.innerHTML=Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'月</option>').join("");month.value=m;day.innerHTML=Array.from({length:daysInMonth(y,m)},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'日</option>').join("");day.value=d}
-function renderDocks(){docks.innerHTML=DOCKS.map(d=>'<button class="dock-tab '+(d.id===selectedDock?'active':'')+'" data-id="'+d.id+'"><span>'+d.name+'</span><small>'+d.line+' · '+d.distance+'</small></button>').join("")}
-function renderSide(dock){side.innerHTML='<div class="dock-title"><p class="eyebrow">当前码头</p><h2>'+dock.name+'</h2><span>'+dock.line+' 报告线 · '+dock.distance+'</span></div><div class="rule-list">'+dock.windows.map(r=>'<div class="rule-row"><strong>'+r.label+'</strong><span>'+typeLabel(r.ref)+formatOffset(r.offset)+' · 航行 '+formatDuration(r.pilot)+'</span>'+(r.cond?'<small>'+r.cond+'</small>':'')+'</div>').join("")+'</div>'+(dock.note?'<p class="notice">'+dock.note+'</p>':'')}
-function renderTide(tides){const min=Math.min(...tides.map(t=>t.height));const max=Math.max(...tides.map(t=>t.height));const range=Math.max(max-min,1);const pts=tides.map(t=>({...t,x:timeToMinutes(t.time)/1440*100,y:78-(t.height-min)/range*46}));const path=buildTideCurvePath(pts);tide.innerHTML='<div class="section-heading"><div><p class="eyebrow">定海潮汐</p><h2>当天潮时与潮高</h2></div><div class="legend"><span><i class="legend-dot high"></i>高潮</span><span><i class="legend-dot low"></i>低潮</span></div></div><div class="curve-wrap"><svg viewBox="0 0 100 104" preserveAspectRatio="none"><line x1="0" y1="82" x2="100" y2="82" class="axis-line"></line><path d="'+path+'" class="tide-path"></path>'+pts.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="1.35" class="curve-point '+p.type+'"></circle>').join("")+'</svg><div class="tide-marks">'+pts.map(p=>'<div class="tide-mark" style="left:'+p.x+'%"><span class="mark-pill '+p.type+'">'+typeLabel(p.type)+'</span><strong>'+p.time+'</strong><small>'+p.height+'cm</small></div>').join("")+'</div></div><div class="time-axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>'}
-let displayedWindows=null;
-function windowHighlight(windows){
-  const p=beijingParts();
-  const today=[p.year,p.month,p.day].join("-");
-  if(selectedDate<today)return{nextId:null,finished:false};
-  if(selectedDate>today)return{nextId:windows[0]?.id??null,finished:false};
-  const now=Number(p.hour)*60+Number(p.minute);
-  const next=windows.find(w=>w.berth.absolute>=now);
-  return{nextId:next?.id??null,finished:!next};
-}
-function updateWindowHighlight(){
-  if(!displayedWindows)return;
-  const {windows,nextId,finished}=displayedWindows;
-  const state=windowHighlight(windows);
-  if(state.nextId!==nextId||state.finished!==finished)renderWindows(windows,state);
-}
-function renderWindows(windows,state=windowHighlight(windows)){
-  const {nextId,finished}=state;
-  displayedWindows={windows,nextId,finished};
-  const notice=finished?'<p class="notice" role="status">今日无后续靠泊窗口，以下时段仅供查阅。</p>':'';
-  const {y,m,d}=split(selectedDate);document.getElementById("windows").innerHTML='<div class="section-heading"><div><p class="eyebrow">'+y+'年'+m+'月'+d+'日</p><h2>合适靠泊时间</h2></div><span class="count-pill">'+windows.length+' 个窗口</span></div>'+notice+'<div class="window-grid">'+windows.map(w=>'<article class="window-card '+(w.id===nextId?'next':'')+'"><div class="window-topline"><span class="window-label">'+w.rule.label+'</span>'+(w.id===nextId?'<span class="next-badge">下一窗口</span>':'')+'</div><div class="window-times"><div><span>靠泊</span><strong>'+w.berth.label+'</strong></div><div><span>到线</span><strong>'+w.report.label+'</strong></div></div><div class="window-meta"><span>'+typeLabel(w.tide.type)+' '+w.tide.time+' '+formatOffset(w.rule.offset)+'</span><span>航行 '+formatDuration(w.rule.pilot)+'</span>'+(w.rule.cond?'<span>'+w.rule.cond+'</span>':'')+'</div></article>').join("")+'</div>'}
-function render(){
-  renderControls();renderDocks();
-  const dock=DOCKS.find(d=>d.id===selectedDock)||DOCKS[0];
-  const {y,m,d}=split(selectedDate);
-  const tides=y===YEAR?TIDE_DATA[dateKey(m,d)]:null;
-  renderSide(dock);
-  if(!tides?.length){
-    displayedWindows=null;
-    document.getElementById("windows").innerHTML='<div class="section-heading"><div><p class="eyebrow">'+y+'年'+m+'月'+d+'日 · 北京时间</p><h2>暂无数据</h2></div></div><p>当前仅收录 '+YEAR+' 年定海潮汐，无法给出所查日期的靠泊窗口。</p>';
-    tide.innerHTML="";
-    tide.hidden=true;
-    return;
-  }
-  tide.hidden=false;
-  renderTide(tides);renderWindows(buildWindows(dock,tides));
-}
-month.addEventListener("change",e=>{const {y,d}=split(selectedDate);const m=Number(e.target.value);selectedDate=fullKey(y,m,Math.min(d,daysInMonth(y,m)));render()});
-day.addEventListener("change",e=>{const {y,m}=split(selectedDate);selectedDate=fullKey(y,m,Number(e.target.value));render()});
-document.getElementById("history").addEventListener("click",()=>{selectedDate=fullKey(YEAR,12,31);render()});
-prev.addEventListener("click",()=>{selectedDate=addDay(selectedDate,-1);render()});
-next.addEventListener("click",()=>{selectedDate=addDay(selectedDate,1);render()});
-today.addEventListener("click",()=>{selectedDate=todayKey();render()});
-document.getElementById("theme-toggle").addEventListener("click",()=>selectTheme(selectedTheme==="dark"?"light":"dark"));
-docks.addEventListener("click",e=>{const button=e.target.closest("button[data-id]");if(!button)return;selectedDock=button.dataset.id;render()});
-document.getElementById("install-copy").addEventListener("click",async e=>{try{await navigator.clipboard.writeText(INSTALL_COMMAND);e.currentTarget.textContent="已复制";setTimeout(()=>{e.currentTarget.textContent="复制安装命令"},1800)}catch{e.currentTarget.textContent="复制失败";setTimeout(()=>{e.currentTarget.textContent="复制安装命令"},1800)}});
-render();
-renderThemeToggle();
-setInterval(updateWindowHighlight,15000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateWindowHighlight()});
-</script>
+
+    <!-- 4. Calm Bottom Info & Agent Skill Row -->
+    <section class="bottom-grid" aria-label="潮汛说明与 Agent Skill">
+      <div class="note-card">
+        <div class="panel-kicker">潮汛与基准说明</div>
+        <h3>大潮汛 · 中潮汛 · 小潮汛判别</h3>
+        <p>大潮汛是指农历初一、十六前二天后三天；小潮汛是指农历初八至十一、廿三至廿六；其余日期为中潮汛。部分大型泊位（如兴中岙山重载 VLCC、老塘山、华泰石油初涨）在大潮汛或冬季存在靠泊限制，请结合左侧码头备注核对。</p>
+        <div class="note-card__meta">参考站：定海 (DINGHAI) · 30°00'N, 122°04'E · 已收录 2026–2027 全年 730 天高低潮数据</div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-card__head">
+          <div>
+            <div class="panel-kicker">Agent Skill</div>
+            <h3>一键接入靠泊窗口 Skill</h3>
+          </div>
+          <span class="chip chip--mono">zhoushan-berth-window</span>
+        </div>
+        <code class="skill-cmd">curl -fsSL https://www.zsagent01.com/kaobo/install-zhoushan-berth-window.sh | bash</code>
+        <div class="skill-actions">
+          <button type="button" class="skill-btn skill-btn--primary" id="install-copy">复制安装命令</button>
+          <a class="skill-btn" href="zhoushan-berth-window.zip" download>下载 Skill 包</a>
+          <a class="skill-btn" href="skill-manifest.json">Manifest</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const INSTALL_COMMAND = 'curl -fsSL https://www.zsagent01.com/kaobo/install-zhoushan-berth-window.sh | bash';
+      const TIDE_BY_YEAR = window.DINGHAI_TIDE_DATA || {};
+      const SUPPORTED_YEARS = Object.keys(TIDE_BY_YEAR).map(Number).sort((a, b) => a - b);
+      const MIN_DATE = (SUPPORTED_YEARS[0] || 2026) + '-01-01';
+      const MAX_DATE = (SUPPORTED_YEARS[SUPPORTED_YEARS.length - 1] || 2027) + '-12-31';
+
+      const DOCKS = [
+        {
+          id: 'wugang', name: '舟山武港', line: 'L2', distance: '5NM',
+          windows: [
+            { label: '初落(左靠)', ref: 'high', occ: 1, offset: 120, pilot: 80, cond: '' },
+            { label: '落末(左靠)', ref: 'low', occ: 2, offset: 60, pilot: 90, cond: '' },
+            { label: '初涨(右靠)', ref: 'low', occ: 1, offset: 120, pilot: 90, cond: '10万吨级及以下' },
+            { label: '涨末(右靠)', ref: 'high', occ: 2, offset: 60, pilot: 80, cond: '10万吨级及以下' }
+          ],
+          note: '10万吨级(不含)以上船舶不靠涨流'
+        },
+        {
+          id: 'meidian', name: '舟山煤电(六横)', line: 'L2', distance: '9NM',
+          windows: [
+            { label: '初落(卸货1号泊位)', ref: 'high', occ: 1, offset: 120, pilot: 105, cond: '' },
+            { label: '落末(卸货1号泊位)', ref: 'low', occ: 2, offset: 60, pilot: 120, cond: '' },
+            { label: '初涨(卸货2号泊位)', ref: 'low', occ: 1, offset: 120, pilot: 120, cond: '' },
+            { label: '涨末(卸货2号泊位)', ref: 'high', occ: 2, offset: 60, pilot: 105, cond: '' }
+          ],
+          note: ''
+        },
+        {
+          id: 'zhongao', name: '海港中奥', line: 'L2', distance: '10NM',
+          windows: [
+            { label: '初落(左靠)', ref: 'high', occ: 1, offset: 120, pilot: 105, cond: '' },
+            { label: '落末(左靠)', ref: 'low', occ: 2, offset: 60, pilot: 120, cond: '' },
+            { label: '初涨(右靠)', ref: 'low', occ: 1, offset: 120, pilot: 120, cond: '1号泊位' },
+            { label: '涨末(右靠)', ref: 'high', occ: 2, offset: 60, pilot: 105, cond: '1号泊位' }
+          ],
+          note: ''
+        },
+        {
+          id: 'jinrun', name: '金润石油', line: 'L2', distance: '17NM',
+          windows: [
+            { label: '涨末(左靠)', ref: 'high', occ: 2, offset: 60, pilot: 150, cond: '' },
+            { label: '初涨(左靠)', ref: 'low', occ: 1, offset: 120, pilot: 150, cond: '5万吨级以下' },
+            { label: '初落', ref: 'high', occ: 1, offset: 120, pilot: 150, cond: '5万吨级以下' },
+            { label: '落末', ref: 'low', occ: 2, offset: 60, pilot: 150, cond: '5万吨级以下' }
+          ],
+          note: '5万吨级(不含)以上不靠初涨和落水'
+        },
+        {
+          id: 'huatai', name: '华泰石油', line: 'L2/L1', distance: '13/12NM',
+          windows: [
+            { label: '涨末(左靠)', ref: 'high', occ: 2, offset: 0, pilot: 120, cond: '' },
+            { label: '初涨(左靠)', ref: 'low', occ: 1, offset: 210, pilot: 135, cond: '中小潮汛 10万吨级及以下' }
+          ],
+          note: '10万吨级(不含)以上不靠初涨; 冬季涨末提前0.5h'
+        },
+        {
+          id: 'xingzhong', name: '兴中岙山', line: 'L1', distance: '15NM',
+          windows: [
+            { label: '初落(右靠)', ref: 'high', occ: 1, offset: 180, pilot: 135, cond: '' },
+            { label: '落末(右靠)', ref: 'low', occ: 2, offset: -120, pilot: 150, cond: '15万吨级及以下;重载VLCC中小潮汛' },
+            { label: '初涨(左靠)', ref: 'low', occ: 1, offset: 180, pilot: 150, cond: '15万吨级及以下;重载VLCC中小潮汛' },
+            { label: '涨末(左靠)', ref: 'high', occ: 2, offset: 60, pilot: 135, cond: '' }
+          ],
+          note: '1、15万吨级（不含）以上重载船舶限制大潮汛落末初涨靠泊；小潮汛涨流可全时段靠泊。2、岙山 2 期靠初落（定海高潮后 2 小时）和落末(定海低潮后 1 小时)。'
+        },
+        {
+          id: 'dading', name: '大鼎油储', line: 'L1', distance: '15NM',
+          windows: [
+            { label: '初落(右靠)', ref: 'high', occ: 1, offset: 150, pilot: 120, cond: '' },
+            { label: '落末(右靠)', ref: 'low', occ: 2, offset: 60, pilot: 135, cond: '' },
+            { label: '初涨(左靠)', ref: 'low', occ: 1, offset: 150, pilot: 135, cond: '' },
+            { label: '涨末(左靠)', ref: 'high', occ: 2, offset: 60, pilot: 120, cond: '' }
+          ],
+          note: ''
+        },
+        {
+          id: 'laotangshan', name: '老塘山', line: 'L1/L2', distance: '30/38NM',
+          windows: [
+            { label: '初落(右靠)', ref: 'high', occ: 1, offset: 30, pilot: 180, cond: '' },
+            { label: '落末(右靠)', ref: 'low', occ: 2, offset: -30, pilot: 240, cond: '' },
+            { label: '初涨(左靠)', ref: 'low', occ: 1, offset: 60, pilot: 240, cond: '' },
+            { label: '涨末(左靠)', ref: 'high', occ: 2, offset: -30, pilot: 180, cond: '' }
+          ],
+          note: '大潮汛避免靠落末; 冬季提前0.5h'
+        },
+        {
+          id: 'waidiao', name: '外钓油品', line: 'L1', distance: '32NM',
+          windows: [
+            { label: '初落(右靠)', ref: 'high', occ: 1, offset: 120, pilot: 210, cond: '' }
+          ],
+          note: ''
+        },
+        {
+          id: 'cezi', name: '册子实华', line: 'L1', distance: '32NM',
+          windows: [
+            { label: '初落(左靠)', ref: 'high', occ: 1, offset: 150, pilot: 210, cond: '' }
+          ],
+          note: ''
+        }
+      ];
+
+      const pad = n => String(n).padStart(2, '0');
+      const dateKey = (m, d) => pad(m) + '-' + pad(d);
+      const splitDate = k => { const [y, m, d] = k.split('-').map(Number); return { y, m, d }; };
+      const daysInMonth = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const fullKey = (y, m, d) => y + '-' + dateKey(m, d);
+      const typeLabel = t => t === 'high' ? '高潮' : '低潮';
+      const timeToMinutes = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+      const minutesToClock = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+      const round2 = n => Number(n.toFixed(2));
+
+      const beijingParts = () => Object.fromEntries(
+        new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Shanghai',
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+        }).formatToParts().map(x => [x.type, x.value])
+      );
+
+      const todayKey = () => {
+        const p = beijingParts();
+        return `${p.year}-${p.month}-${p.day}`;
+      };
+
+      const clampSupportedDate = key => {
+        if (key < MIN_DATE) return MIN_DATE;
+        if (key > MAX_DATE) return MAX_DATE;
+        return key;
+      };
+
+      const addDay = (key, delta) => {
+        const { y, m, d } = splitDate(key);
+        return new Date(Date.UTC(y, m - 1, d + delta)).toISOString().slice(0, 10);
+      };
+
+      const formatTime = total => {
+        const dayOffset = Math.floor(total / 1440);
+        const minutes = ((total % 1440) + 1440) % 1440;
+        const clock = minutesToClock(minutes);
+        const prefix = dayOffset === 0 ? '' : dayOffset === 1 ? '次日' : dayOffset === -1 ? '前日' : (dayOffset > 0 ? '+' : '') + dayOffset + '日';
+        return {
+          absolute: total,
+          dayOffset,
+          minutes,
+          clock,
+          prefix,
+          label: prefix ? `${prefix} ${clock}` : clock
+        };
+      };
+
+      const formatOffset = m => {
+        const sign = m >= 0 ? '后' : '前';
+        const value = Math.abs(m);
+        const h = Math.floor(value / 60);
+        const mm = value % 60;
+        return sign + (h ? h + '小时' : '') + (mm ? mm + '分钟' : h ? '' : '0分钟');
+      };
+
+      const formatDuration = m => {
+        const h = Math.floor(m / 60);
+        const mm = m % 60;
+        return (h ? h + '小时' : '') + (mm ? mm + '分钟' : '') || '0分钟';
+      };
+
+      const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+      const weekdayLabel = key => {
+        const { y, m, d } = splitDate(key);
+        return WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+      };
+
+      // Lunar date & spring/neap tide phase via Intl Chinese calendar
+      function getLunarAndPhase(key) {
+        try {
+          const dayNumFmt = new Intl.DateTimeFormat('en-u-ca-chinese', { timeZone: 'UTC', day: 'numeric' });
+          const zhFmt = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', { timeZone: 'UTC', month: 'long', day: 'numeric' });
+          const getLunarDay = k => {
+            const { y, m, d } = splitDate(k);
+            const raw = dayNumFmt.format(new Date(Date.UTC(y, m - 1, d, 12)));
+            const n = parseInt(raw.replace(/\D/g, ''), 10);
+            return Number.isFinite(n) ? n : null;
+          };
+          const { y, m, d } = splitDate(key);
+          const curDay = getLunarDay(key);
+          if (!curDay) return null;
+
+          const lunarText = zhFmt.format(new Date(Date.UTC(y, m - 1, d, 12)))
+            .replace(/^\d+年?/, '')
+            .replace(/^[^\u4e00-\u9fa5]*/, '');
+
+          // 大潮汛：初一、十六前二天后三天
+          let isSpring = false;
+          for (const delta of [-3, -2, -1, 0, 1, 2]) {
+            const checkDay = getLunarDay(addDay(key, delta));
+            if (checkDay === 1 || checkDay === 16) {
+              isSpring = true;
+              break;
+            }
+          }
+          let phase = '中潮汛';
+          let phaseClass = 'chip--teal';
+          if (isSpring) {
+            phase = '大潮汛';
+            phaseClass = 'chip--amber';
+          } else if ((curDay >= 8 && curDay <= 11) || (curDay >= 23 && curDay <= 26)) {
+            phase = '小潮汛';
+            phaseClass = 'chip--twilight';
+          }
+          return { lunarText, phase, phaseClass };
+        } catch {
+          return null;
+        }
+      }
+
+      const buildWindows = (dock, tides) => dock.windows
+        .flatMap(rule => tides
+          .filter(t => t.type === rule.ref)
+          .map((tide, idx) => {
+            const berthAbs = timeToMinutes(tide.time) + rule.offset;
+            return {
+              id: `${rule.label}-${tide.time}-${idx}`,
+              rule,
+              tide,
+              berth: formatTime(berthAbs),
+              report: formatTime(berthAbs - rule.pilot)
+            };
+          })
+        )
+        .sort((a, b) => a.berth.absolute - b.berth.absolute);
+
+      function buildSmoothPath(pts) {
+        if (!pts.length) return '';
+        let d = `M ${round2(pts[0].x)} ${round2(pts[0].y)}`;
+        for (let i = 1; i < pts.length; i++) {
+          const prev = pts[i - 1];
+          const cur = pts[i];
+          const dx = Math.max((cur.x - prev.x) * 0.42, 0);
+          d += ` C ${round2(prev.x + dx)} ${round2(prev.y)} ${round2(cur.x - dx)} ${round2(cur.y)} ${round2(cur.x)} ${round2(cur.y)}`;
+        }
+        return d;
+      }
+
+      function copyWithFeedback(text, msg, btn) {
+        if (window.zsCopy) {
+          window.zsCopy(text, msg);
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        if (btn) {
+          const orig = btn.dataset.origLabel || btn.textContent;
+          btn.dataset.origLabel = orig;
+          if (!btn.classList.contains('card-copy-btn')) {
+            btn.textContent = '已复制';
+            setTimeout(() => { btn.textContent = orig; }, 1600);
+          }
+        }
+      }
+
+      // Elements
+      const docksEl = document.getElementById('docks');
+      const sideEl = document.getElementById('side');
+      const windowsEl = document.getElementById('windows');
+      const tideEl = document.getElementById('tide');
+      const datePicker = document.getElementById('date-picker');
+      const prevDayBtn = document.getElementById('prev-day');
+      const nextDayBtn = document.getElementById('next-day');
+      const todayBtn = document.getElementById('today-btn');
+      const yearBtns = Array.from(document.querySelectorAll('.year-btn'));
+
+      // State
+      let selectedDate = clampSupportedDate(todayKey());
+      let selectedDock = 'meidian';
+      let displayedState = null;
+
+      function getTidesForDate(key) {
+        const { y, m, d } = splitDate(key);
+        const yearMap = TIDE_BY_YEAR[String(y)];
+        return yearMap ? yearMap[dateKey(m, d)] : null;
+      }
+
+      function windowHighlight(windows) {
+        const p = beijingParts();
+        const today = `${p.year}-${p.month}-${p.day}`;
+        if (selectedDate < today) return { nextId: null, finished: false, isToday: false, nowMin: null };
+        if (selectedDate > today) return { nextId: windows[0]?.id ?? null, finished: false, isToday: false, nowMin: null };
+        const nowMin = Number(p.hour) * 60 + Number(p.minute);
+        const next = windows.find(w => w.berth.absolute >= nowMin);
+        return { nextId: next?.id ?? null, finished: !next, isToday: true, nowMin };
+      }
+
+      function renderControls() {
+        const { y } = splitDate(selectedDate);
+        datePicker.value = selectedDate;
+        prevDayBtn.disabled = selectedDate <= MIN_DATE;
+        nextDayBtn.disabled = selectedDate >= MAX_DATE;
+        yearBtns.forEach(btn => {
+          const active = Number(btn.dataset.year) === y;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+      }
+
+      function renderDocks() {
+        docksEl.innerHTML = DOCKS.map(d => `
+          <button type="button" class="dock-tab${d.id === selectedDock ? ' is-active' : ''}" data-id="${d.id}" aria-pressed="${d.id === selectedDock}">
+            <span class="dock-tab__name">
+              <span>${d.name}</span>
+              <span class="dock-tab__dot" aria-hidden="true"></span>
+            </span>
+            <span class="dock-tab__meta">${d.line} · ${d.distance}</span>
+          </button>
+        `).join('');
+      }
+
+      function renderSide(dock) {
+        const pilots = dock.windows.map(w => w.pilot);
+        const minP = Math.min(...pilots);
+        const maxP = Math.max(...pilots);
+        const pilotSummary = minP === maxP ? formatDuration(minP) : `${formatDuration(minP)}–${formatDuration(maxP)}`;
+
+        sideEl.innerHTML = `
+          <div class="dock-header">
+            <div class="panel-kicker">当前作业码头</div>
+            <h2>${dock.name}</h2>
+            <div class="dock-chips">
+              <span class="chip chip--teal chip--mono">${dock.line} 报告线</span>
+              <span class="chip chip--mono">航距 ${dock.distance}</span>
+              <span class="chip">引航 ${pilotSummary}</span>
+            </div>
+          </div>
+
+          <div class="rule-list">
+            ${dock.windows.map(r => `
+              <div class="rule-item">
+                <div class="rule-item__top">
+                  <span class="rule-item__name">${r.label}</span>
+                  <span class="rule-item__pilot">航行 ${formatDuration(r.pilot)}</span>
+                </div>
+                <div class="rule-item__formula">定海${typeLabel(r.ref)}${formatOffset(r.offset)}靠泊</div>
+                ${r.cond ? `<div class="rule-item__cond">适用：${r.cond}</div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+
+          ${dock.note ? `
+            <div class="dock-notice">
+              <strong>靠泊注意事项</strong>
+              ${dock.note}
+            </div>
+          ` : ''}
+        `;
+      }
+
+      function formatTimeHtml(t) {
+        return t.prefix
+          ? `<span class="day-tag">${t.prefix}</span><span>${t.clock}</span>`
+          : `<span>${t.clock}</span>`;
+      }
+
+      function buildDispatchText(dock, windows, dateStr) {
+        const { y, m, d } = splitDate(dateStr);
+        const lunar = getLunarAndPhase(dateStr);
+        const phaseTxt = lunar ? `（${lunar.phase}）` : '';
+        const header = `【${dock.name} 靠泊窗口】${y}年${m}月${d}日 ${weekdayLabel(dateStr)}${phaseTxt} · ${dock.line} (${dock.distance})`;
+        const lines = windows.map(w =>
+          `- ${w.rule.label}：靠泊 ${w.berth.label} ｜ 抵${dock.line} ${w.report.label}` +
+          (w.rule.cond ? `（${w.rule.cond}）` : '')
+        );
+        return [header, ...lines].join('\n');
+      }
+
+      function renderWindows(dock, windows, state = windowHighlight(windows)) {
+        displayedState = { dock, windows, ...state };
+        const { y, m, d } = splitDate(selectedDate);
+        const lunar = getLunarAndPhase(selectedDate);
+        const wk = weekdayLabel(selectedDate);
+
+        const dateMetaHtml = [
+          `<span class="mono">${y}年${pad(m)}月${pad(d)}日</span>`,
+          `<span>${wk}</span>`,
+          lunar?.lunarText ? `<span>农历${lunar.lunarText}</span>` : '',
+          lunar?.phase ? `<span class="chip ${lunar.phaseClass}">${lunar.phase}</span>` : ''
+        ].filter(Boolean).join('');
+
+        const bannerHtml = state.finished
+          ? `<div class="status-banner" role="status">今日后续靠泊窗口已结束，以下为当日全部窗口供核对，或点击「›」查看明日窗口。</div>`
+          : '';
+
+        windowsEl.innerHTML = `
+          <div class="panel-head">
+            <div>
+              <div class="panel-kicker">靠泊与到线时间 · 北京时间</div>
+              <h2>合适靠泊窗口</h2>
+              <div class="date-context">${dateMetaHtml}</div>
+            </div>
+            <div class="panel-actions">
+              <span class="chip chip--mono">${windows.length} 个窗口</span>
+              <button type="button" class="action-btn" id="copy-all-windows" title="复制当日全部靠泊窗口用于微信/邮件发送">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>复制全部窗口</span>
+              </button>
+            </div>
+          </div>
+
+          ${bannerHtml}
+
+          <div class="window-grid">
+            ${windows.map((w, idx) => {
+              const isNext = w.id === state.nextId;
+              const isPast = state.isToday && state.nowMin != null && w.berth.absolute < state.nowMin;
+              return `
+                <article class="window-card${isNext ? ' is-next' : ''}${isPast ? ' is-past' : ''}">
+                  <div class="window-card__top">
+                    <span class="window-card__label">${w.rule.label}</span>
+                    <div class="window-card__badges">
+                      ${isNext ? '<span class="next-pill">下一窗口</span>' : ''}
+                      <button type="button" class="card-copy-btn" data-win-idx="${idx}" title="复制此窗口" aria-label="复制 ${w.rule.label} 靠泊窗口">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="window-times">
+                    <div class="time-box time-box--primary">
+                      <span class="time-box__label">靠泊时间</span>
+                      <strong class="time-box__value">${formatTimeHtml(w.berth)}</strong>
+                    </div>
+                    <div class="time-box">
+                      <span class="time-box__label">抵 ${dock.line} 报告线</span>
+                      <strong class="time-box__value">${formatTimeHtml(w.report)}</strong>
+                    </div>
+                  </div>
+
+                  <div class="window-meta">
+                    <span class="meta-pill">定海${typeLabel(w.tide.type)} ${w.tide.time} (${formatOffset(w.rule.offset)})</span>
+                    <span class="meta-pill">航行 ${formatDuration(w.rule.pilot)}</span>
+                    ${w.rule.cond ? `<span class="meta-pill meta-pill--warn">${w.rule.cond}</span>` : ''}
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        const copyAllBtn = document.getElementById('copy-all-windows');
+        copyAllBtn?.addEventListener('click', () => {
+          copyWithFeedback(buildDispatchText(dock, windows, selectedDate), `已复制 ${dock.name} 当日 ${windows.length} 个靠泊窗口`, copyAllBtn);
+        });
+
+        windowsEl.querySelectorAll('.card-copy-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const w = windows[Number(btn.dataset.winIdx)];
+            if (!w) return;
+            const txt = `${selectedDate} ${dock.name} ${w.rule.label}：靠泊 ${w.berth.label}，抵${dock.line}报告线 ${w.report.label}（定海${typeLabel(w.tide.type)} ${w.tide.time} ${formatOffset(w.rule.offset)}，航行 ${formatDuration(w.rule.pilot)}）`;
+            copyWithFeedback(txt, `已复制「${w.rule.label}」窗口时间`, btn);
+          });
+        });
+      }
+
+      function renderTide(tides, isToday, nowMin) {
+        const heights = tides.map(t => t.height);
+        const minH = Math.min(...heights);
+        const maxH = Math.max(...heights);
+        const range = Math.max(maxH - minH, 1);
+
+        // SVG geometry: generous vertical & horizontal padding so high/low labels never overlap dots or axis
+        const W = 720;
+        const H = 188;
+        const padL = 26;
+        const padR = 26;
+        const topY = 36;
+        const botY = 122;
+        const axisY = 154;
+        const plotW = W - padL - padR;
+        const plotH = botY - topY;
+        const xForMin = m => padL + (m / 1440) * plotW;
+        const yForH = h => botY - ((h - minH) / range) * plotH;
+
+        const pts = tides.map(t => ({
+          ...t,
+          min: timeToMinutes(t.time),
+          x: xForMin(timeToMinutes(t.time)),
+          y: yForH(t.height)
+        }));
+
+        const curvePath = buildSmoothPath(pts);
+        const areaPath = pts.length
+          ? `${curvePath} L ${round2(pts[pts.length - 1].x)} ${axisY} L ${round2(pts[0].x)} ${axisY} Z`
+          : '';
+
+        const gridHours = [0, 6, 12, 18, 24];
+        const gridSvg = gridHours.map(hr => {
+          const gx = round2(xForMin(hr * 60));
+          const anchor = hr === 0 ? 'start' : hr === 24 ? 'end' : 'middle';
+          return `
+            <line x1="${gx}" y1="18" x2="${gx}" y2="${axisY}" class="tide-grid-line"></line>
+            <text x="${gx}" y="${H - 10}" text-anchor="${anchor}" class="tide-axis-label">${pad(hr)}:00</text>
+          `;
+        }).join('');
+
+        const nowSvg = (isToday && nowMin != null) ? (() => {
+          const nx = round2(xForMin(nowMin));
+          const anchor = nowMin < 120 ? 'start' : nowMin > 1320 ? 'end' : 'middle';
+          return `
+            <line x1="${nx}" y1="16" x2="${nx}" y2="${axisY}" class="tide-now-line"></line>
+            <text x="${nx}" y="12" text-anchor="${anchor}" class="tide-now-label">此刻 ${minutesToClock(nowMin)}</text>
+          `;
+        })() : '';
+
+        const ptsSvg = pts.map(p => {
+          const isHigh = p.type === 'high';
+          const labelY = isHigh ? Math.max(p.y - 13, 23) : Math.min(p.y + 21, axisY - 8);
+          const anchor = p.x < padL + 44 ? 'start' : p.x > W - padR - 44 ? 'end' : 'middle';
+          return `
+            <circle cx="${round2(p.x)}" cy="${round2(p.y)}" r="5" class="${isHigh ? 'tide-point-high' : 'tide-point-low'}"></circle>
+            <text x="${round2(p.x)}" y="${round2(labelY)}" text-anchor="${anchor}" class="tide-val-label">${p.height}cm</text>
+          `;
+        }).join('');
+
+        const seqLabels = ['第 1 潮', '第 2 潮', '第 3 潮', '第 4 潮'];
+
+        tideEl.innerHTML = `
+          <div class="panel-head">
+            <div>
+              <div class="panel-kicker">定海站潮汐曲线</div>
+              <h2>当日高低潮时与潮高</h2>
+            </div>
+            <div class="tide-legend">
+              <span class="chip chip--mono">日潮差 ${maxH - minH} cm</span>
+              <span class="legend-item"><i class="legend-dot legend-dot--high"></i>高潮</span>
+              <span class="legend-item"><i class="legend-dot legend-dot--low"></i>低潮</span>
+            </div>
+          </div>
+
+          <div class="tide-chart-box">
+            <svg class="tide-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="定海站当日潮汐变化曲线">
+              <defs>
+                <linearGradient id="tideAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--accent-primary)" stop-opacity="0.22"></stop>
+                  <stop offset="100%" stop-color="var(--accent-primary)" stop-opacity="0.01"></stop>
+                </linearGradient>
+              </defs>
+              ${gridSvg}
+              <line x1="${padL}" y1="${axisY}" x2="${W - padR}" y2="${axisY}" class="tide-axis-base"></line>
+              ${areaPath ? `<path d="${areaPath}" fill="url(#tideAreaGrad)"></path>` : ''}
+              ${curvePath ? `<path d="${curvePath}" class="tide-curve-line"></path>` : ''}
+              ${nowSvg}
+              ${ptsSvg}
+            </svg>
+          </div>
+
+          <div class="tide-cards">
+            ${tides.map((t, i) => `
+              <div class="tide-card">
+                <div class="tide-card__head">
+                  <span class="tide-badge ${t.type === 'high' ? 'tide-badge--high' : 'tide-badge--low'}">${typeLabel(t.type)}</span>
+                  <span class="tide-card__seq">${seqLabels[i] || ('第 ' + (i + 1) + ' 潮')}</span>
+                </div>
+                <strong class="tide-card__time">${t.time}</strong>
+                <span class="tide-card__height">${t.height} cm · ${(t.height / 100).toFixed(2)} m</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function render() {
+        renderControls();
+        renderDocks();
+
+        const dock = DOCKS.find(d => d.id === selectedDock) || DOCKS[0];
+        const tides = getTidesForDate(selectedDate);
+        renderSide(dock);
+
+        if (!tides || !tides.length) {
+          displayedState = null;
+          const { y, m, d } = splitDate(selectedDate);
+          windowsEl.innerHTML = `
+            <div class="panel-head">
+              <div>
+                <div class="panel-kicker">${y}年${pad(m)}月${pad(d)}日</div>
+                <h2>暂无该日潮汐数据</h2>
+              </div>
+            </div>
+            <div class="empty-state">
+              <p>当前已收录 2026–2027 年定海站全年高低潮数据，请选择 2026-01-01 至 2027-12-31 之间的日期。</p>
+              <button type="button" class="today-btn" id="jump-valid">跳转到 2027-01-01</button>
+            </div>
+          `;
+          document.getElementById('jump-valid')?.addEventListener('click', () => {
+            selectedDate = '2027-01-01';
+            render();
+          });
+          tideEl.hidden = true;
+          return;
+        }
+
+        tideEl.hidden = false;
+        const windows = buildWindows(dock, tides);
+        const state = windowHighlight(windows);
+        renderWindows(dock, windows, state);
+        renderTide(tides, state.isToday, state.nowMin);
+      }
+
+      function refreshLiveHighlight() {
+        if (!displayedState) return;
+        const { dock, windows, nextId, finished, isToday } = displayedState;
+        const nextState = windowHighlight(windows);
+        if (nextState.nextId !== nextId || nextState.finished !== finished) {
+          renderWindows(dock, windows, nextState);
+        }
+        if (isToday || nextState.isToday) {
+          const tides = getTidesForDate(selectedDate);
+          if (tides?.length) renderTide(tides, nextState.isToday, nextState.nowMin);
+        }
+      }
+
+      // Event bindings
+      yearBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetYear = Number(btn.dataset.year);
+          const { m, d } = splitDate(selectedDate);
+          const clampedDay = Math.min(d, daysInMonth(targetYear, m));
+          selectedDate = fullKey(targetYear, m, clampedDay);
+          render();
+        });
+      });
+
+      datePicker.addEventListener('change', () => {
+        if (!datePicker.value) return;
+        selectedDate = clampSupportedDate(datePicker.value);
+        render();
+      });
+
+      prevDayBtn.addEventListener('click', () => {
+        selectedDate = clampSupportedDate(addDay(selectedDate, -1));
+        render();
+      });
+
+      nextDayBtn.addEventListener('click', () => {
+        selectedDate = clampSupportedDate(addDay(selectedDate, 1));
+        render();
+      });
+
+      todayBtn.addEventListener('click', () => {
+        selectedDate = clampSupportedDate(todayKey());
+        render();
+      });
+
+      docksEl.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-id]');
+        if (!btn) return;
+        selectedDock = btn.dataset.id;
+        render();
+      });
+
+      document.getElementById('install-copy')?.addEventListener('click', e => {
+        copyWithFeedback(INSTALL_COMMAND, '已复制靠泊窗口 Skill 安装命令', e.currentTarget);
+      });
+
+      render();
+      setInterval(refreshLiveHighlight, 30000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshLiveHighlight();
+      });
+    })();
+  </script>
 </body>
 </html>
