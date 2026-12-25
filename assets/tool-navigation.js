@@ -10,7 +10,7 @@
   const firstSeg = path.split('/').filter(Boolean)[0] || '';
 
   let current = 'home';
-  if (['weather', 'kaobo', 'guanmen', 'tide', 'dues', 'skills'].includes(firstSeg)) {
+  if (['weather', 'kaobo', 'guanmen', 'tide', 'dues', 'xiushandong', 'skills'].includes(firstSeg)) {
     current = (firstSeg === 'guanmen' && path.includes('/skill')) ? 'skills' : firstSeg;
   } else if (path === '/skill.html') {
     current = 'skills';
@@ -21,7 +21,7 @@
     return;
   }
 
-  const isToolPage = ['weather', 'kaobo', 'guanmen', 'tide', 'dues'].includes(current);
+  const isToolPage = ['weather', 'kaobo', 'guanmen', 'tide', 'dues', 'xiushandong'].includes(current);
 
   const NAV_ITEMS = [
     { id: 'home',    zh: '概览',     href: '/',         tag: 'HOME', desc: '舟山船舶代理笔记 · 工作台首页' },

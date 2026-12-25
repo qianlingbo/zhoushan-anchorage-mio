@@ -18,10 +18,11 @@
 
 .site-header__inner {
   height: 100%;
+  max-width: 1320px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
 }
 
 /* Brand Lockup */
@@ -82,10 +83,10 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 11px;
+  gap: 5px;
+  padding: 6px 9px;
   border-radius: var(--radius-sm);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--ink-secondary);
   white-space: nowrap;
@@ -569,5 +570,13 @@
   }
   .util-btn--wechat span.label-text {
     display: none;
+  }
+}
+
+@media print {
+  #zs-unified-header,
+  #zs-unified-footer,
+  #zs-toast {
+    display: none !important;
   }
 }
