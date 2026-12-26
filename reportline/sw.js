@@ -2,7 +2,7 @@
 // 1. Install is instant (0 duplicate downloads during cold load!)
 // 2. Content-hashed Vite JS/CSS chunks: Cache-First (~2ms instant load on repeat visits!)
 // 3. HTML shell: Stale-While-Revalidate (~5ms repeat load + silent background update)
-const CACHE_NAME = 'zs-reportline-v21';
+const CACHE_NAME = 'zs-reportline-v22';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
