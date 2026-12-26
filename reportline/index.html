@@ -34,10 +34,10 @@
       .reportline-home-btn { padding: 4px 7px; font-size: 11px; }
     }
   </style>
-  <script type="module" crossorigin src="/reportline/assets/index-DeuH_hRq.js"></script>
-  <link rel="modulepreload" crossorigin href="/reportline/assets/vendor-three-t6PMMPRL.js">
+  <script type="module" crossorigin src="/reportline/assets/index-5l4VoIbu.js"></script>
+  <link rel="modulepreload" crossorigin href="/reportline/assets/vendor-three-CH96lRoE.js">
   <link rel="modulepreload" crossorigin href="/reportline/assets/geo-polygons-Cmc-Vj-p.js">
-  <link rel="stylesheet" crossorigin href="/reportline/assets/index-0AcD3Urt.css">
+  <link rel="stylesheet" crossorigin href="/reportline/assets/index-k_rIsxd8.css">
 </head>
 <body>
   <div id="app">
@@ -71,9 +71,17 @@
           </button>
           <div class="nav-dd-menu nav-dd-menu-scroll hidden" id="menu-dd-tss" role="menu"></div>
         </div>
+        <div class="nav-dropdown" id="dd-voyage">
+          <button class="tab-btn nav-dd-trigger nav-voyage-trigger" type="button" id="btn-dd-voyage" aria-haspopup="true" aria-expanded="false">
+            <span id="lbl-dd-voyage">🚢 过线演练</span><span class="dd-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="nav-dd-menu nav-dd-menu-voyage hidden" id="menu-dd-voyage" role="menu"></div>
+        </div>
       </nav>
 
       <div class="top-actions">
+        <button class="ctrl-btn icon-only" id="btn-search" title="快捷搜索 (快捷键 / 或 ⌘K)">🔍</button>
+        <button class="ctrl-btn" id="btn-ruler" title="海图测距与真方位 (VRM / EBL)">📏 测距</button>
         <button class="ctrl-btn active" id="btn-pins">锚地/报告线</button>
         <button class="ctrl-btn active" id="btn-tss">2026定线</button>
         <button class="ctrl-btn" id="btn-time">晴海明昼</button>
@@ -144,6 +152,86 @@
         </div>
         <div class="inspector-body" id="insp-body"></div>
       </aside>
+
+      <!-- Sea Ruler (VRM / EBL Distance & True Bearing) Readout Bar -->
+      <div class="hud-ruler-bar hidden" id="ruler-bar" aria-live="polite">
+        <span class="ruler-icon" aria-hidden="true">📏</span>
+        <span class="ruler-readout" id="ruler-readout">点击海面添加测距点</span>
+        <button class="mini-btn" id="btn-ruler-clear" type="button">清除</button>
+        <button class="mini-btn" id="btn-ruler-exit" type="button">退出</button>
+      </div>
+
+      <!-- Quick Search Command Palette (/ or Cmd+K) -->
+      <div class="search-modal hidden" id="search-modal" role="dialog" aria-modal="false">
+        <div class="search-input-row">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input type="text" id="search-input" autocomplete="off" spellcheck="false" placeholder="搜索报告线、分道通航制、保税锚位、航道或岛屿…" />
+          <kbd class="search-kbd">ESC</kbd>
+        </div>
+        <div class="search-results" id="search-results"></div>
+      </div>
+
+      <!-- Collapsible Chart Color Legend (Bottom-Right) -->
+      <div class="hud-legend" id="chart-legend">
+        <div class="legend-panel hidden" id="legend-panel">
+          <div class="legend-title" id="lbl-legend-title">海图色彩图例</div>
+          <ul class="legend-list" id="legend-list"></ul>
+        </div>
+        <button class="legend-toggle" id="btn-legend-toggle" type="button" aria-expanded="false">
+          <span aria-hidden="true">🗺</span>
+          <span id="lbl-legend-btn">图例</span>
+        </button>
+      </div>
+
+      <!-- Voyage / Bridge First-Person POV Crossing Simulator HUD -->
+      <div class="voyage-hud hidden" id="voyage-hud" aria-live="polite">
+        <!-- Top Translucent Navigation Bridge Telemetry Strip -->
+        <div class="voyage-top-bar">
+          <div class="vh-vessel-info">
+            <span class="vh-badge" id="vh-mode-badge">驾驶台视角</span>
+            <span class="vh-ship" id="vh-ship">明州星轮 · 30万吨 VLCC</span>
+            <span class="vh-pill" id="vh-draft">吃水 19.2 m</span>
+          </div>
+          <div class="vh-instruments">
+            <span class="vh-inst"><em id="lbl-vh-hdg">航向</em> <strong id="vh-hdg">287°T</strong></span>
+            <span class="vh-inst"><em id="lbl-vh-spd">航速</em> <strong id="vh-spd">12.4 kn</strong></span>
+            <span class="vh-inst vh-inst-pos"><strong id="vh-pos">29°40′52″N · 122°46′53″E</strong></span>
+            <span class="vh-inst vh-inst-next"><em id="lbl-vh-next">前方关键点</em> <strong id="vh-next">L1 · 2.4 nm</strong></span>
+          </div>
+        </div>
+
+        <!-- Real-Time Bilingual VTS Crossing Alert Banner -->
+        <div class="voyage-alert hidden" id="voyage-alert">
+          <div class="va-head">
+            <span class="va-vhf" id="va-vhf">VHF 08</span>
+            <span class="va-title" id="va-title">已穿越 L1 报告线</span>
+            <button class="mini-btn va-close" id="btn-va-close" type="button" aria-label="关闭">✕</button>
+          </div>
+          <div class="va-script" id="va-script"></div>
+        </div>
+
+        <!-- Bottom-Center Playback & Camera Perspective Dock -->
+        <div class="voyage-dock">
+          <button class="vh-btn" id="vh-play" type="button">⏸</button>
+          <button class="vh-btn vh-speed" id="vh-speed" type="button">1×</button>
+          <div class="vh-scrub-wrap">
+            <input type="range" id="vh-scrubber" min="0" max="1000" value="0" />
+            <div class="vh-gate-ticks" id="vh-gate-ticks"></div>
+          </div>
+          <div class="vh-cam-group">
+            <button class="vh-cam-btn active" data-vcam="bridge" id="vh-cam-bridge" type="button">驾驶台</button>
+            <button class="vh-cam-btn" data-vcam="chase" id="vh-cam-chase" type="button">追随</button>
+            <button class="vh-cam-btn" data-vcam="free" id="vh-cam-free" type="button">俯瞰</button>
+          </div>
+          <button class="vh-btn vh-exit" id="vh-exit" type="button">退出</button>
+        </div>
+
+        <!-- Bottom-Right Mini-ECDIS Radar Canvas -->
+        <div class="voyage-minimap-wrap">
+          <div class="voyage-minimap-head" id="lbl-minimap">ECDIS 航迹小图</div>
+          <canvas id="voyage-minimap" width="176" height="128"></canvas>
+        </div>
+      </div>
     </main>
 
     <!-- Bottom Status Footnote -->

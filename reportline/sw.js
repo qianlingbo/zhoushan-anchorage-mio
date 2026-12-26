@@ -1,5 +1,7 @@
-// Lightweight Cache-First Service Worker for /reportline/ immutable hashed assets
-const CACHE_NAME = 'zs-reportline-v15';
+// High-Speed Service Worker for /reportline/
+// 1. Immutable hashed Vite assets: Cache-First (~2ms instant load)
+// 2. HTML shell (no query string): Stale-While-Revalidate (~15ms repeat load + silent background update!)
+const CACHE_NAME = 'zs-reportline-v16';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -18,7 +20,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Content-hashed Vite JS/CSS chunks: Cache-First (instant repeat loads!)
+  // Content-hashed Vite JS/CSS chunks: Cache-First (zero network wait on repeat visits!)
   if (url.pathname.startsWith('/reportline/assets/')) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
@@ -34,18 +36,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML shell: Network-First with cache fallback for flaky links
-  if (url.pathname === '/reportline' || url.pathname === '/reportline/' || url.pathname === '/reportline/index.html') {
+  // HTML shell (clean URL without cache-busting query params): Stale-While-Revalidate!
+  // Returns locally cached HTML instantaneously while updating cache in the background.
+  const isHtmlShell =
+    url.pathname === '/reportline' ||
+    url.pathname === '/reportline/' ||
+    url.pathname === '/reportline/index.html';
+
+  if (isHtmlShell && !url.search) {
     event.respondWith(
-      fetch(event.request)
-        .then((resp) => {
-          if (resp && resp.ok) {
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
-          }
-          return resp;
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          const networkPromise = fetch(event.request)
+            .then((resp) => {
+              if (resp && resp.ok) cache.put(event.request, resp.clone());
+              return resp;
+            })
+            .catch(() => null);
+          return cached || networkPromise;
         })
-        .catch(() => caches.match(event.request))
+      )
     );
   }
 });
