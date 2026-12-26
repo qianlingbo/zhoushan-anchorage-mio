@@ -12,9 +12,26 @@
     .reportline-map-note { flex: none; margin: 0; padding: 5px 16px; border-left: 3px solid #d97706; }
     .reportline-guide-note { flex: none; margin: 0 0 10px; padding: 7px 10px; border-left: 3px solid #d97706; border-radius: 3px; }
     .reportline-vhf-note { margin: 0 0 5px; color: #0369a1; font-size: 11px; font-weight: 700; line-height: 1.4; }
+    .reportline-home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      flex-shrink: 0;
+      border-color: #0284c7;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 600;
+    }
+    .reportline-home-btn:hover {
+      background: #bae6fd;
+      border-color: #0369a1;
+      color: #0c4a6e;
+    }
     @media (max-width: 520px) {
       .reportline-map-note { margin-inline: 8px; font-size: 11px; }
       .hud-vhf { max-width: calc(100% - 32px); }
+      .reportline-home-btn { padding: 4px 7px; font-size: 11px; }
     }
   </style>
   <script type="module" crossorigin src="/reportline/assets/index-DeuH_hRq.js"></script>
@@ -27,6 +44,11 @@
     <!-- Top Cartographic Bar (Harbor Atlas Aesthetic) -->
     <header class="top-bar">
       <div class="brand">
+        <a class="ctrl-btn reportline-home-btn" href="/" title="返回舟山船舶代理笔记主页" aria-label="返回主页">
+          <span aria-hidden="true">←</span>
+          <span class="reportline-zh" lang="zh-CN">返回主页</span>
+          <span class="reportline-en" lang="en">Home</span>
+        </a>
         <div class="brand-crest" aria-hidden="true">⚓</div>
         <div class="brand-text">
           <div class="brand-title" id="brand-title">宁波舟山港船舶报告制</div>
