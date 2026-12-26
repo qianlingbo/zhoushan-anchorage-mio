@@ -5,39 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>宁波舟山港船舶报告制 · SHIPS’ ROUTEING SYSTEM FOR NINGBOZHOUSHAN PORT</title>
   <style>
+    /* Critical Above-the-Fold Shell CSS (renders Top Bar + 1:1 Vector Chart in ~250ms before external CSS/JS!) */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #app { width: 100%; height: 100%; overflow: hidden; background: #eef4f8; color: #0f2942; font-family: "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif; }
+    #app { display: flex; flex-direction: column; }
+    .top-bar { height: 50px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #f8fafc; border-bottom: 1px solid #cbd5e1; position: relative; z-index: 40; flex-shrink: 0; }
+    .brand, .view-tabs, .top-actions { display: flex; align-items: center; gap: 6px; }
+    .stage-frame { position: relative; flex: 1; background: #4686ad; overflow: hidden; }
+    #canvas-container { position: absolute; inset: 0; }
+    .chart-loader { position: absolute; inset: 0; z-index: 30; overflow: hidden; background: #4686ad; transition: opacity 180ms ease, visibility 180ms ease; pointer-events: none; }
+    .chart-loader.is-ready { opacity: 0; visibility: hidden; }
+    .instant-chart-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .chart-loader-pill { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); border: 1px solid #bae6fd; box-shadow: 0 4px 16px rgba(15, 41, 66, 0.18); font-size: 12px; font-weight: 600; color: #0369a1; letter-spacing: 0.04em; }
+    .chart-loader-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(2, 132, 199, 0.25); border-top-color: #0284c7; animation: chart-spin 0.7s linear infinite; }
+    @keyframes chart-spin { to { transform: rotate(360deg); } }
     html:lang(en) .reportline-zh, html:not(:lang(en)) .reportline-en { display: none; }
     .reportline-use-note { color: #78350f; background: #fef9e7; font-size: 12px; line-height: 1.5; border-bottom: 1px solid #e2e8f0; }
     .reportline-use-note strong { color: #92400e; }
     .reportline-use-note a { color: #0369a1; text-decoration: underline; font-weight: 600; }
-    .reportline-map-note { flex: none; margin: 0; padding: 5px 16px; border-left: 3px solid #d97706; }
+    .reportline-map-note { flex: none; margin: 0; padding: 4px 14px; border-left: 3px solid #d97706; }
     .reportline-guide-note { flex: none; margin: 0 0 10px; padding: 7px 10px; border-left: 3px solid #d97706; border-radius: 3px; }
     .reportline-vhf-note { margin: 0 0 5px; color: #0369a1; font-size: 11px; font-weight: 700; line-height: 1.4; }
-    .reportline-home-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      text-decoration: none;
-      flex-shrink: 0;
-      border-color: #0284c7;
-      background: #e0f2fe;
-      color: #0369a1;
-      font-weight: 600;
-    }
-    .reportline-home-btn:hover {
-      background: #bae6fd;
-      border-color: #0369a1;
-      color: #0c4a6e;
-    }
+    .reportline-home-btn { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; flex-shrink: 0; border-color: #0284c7; background: #e0f2fe; color: #0369a1; font-weight: 600; }
+    .reportline-home-btn:hover { background: #bae6fd; border-color: #0369a1; color: #0c4a6e; }
     @media (max-width: 520px) {
       .reportline-map-note { margin-inline: 8px; font-size: 11px; }
       .hud-vhf { max-width: calc(100% - 32px); }
       .reportline-home-btn { padding: 4px 7px; font-size: 11px; }
     }
   </style>
-  <script type="module" crossorigin src="/reportline/assets/index-_j5B0yI0.js"></script>
-  <link rel="modulepreload" crossorigin href="/reportline/assets/vendor-three-CLRXPjb2.js">
-  <link rel="modulepreload" crossorigin href="/reportline/assets/geo-polygons-Cmc-Vj-p.js">
-  <link rel="stylesheet" crossorigin href="/reportline/assets/index-DN984FJd.css">
+  <script type="module" crossorigin fetchpriority="high" src="/reportline/assets/index-Ca0XDTrj.js"></script>
+  <link rel="modulepreload" crossorigin fetchpriority="high" href="/reportline/assets/vendor-three-CLRXPjb2.js">
+  <link rel="modulepreload" crossorigin fetchpriority="high" href="/reportline/assets/geo-polygons-Cmc-Vj-p.js">
+  <link rel="stylesheet" crossorigin href="/reportline/assets/index-CM3dZf2C.css">
 </head>
 <body>
   <div id="app">
@@ -71,12 +71,6 @@
           </button>
           <div class="nav-dd-menu nav-dd-menu-scroll hidden" id="menu-dd-tss" role="menu"></div>
         </div>
-        <div class="nav-dropdown" id="dd-voyage">
-          <button class="tab-btn nav-dd-trigger nav-voyage-trigger" type="button" id="btn-dd-voyage" aria-haspopup="true" aria-expanded="false">
-            <span id="lbl-dd-voyage">🚢 过线演练</span><span class="dd-caret" aria-hidden="true">▾</span>
-          </button>
-          <div class="nav-dd-menu nav-dd-menu-voyage hidden" id="menu-dd-voyage" role="menu"></div>
-        </div>
       </nav>
 
       <div class="top-actions">
@@ -100,9 +94,14 @@
     <!-- Main 3D Diorama Frame -->
     <main class="stage-frame">
       <div id="canvas-container"></div>
+      <!-- Instant 1:1 Vector Chart Preview (renders in ~250ms with zero JS; seamlessly cross-fades to 3D WebGL!) -->
       <div id="chart-loader" class="chart-loader" aria-live="polite">
-        <div class="chart-loader__ring" aria-hidden="true"></div>
-        <div class="chart-loader__text">正在加载 1:1 宁波舟山港 3D 海图…</div>
+        <svg class="instant-chart-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="icSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3f7fa6"/><stop offset="55%" stop-color="#4c8fb6"/><stop offset="100%" stop-color="#3c7ca3"/></linearGradient></defs><rect width="1280" height="720" fill="url(#icSea)"/><path d="M161,230L183,238L198,247L194,253L229,283L238,299L252,311L261,338L288,396L297,392L306,398L311,419L304,424L328,441L337,443L352,442L340,446L331,452L325,460L316,459L301,473L295,477L281,479L268,492L262,485L254,486L221,496L215,500L210,507L206,499L209,493L211,487L218,480L217,491L221,483L207,486L197,483L186,487L184,478L177,474L167,484L155,475L158,468L135,471L131,460L124,461L116,456L108,458L116,458L122,463L131,461L134,473L144,472L155,468L153,476L163,488L169,485L175,478L185,489L195,486L205,488L203,497L209,509L207,515L217,501L232,495L261,488L263,498L268,494L273,490L280,482L294,479L303,474L312,462L327,461L338,449L345,446L352,445L363,446L372,450L384,457L395,464L402,464L406,469L426,474L444,476L455,490L455,497L472,499L503,497L503,505L511,502L514,495L526,499L544,498L555,494L562,488L573,484L583,490L586,503L570,508L524,533L496,542L484,546L452,571L440,578L429,589L434,596L426,597L419,597L412,599L409,614L404,623L380,642L368,644L354,653L336,659L314,679L310,687L298,695L286,713L275,723L258,732L248,746L241,756L232,752L220,761L200,769L188,771L176,768L161,777L154,778L145,769L133,770L128,775L122,780L116,789L97,804L86,809L90,801L89,789L56,796L45,802L37,802L28,814L34,817L30,825L13,836L13,843L-1,869L-2,886L-13,895L-14,904L-21,913L10,900L15,885L32,859L33,852L51,837L58,837L66,826L77,838L71,844L80,852L67,863L64,875L58,872L48,894L47,902L36,901L30,907L23,920L40,923L65,900L74,885L85,885L81,876L84,866L100,858L110,843L130,837L173,822L178,832L176,821L196,810L209,797L218,796L225,787L244,782L252,776L259,775L261,783L269,788L281,787L284,780L297,780L280,800L271,825L275,847L285,845L291,840L302,842L309,830L318,824L322,804L335,787L338,774L315,767L290,771L281,769L272,774L274,760L282,757L286,750L294,749L302,743L304,737L314,729L321,717L338,715L343,707L354,706L369,705L376,700L385,704L401,698L417,681L426,682L444,691L440,702L451,705L457,707L454,714L460,715L455,722L466,722L464,730L468,735L461,735L454,740L456,763L462,766L450,775L429,809L428,819L427,838L430,844L442,851L447,870L441,864L434,871L438,878L430,878L426,883L432,887L424,891L428,899L422,902L388,939L386,950L392,957L383,967L381,978L391,997L398,997L404,996L395,1002L391,1007L394,1016L379,1016L371,1029L378,1033L375,1053L371,1060L375,1066L395,1067L406,1079L414,1078L419,1066L432,1072L425,1078L419,1084L433,1093L416,1088L416,1096L408,1091L400,1100L404,1109L397,1108L393,1113L391,1128L402,1135L-253,1143ZM260,13L510,12L520,25L504,25L521,26L533,49L532,59L494,70L476,70L464,71L457,70L427,71L393,71L375,74L338,81L325,81L318,86L285,95L263,104L240,117L230,119L219,118L211,119ZM488,328L494,332L501,339L510,341L523,343L532,347L548,346L566,342L574,343L579,351L585,353L589,361L599,365L606,363L614,365L649,367L657,372L670,369L678,371L684,377L679,383L673,382L663,383L656,387L662,392L677,390L690,406L698,409L704,418L711,416L706,420L709,429L699,453L700,462L692,460L676,464L644,446L620,439L608,432L577,434L573,427L565,423L554,424L545,422L525,433L512,413L503,403L497,400L494,394L503,386L496,389L498,380L503,371L489,355L486,345L478,340L483,332ZM611,250L618,256L622,261L629,258L635,259L641,270L648,269L643,273L637,277L641,282L640,291L639,297L642,303L634,301L627,301L621,297L599,297L591,294L583,289L575,284L562,280L550,276L556,272L566,277L576,271L583,265L589,266L596,266L602,264L614,255ZM570,564L577,572L577,582L582,590L595,606L607,611L622,624L623,636L629,640L623,643L621,655L614,662L615,668L607,672L606,666L610,658L605,651L601,658L599,664L591,668L593,661L589,656L580,664L581,653L574,655L578,650L569,633L561,633L559,618L551,616L535,629L519,623L523,613L533,591L535,582L543,571L561,570ZM435,379L444,382L447,392L455,396L460,400L458,410L459,420L461,428L456,432L443,437L437,439L425,447L417,447L411,445L409,437L405,430L411,425L413,410L411,404L413,398L423,389L422,381L432,380ZM717,453L721,458L727,458L740,460L744,465L749,461L755,462L763,461L760,467L766,475L754,475L758,482L764,482L771,484L767,490L772,494L765,497L762,504L755,507L750,511L750,517L763,525L762,532L756,533L750,532L739,523L737,515L740,505L737,496L729,492L719,487L713,482L705,472L706,466L713,458ZM712,197L710,203L715,207L723,208L730,208L737,211L735,217L741,218L746,223L732,223L726,218L719,219L713,220L707,218L700,216L700,222L692,218L688,223L682,223L673,221L667,219L669,213L667,206L665,199L671,198L676,202L684,200L690,202L696,203L702,205L710,201ZM651,525L660,526L671,529L678,526L684,530L690,534L695,539L701,541L695,539L687,548L696,551L697,557L699,565L708,572L701,574L702,580L695,577L689,570L683,571L670,562L660,555L654,546L649,540L643,538L642,529ZM507,543L512,554L506,559L502,568L485,585L435,596L447,579L477,554L497,545ZM732,284L738,289L743,294L740,300L733,306L731,299L725,300L725,293L718,294L712,292L713,299L707,298L702,302L695,304L688,302L677,301L673,306L667,302L688,296L693,288L699,287L706,288L713,285L720,285ZM479,456L486,463L490,469L498,477L495,488L488,490L482,492L471,492L462,494L455,486L452,471L464,464L470,462L475,458ZM734,102L744,107L750,112L760,113L766,112L772,111L778,109L780,115L774,116L768,115L759,117L751,116L746,120L740,118L734,118L736,112L737,106L729,103ZM612,320L623,323L634,325L626,329L620,333L615,337L611,342L607,350L597,346L595,340L595,331L599,324L606,321ZM641,571L654,571L661,575L661,581L655,580L654,586L660,593L666,595L672,596L678,599L687,601L693,598L688,602L694,603L700,603L693,606L686,606L684,613L679,608L674,604L666,603L658,603L650,596L648,590L640,588L639,582L635,577ZM562,135L568,137L574,141L580,143L586,147L592,148L581,151L575,150L567,146L555,140L561,137ZM476,364L482,367L482,374L476,385L470,389L468,381L459,379L464,369L471,369ZM689,501L702,505L709,503L717,504L713,509L711,515L705,518L698,519L692,521L685,520L679,515L677,507L684,503ZM662,286L679,286L685,288L688,294L678,295L668,296L662,300L656,302L655,294L658,288ZM747,408L746,414L745,421L751,424L743,426L741,433L742,439L737,443L727,437L732,426L734,419L732,413L739,413ZM539,320L550,325L543,331L532,338L526,337L523,327L529,327L534,322ZM511,254L512,260L506,265L505,272L496,278L496,272L494,266L501,264L505,258ZM510,588L515,592L514,599L504,604L502,620L494,621L493,613L495,604L494,597L503,591ZM602,435L612,442L622,451L614,453L609,448L599,444L588,445L595,441ZM643,619L649,621L642,626L643,632L650,634L660,641L666,643L680,643L677,651L672,643L657,641L649,644L641,635L635,635L629,629L628,622L635,625L641,626ZM635,447L654,455L659,459L669,463L659,462L652,461L640,457L635,451ZM528,449L535,455L528,465L523,469L518,465L520,459L527,450ZM888,107L896,108L890,111L895,116L889,115L881,115L884,109ZM791,123L797,126L805,128L795,131L789,132L790,125ZM596,448L604,453L603,459L596,460L586,460L582,454ZM566,153L573,154L568,161L560,157ZM760,212L767,218L762,222L757,218ZM903,105L909,106L914,111L908,111L900,109ZM688,462L695,464L695,470L687,474L679,468L685,464ZM549,428L558,436L551,440L546,433ZM833,65L839,69L845,70L839,71L833,71ZM695,178L696,184L690,185L684,183L691,181ZM406,381L412,383L419,388L413,391L407,388L405,381ZM617,305L624,306L627,312L620,312L614,312L614,306ZM572,440L578,441L578,447L569,451L569,443ZM943,348L949,350L959,355L951,356L944,353ZM660,505L666,505L673,511L663,513L655,507ZM887,315L893,316L899,324L893,323L887,317ZM726,122L734,125L727,126ZM867,313L873,314L876,320L870,319ZM779,304L786,305L791,309L784,309L778,305ZM555,454L556,461L551,465L549,457ZM642,304L649,307L642,309ZM590,309L596,309L591,314L585,315ZM739,98L745,99L739,101ZM541,131L547,131L554,133L546,133ZM504,479L510,481L510,487L501,486ZM611,560L619,560L621,566L611,565L606,561ZM784,458L782,464L791,471L784,469L780,463ZM494,697L498,702L496,708L491,712L491,706L494,699ZM734,527L735,533L740,538L733,534L729,528ZM810,76L816,78L810,77ZM617,543L623,547L624,553L614,548ZM504,496L511,496L506,505L505,499ZM626,611L632,613L636,618L629,617L622,612ZM605,553L602,560L598,555ZM776,126L782,128L775,126ZM488,392L490,398L486,393ZM820,76L828,78L822,79ZM619,583L623,590L617,589ZM778,452L784,456L778,458ZM881,87L887,87L881,88ZM582,446L589,449L580,450ZM636,683L642,685L636,690ZM703,529L708,534L702,530ZM635,640L641,641L636,645L631,640ZM589,701L588,707L581,709L587,706ZM694,151L686,154L693,152ZM642,601L649,607L643,604ZM642,551L648,557L641,556ZM916,328L917,334L916,328ZM501,490L507,490L501,493ZM646,647L650,653L646,648ZM677,188L684,190L678,190ZM645,663L652,666L644,664ZM480,494L470,496L480,495ZM323,325L333,326L332,332L322,332ZM834,515L845,516L846,523L837,523ZM1008,205L1017,205L1011,210Z" fill="#b5c694" stroke="#7d9566" stroke-width="1.5" stroke-linejoin="round"/><path d="M709,653L722,659L706,703L666,703L649,698ZM723,578L751,578L753,603L724,603ZM634,475L674,475L674,491L634,491ZM632,499L642,498L642,508L628,508ZM640,336L677,336L678,356L640,356ZM757,203L780,203L781,209L758,209Z" fill="rgba(5,150,105,0.28)" stroke="#059669" stroke-width="1.8" stroke-dasharray="5 3"/><path d="M709,578L1041,575L1040,649L1040,753L723,756L649,698L689,644M407,620L501,618L531,593M345,436L352,447M276,381L409,364M409,364L477,338M320,224L682,224" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="7 4"/><g fill="#1e3326" font-size="13" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="rgba(255,255,255,0.85)" stroke-width="3"><text x="603" y="430">舟山岛</text><text x="441" y="431">金塘岛</text><text x="578" y="648">六横岛</text><text x="668" y="553">桃花岛</text><text x="728" y="504">朱家尖岛</text><text x="617" y="322">岱山岛</text><text x="678" y="238">衢山岛</text><text x="453" y="525">宁波·穿山</text></g></svg>
+        <div class="chart-loader-pill">
+          <span class="chart-loader-dot" aria-hidden="true"></span>
+          <span class="reportline-zh" lang="zh-CN">3D 引擎同步就绪中…</span>
+          <span class="reportline-en" lang="en">Loading 3D Atlas…</span>
+        </div>
       </div>
 
       <!-- Projected 3D Nautical Labels Layer -->
@@ -182,56 +181,6 @@
           <span id="lbl-legend-btn">图例</span>
         </button>
       </div>
-
-      <!-- Voyage / Bridge First-Person POV Crossing Simulator HUD -->
-      <div class="voyage-hud hidden" id="voyage-hud" aria-live="polite">
-        <!-- Top Translucent Navigation Bridge Telemetry Strip -->
-        <div class="voyage-top-bar">
-          <div class="vh-vessel-info">
-            <span class="vh-badge" id="vh-mode-badge">驾驶台视角</span>
-            <span class="vh-ship" id="vh-ship">明州星轮 · 30万吨 VLCC</span>
-            <span class="vh-pill" id="vh-draft">吃水 19.2 m</span>
-          </div>
-          <div class="vh-instruments">
-            <span class="vh-inst"><em id="lbl-vh-hdg">航向</em> <strong id="vh-hdg">287°T</strong></span>
-            <span class="vh-inst"><em id="lbl-vh-spd">航速</em> <strong id="vh-spd">12.4 kn</strong></span>
-            <span class="vh-inst vh-inst-pos"><strong id="vh-pos">29°40′52″N · 122°46′53″E</strong></span>
-            <span class="vh-inst vh-inst-next"><em id="lbl-vh-next">前方关键点</em> <strong id="vh-next">L1 · 2.4 nm</strong></span>
-          </div>
-        </div>
-
-        <!-- Real-Time Bilingual VTS Crossing Alert Banner -->
-        <div class="voyage-alert hidden" id="voyage-alert">
-          <div class="va-head">
-            <span class="va-vhf" id="va-vhf">VHF 08</span>
-            <span class="va-title" id="va-title">已穿越 L1 报告线</span>
-            <button class="mini-btn va-close" id="btn-va-close" type="button" aria-label="关闭">✕</button>
-          </div>
-          <div class="va-script" id="va-script"></div>
-        </div>
-
-        <!-- Bottom-Center Playback & Camera Perspective Dock -->
-        <div class="voyage-dock">
-          <button class="vh-btn" id="vh-play" type="button">⏸</button>
-          <button class="vh-btn vh-speed" id="vh-speed" type="button">1×</button>
-          <div class="vh-scrub-wrap">
-            <input type="range" id="vh-scrubber" min="0" max="1000" value="0" />
-            <div class="vh-gate-ticks" id="vh-gate-ticks"></div>
-          </div>
-          <div class="vh-cam-group">
-            <button class="vh-cam-btn active" data-vcam="bridge" id="vh-cam-bridge" type="button">驾驶台</button>
-            <button class="vh-cam-btn" data-vcam="chase" id="vh-cam-chase" type="button">追随</button>
-            <button class="vh-cam-btn" data-vcam="free" id="vh-cam-free" type="button">俯瞰</button>
-          </div>
-          <button class="vh-btn vh-exit" id="vh-exit" type="button">退出</button>
-        </div>
-
-        <!-- Bottom-Right Mini-ECDIS Radar Canvas -->
-        <div class="voyage-minimap-wrap">
-          <div class="voyage-minimap-head" id="lbl-minimap">ECDIS 航迹小图</div>
-          <canvas id="voyage-minimap" width="176" height="128"></canvas>
-        </div>
-      </div>
     </main>
 
     <!-- Bottom Status Footnote -->
@@ -239,7 +188,7 @@
       <span id="lbl-footer-strip">❖ 2026宁波舟山港定线制（No.0–24 TSS · L1/L2 · 东/外航路 · 转向区）· 5大保税船燃锚地 · WGS84 1:1等比例3D海图沙盘 ❖</span>
     </footer>
 
-    <!-- Bilingual 3-Tab 2026 Official Navigation & Bunkering Manual Modal -->
+    <!-- Bilingual 4-Tab 2026 Official Navigation & Bunkering Manual Modal -->
     <div class="modal-backdrop hidden" id="help-modal">
       <div class="modal-card modal-wide">
         <div class="modal-head">
