@@ -1,11 +1,11 @@
 {
   "status": "更新完成",
-  "lastUpdated": "2026-12-25 16:15:05",
-  "lastChecked": "2026-12-25 16:15:05",
-  "lastSuccessfulFetch": "2026-12-25 16:15:05",
-  "updateWindow": "2026-12-25T15:00+08:00",
-  "publishTime": "2026年12月25日14时",
-  "publishCode": "2026122514",
+  "lastUpdated": "2026-12-25 23:44:53",
+  "lastChecked": "2026-12-25 23:44:53",
+  "lastSuccessfulFetch": "2026-12-25 23:44:53",
+  "updateWindow": "2026-12-25T21:00+08:00",
+  "publishTime": "2026年12月25日20时",
+  "publishCode": "2026122520",
   "source": "https://www.zs121.com.cn/Portarea/Portarea",
   "apiBase": "https://www.zs121.com.cn/gh/SubjectiveForecast/groundAnchorageNew",
   "sourceUnavailable": false,
@@ -254,9 +254,9 @@
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天多云，夜里到明天早晨局部小雨夹雪或小雪，明天上午到后天晴到多云。28日晴到多云。29日多云。<br><br>",
-      "Time": "2026122514",
-      "PreciseForecastTime": "2026年12月25日14时"
+      "Text": "天气预报：今天夜里到明天早晨局部小雨夹雪或小雪，明天上午到后天晴到多云。28日晴到多云。29日多云。<br><br>",
+      "Time": "2026122520",
+      "PreciseForecastTime": "2026年12月25日20时"
     },
     "虾峙门外锚地": {
       "PreciseForecast": [
@@ -303,7 +303,7 @@
         {
           "wd_en": "NNW",
           "Vis": ">1000m",
-          "WindWave": "1.5-2.0m",
+          "WindWave": "2.0-2.5m",
           "Riskrating": "1 4 1 1",
           "WindSpeed": 21.0,
           "WindSpeedAvg": "15.8",
@@ -313,7 +313,7 @@
         {
           "wd_en": "NNW",
           "Vis": ">1000m",
-          "WindWave": "1.5-2.0m",
+          "WindWave": "2.0-2.5m",
           "Riskrating": "1 4 1 1",
           "WindSpeed": 21.0,
           "WindSpeedAvg": "15.8",
@@ -323,8 +323,8 @@
         {
           "wd_en": "NNW",
           "Vis": ">1000m",
-          "WindWave": "1.0-1.5m",
-          "Riskrating": "1 4 2 1",
+          "WindWave": "1.5-2.0m",
+          "Riskrating": "1 4 1 1",
           "WindSpeed": 21.2,
           "WindSpeedAvg": "15.9",
           "Time": "26日02时-05时",
@@ -333,8 +333,8 @@
         {
           "wd_en": "NNW",
           "Vis": ">1000m",
-          "WindWave": "1.0-1.5m",
-          "Riskrating": "1 4 2 1",
+          "WindWave": "1.5-2.0m",
+          "Riskrating": "1 4 1 1",
           "WindSpeed": 21.2,
           "WindSpeedAvg": "15.9",
           "Time": "26日05时-08时",
@@ -343,8 +343,8 @@
         {
           "wd_en": "NNW",
           "Vis": ">1000m",
-          "WindWave": "1.0-1.5m",
-          "Riskrating": "1 4 2 1",
+          "WindWave": "2.0-2.5m",
+          "Riskrating": "1 4 1 1",
           "WindSpeed": 21.0,
           "WindSpeedAvg": "15.8",
           "Time": "26日08时-11时",
@@ -353,8 +353,8 @@
         {
           "wd_en": "NNW",
           "Vis": ">1000m",
-          "WindWave": "1.0-1.5m",
-          "Riskrating": "1 4 2 1",
+          "WindWave": "1.5-2.0m",
+          "Riskrating": "1 4 1 1",
           "WindSpeed": 20.6,
           "WindSpeedAvg": "15.5",
           "Time": "26日11时-14时",
@@ -502,9 +502,9 @@
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天多云，夜里到明天早晨局部小雨夹雪或小雪，明天上午到后天晴到多云。28日晴到多云。29日多云。<br><br>",
-      "Time": "2026122514",
-      "PreciseForecastTime": "2026年12月25日14时"
+      "Text": "天气预报：今天夜里到明天早晨局部小雨夹雪或小雪，明天上午到后天晴到多云。28日晴到多云。29日多云。<br><br>",
+      "Time": "2026122520",
+      "PreciseForecastTime": "2026年12月25日20时"
     },
     "马峙锚地": {
       "PreciseForecast": [
@@ -750,9 +750,9 @@
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天多云，夜里到明天早晨局部小雨夹雪或小雪，明天上午到后天晴到多云。28日晴到多云。29日多云。<br><br>",
-      "Time": "2026122514",
-      "PreciseForecastTime": "2026年12月25日14时"
+      "Text": "天气预报：今天夜里到明天早晨局部小雨夹雪或小雪，明天上午到后天晴到多云。28日晴到多云。29日多云。<br><br>",
+      "Time": "2026122520",
+      "PreciseForecastTime": "2026年12月25日20时"
     },
     "秀山东锚地": {
       "PreciseForecast": [
@@ -998,9 +998,9 @@
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天多云，夜里到明天早晨局部小雨夹雪或小雪，明天上午到后天晴到多云。28日晴到多云。29日多云。<br><br>",
-      "Time": "2026122514",
-      "PreciseForecastTime": "2026年12月25日14时"
+      "Text": "天气预报：今天夜里到明天早晨局部小雨夹雪或小雪，明天上午到后天晴到多云。28日晴到多云。29日多云。<br><br>",
+      "Time": "2026122520",
+      "PreciseForecastTime": "2026年12月25日20时"
     }
   }
 }
