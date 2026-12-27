@@ -1,14 +1,14 @@
 window.__ANCHOR_DATA__ = {
-  "status": "沿用上次数据",
-  "lastUpdated": "2026-12-27 23:37:36",
-  "lastChecked": "2026-12-27 23:37:36",
-  "lastSuccessfulFetch": "2026-12-27 20:15:05",
-  "updateWindow": "2026-12-27T21:00+08:00",
+  "status": "更新完成",
+  "lastUpdated": "2026-12-28 04:41:05",
+  "lastChecked": "2026-12-28 04:41:05",
+  "lastSuccessfulFetch": "2026-12-28 04:41:05",
+  "updateWindow": "2026-12-28T03:00+08:00",
   "publishTime": "2026年12月27日19时",
   "publishCode": "2026122719",
   "source": "https://www.zs121.com.cn/Portarea/Portarea",
   "apiBase": "https://www.zs121.com.cn/gh/SubjectiveForecast/groundAnchorageNew",
-  "sourceUnavailable": true,
+  "sourceUnavailable": false,
   "anchors": {
     "条帚门锚地": {
       "PreciseForecast": [
@@ -1002,8 +1002,5 @@ window.__ANCHOR_DATA__ = {
       "Time": "2026122719",
       "PreciseForecastTime": "2026年12月27日19时"
     }
-  },
-  "errors": [
-    "数据源连续重试失败，沿用上次成功数据。"
-  ]
+  }
 };
