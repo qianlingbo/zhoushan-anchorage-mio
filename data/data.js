@@ -1,14 +1,14 @@
 window.__ANCHOR_DATA__ = {
-  "status": "沿用上次数据",
-  "lastUpdated": "2026-12-27 14:03:19",
-  "lastChecked": "2026-12-27 14:03:19",
-  "lastSuccessfulFetch": "2026-12-27 10:33:06",
-  "updateWindow": "2026-12-27T12:00+08:00",
-  "publishTime": "2026年12月27日07时",
-  "publishCode": "2026122707",
+  "status": "更新完成",
+  "lastUpdated": "2026-12-27 20:15:05",
+  "lastChecked": "2026-12-27 20:15:05",
+  "lastSuccessfulFetch": "2026-12-27 20:15:05",
+  "updateWindow": "2026-12-27T18:00+08:00",
+  "publishTime": "2026年12月27日19时",
+  "publishCode": "2026122719",
   "source": "https://www.zs121.com.cn/Portarea/Portarea",
   "apiBase": "https://www.zs121.com.cn/gh/SubjectiveForecast/groundAnchorageNew",
-  "sourceUnavailable": true,
+  "sourceUnavailable": false,
   "anchors": {
     "条帚门锚地": {
       "PreciseForecast": [
@@ -255,8 +255,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天晴到多云。明天晴到多云。后天多云转阴。30日阴有时有小雨。31日阴有时有小雨转阴到多云。<br><br>",
-      "Time": "2026122707",
-      "PreciseForecastTime": "2026年12月27日07时"
+      "Time": "2026122719",
+      "PreciseForecastTime": "2026年12月27日19时"
     },
     "虾峙门外锚地": {
       "PreciseForecast": [
@@ -503,8 +503,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天晴到多云。明天晴到多云。后天多云转阴。30日阴有时有小雨。31日阴有时有小雨转阴到多云。<br><br>",
-      "Time": "2026122707",
-      "PreciseForecastTime": "2026年12月27日07时"
+      "Time": "2026122719",
+      "PreciseForecastTime": "2026年12月27日19时"
     },
     "马峙锚地": {
       "PreciseForecast": [
@@ -751,8 +751,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天晴到多云。明天晴到多云。后天多云转阴。30日阴有时有小雨。31日阴有时有小雨转阴到多云。<br><br>",
-      "Time": "2026122707",
-      "PreciseForecastTime": "2026年12月27日07时"
+      "Time": "2026122719",
+      "PreciseForecastTime": "2026年12月27日19时"
     },
     "秀山东锚地": {
       "PreciseForecast": [
@@ -999,11 +999,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天晴到多云。明天晴到多云。后天多云转阴。30日阴有时有小雨。31日阴有时有小雨转阴到多云。<br><br>",
-      "Time": "2026122707",
-      "PreciseForecastTime": "2026年12月27日07时"
+      "Time": "2026122719",
+      "PreciseForecastTime": "2026年12月27日19时"
     }
-  },
-  "errors": [
-    "数据源连续重试失败，沿用上次成功数据。"
-  ]
+  }
 };
