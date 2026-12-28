@@ -1,14 +1,14 @@
 window.__ANCHOR_DATA__ = {
-  "status": "沿用上次数据",
-  "lastUpdated": "2026-12-28 14:54:50",
-  "lastChecked": "2026-12-28 14:54:50",
-  "lastSuccessfulFetch": "2026-12-28 12:15:10",
-  "updateWindow": "2026-12-28T12:00+08:00",
-  "publishTime": "2026年12月28日10时",
-  "publishCode": "2026122810",
+  "status": "更新完成",
+  "lastUpdated": "2026-12-28 16:15:04",
+  "lastChecked": "2026-12-28 16:15:04",
+  "lastSuccessfulFetch": "2026-12-28 16:15:04",
+  "updateWindow": "2026-12-28T15:00+08:00",
+  "publishTime": "2026年12月28日15时",
+  "publishCode": "2026122815",
   "source": "https://www.zs121.com.cn/Portarea/Portarea",
   "apiBase": "https://www.zs121.com.cn/gh/SubjectiveForecast/groundAnchorageNew",
-  "sourceUnavailable": true,
+  "sourceUnavailable": false,
   "anchors": {
     "条帚门锚地": {
       "PreciseForecast": [
@@ -45,17 +45,17 @@ window.__ANCHOR_DATA__ = {
         {
           "wd_en": "ESE",
           "Vis": ">1000m",
-          "WindWave": "0.5-1.0m",
+          "WindWave": "<0.5m",
           "Riskrating": "4 4 4 4",
-          "WindSpeed": 5.8,
-          "WindSpeedAvg": "4.4",
+          "WindSpeed": 4.5,
+          "WindSpeedAvg": "3.4",
           "Time": "28日17时-20时",
           "WindDirect": "东到东南风"
         },
         {
           "wd_en": "PPS",
           "Vis": ">1000m",
-          "WindWave": "0.5-1.0m",
+          "WindWave": "<0.5m",
           "Riskrating": "4 4 4 4",
           "WindSpeed": 6.5,
           "WindSpeedAvg": "4.9",
@@ -65,7 +65,7 @@ window.__ANCHOR_DATA__ = {
         {
           "wd_en": "PSE",
           "Vis": ">1000m",
-          "WindWave": "0.5-1.0m",
+          "WindWave": "<0.5m",
           "Riskrating": "4 4 4 4",
           "WindSpeed": 4.5,
           "WindSpeedAvg": "3.4",
@@ -255,8 +255,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天晴到多云。明天晴到多云，下半夜转多云到阴。后天阴有小雨，夜里局部有雾。31日阴偶有小雨转阴到多云，早晨局部有雾。1月1日多云。<br><br>",
-      "Time": "2026122810",
-      "PreciseForecastTime": "2026年12月28日10时"
+      "Time": "2026122815",
+      "PreciseForecastTime": "2026年12月28日15时"
     },
     "虾峙门外锚地": {
       "PreciseForecast": [
@@ -503,15 +503,15 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天晴到多云。明天晴到多云，下半夜转多云到阴。后天阴有小雨，夜里局部有雾。31日阴偶有小雨转阴到多云，早晨局部有雾。1月1日多云。<br><br>",
-      "Time": "2026122810",
-      "PreciseForecastTime": "2026年12月28日10时"
+      "Time": "2026122815",
+      "PreciseForecastTime": "2026年12月28日15时"
     },
     "马峙锚地": {
       "PreciseForecast": [
         {
           "wd_en": "SSW",
           "Vis": ">1000m",
-          "WindWave": "0.5-1.0m",
+          "WindWave": "<0.5m",
           "Riskrating": "4 4 4 4",
           "WindSpeed": 7.9,
           "WindSpeedAvg": "5.9",
@@ -531,7 +531,7 @@ window.__ANCHOR_DATA__ = {
         {
           "wd_en": "SSE",
           "Vis": ">1000m",
-          "WindWave": "0.5-1.0m",
+          "WindWave": "<0.5m",
           "Riskrating": "4 4 4 4",
           "WindSpeed": 8.7,
           "WindSpeedAvg": "6.5",
@@ -541,7 +541,7 @@ window.__ANCHOR_DATA__ = {
         {
           "wd_en": "ESE",
           "Vis": ">1000m",
-          "WindWave": "0.5-1.0m",
+          "WindWave": "<0.5m",
           "Riskrating": "4 4 4 4",
           "WindSpeed": 5.3,
           "WindSpeedAvg": "4.0",
@@ -751,8 +751,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天晴到多云。明天晴到多云，下半夜转多云到阴。后天阴有小雨，夜里局部有雾。31日阴偶有小雨转阴到多云，早晨局部有雾。1月1日多云。<br><br>",
-      "Time": "2026122810",
-      "PreciseForecastTime": "2026年12月28日10时"
+      "Time": "2026122815",
+      "PreciseForecastTime": "2026年12月28日15时"
     },
     "秀山东锚地": {
       "PreciseForecast": [
@@ -999,11 +999,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天晴到多云。明天晴到多云，下半夜转多云到阴。后天阴有小雨，夜里局部有雾。31日阴偶有小雨转阴到多云，早晨局部有雾。1月1日多云。<br><br><br>",
-      "Time": "2026122810",
-      "PreciseForecastTime": "2026年12月28日10时"
+      "Time": "2026122815",
+      "PreciseForecastTime": "2026年12月28日15时"
     }
-  },
-  "errors": [
-    "数据源连续重试失败，沿用上次成功数据。"
-  ]
+  }
 };
