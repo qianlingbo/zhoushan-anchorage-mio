@@ -17,7 +17,7 @@
   } else if (path === '/design-system.html') {
     current = 'design';
   } else if (path !== '/' && path !== '') {
-    // Do not inject onto unrelated pages like /game/, /game01/, /epda/
+    // Do not inject onto unrelated pages like /game/ or /epda/
     return;
   }
 
