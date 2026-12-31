@@ -1,11 +1,11 @@
 window.__ANCHOR_DATA__ = {
   "status": "更新完成",
-  "lastUpdated": "2026-12-31 20:20:00",
-  "lastChecked": "2026-12-31 20:20:00",
-  "lastSuccessfulFetch": "2026-12-31 20:20:00",
-  "updateWindow": "2026-12-31T18:00+08:00",
-  "publishTime": "2026年12月31日16时",
-  "publishCode": "2026123116",
+  "lastUpdated": "2027-01-01 00:15:27",
+  "lastChecked": "2027-01-01 00:15:27",
+  "lastSuccessfulFetch": "2027-01-01 00:15:27",
+  "updateWindow": "2027-01-01T00:00+08:00",
+  "publishTime": "2026年12月31日20时",
+  "publishCode": "2026123120",
   "source": "https://www.zs121.com.cn/Portarea/Portarea",
   "apiBase": "https://www.zs121.com.cn/gh/SubjectiveForecast/groundAnchorageNew",
   "sourceUnavailable": false,
@@ -255,8 +255,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天阴有时有小雨。明天阴局部小雨，上午转多云。后天晴到多云。1月3日晴到多云。1月4日晴转多云。今天早晨到上午局部有雾。<br><br>",
-      "Time": "2026123116",
-      "PreciseForecastTime": "2026年12月31日16时"
+      "Time": "2026123120",
+      "PreciseForecastTime": "2026年12月31日20时"
     },
     "虾峙门外锚地": {
       "PreciseForecast": [
@@ -503,8 +503,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天阴有时有小雨。明天阴局部小雨，上午转多云。后天晴到多云。1月3日晴到多云。1月4日晴转多云。<br><br>",
-      "Time": "2026123116",
-      "PreciseForecastTime": "2026年12月31日16时"
+      "Time": "2026123120",
+      "PreciseForecastTime": "2026年12月31日20时"
     },
     "马峙锚地": {
       "PreciseForecast": [
@@ -751,8 +751,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天阴有时有小雨。明天阴局部小雨，上午转多云。后天晴到多云。1月3日晴到多云。1月4日晴转多云。<br><br>",
-      "Time": "2026123116",
-      "PreciseForecastTime": "2026年12月31日16时"
+      "Time": "2026123120",
+      "PreciseForecastTime": "2026年12月31日20时"
     },
     "秀山东锚地": {
       "PreciseForecast": [
@@ -999,8 +999,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天阴有时有小雨。明天阴局部小雨，上午转多云。后天晴到多云。1月3日晴到多云。1月4日晴转多云。<br><br>",
-      "Time": "2026123116",
-      "PreciseForecastTime": "2026年12月31日16时"
+      "Time": "2026123120",
+      "PreciseForecastTime": "2026年12月31日20时"
     }
   }
 };
