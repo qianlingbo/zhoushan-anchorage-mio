@@ -26,7 +26,7 @@
   const NAV_ITEMS = [
     { id: 'home',    zh: '概览',     href: '/',         tag: 'HOME', desc: '舟山船舶代理笔记 · 工作台首页' },
     { id: 'weather', zh: '锚地天气', href: '/weather/', tag: '01',   desc: '条帚门 / 虾峙门外 / 马峙 / 秀山东 MIO 供油指数' },
-    { id: 'kaobo',   zh: '靠泊窗口', href: '/kaobo/',   tag: '02',   desc: '10 大码头靠泊与到线时间 · 2026–2027 定海潮汐' },
+    { id: 'kaobo',   zh: '靠泊窗口', href: '/kaobo/',   tag: '02',   desc: '10 大码头靠泊与到线时间 · 2027 定海潮汐' },
     { id: 'guanmen', zh: '灌门航窗', href: '/guanmen/', tag: '03',   desc: '马岙航道 C1 站缓流 + 航海曙暮光通航表' },
     { id: 'tide',    zh: '浅滩航道', href: '/tide/',    tag: '04',   desc: '河泥漕船舶过浅滩 / 过航槽 UKC 判断' },
     { id: 'dues',       zh: '吨税计算',   href: '/dues/',       tag: '05',   desc: '77 国优惠税率 · 30日/90日/1年船舶吨税' },
@@ -222,13 +222,13 @@
             <li><a href="/design-system.html">全站统一视觉设计规范</a></li>
             <li><a href="https://www.zs121.com.cn/Portarea/Portarea" target="_blank" rel="noopener">舟山海洋气象台 zs121.com.cn ↗</a></li>
             <li><a href="http://hai.tsphp.com/" target="_blank" rel="noopener">舟山海域潮汐潮流信息发布 ↗</a></li>
-            <li><a href="https://www.timeanddate.com/sun/china/ningbo?year=2026" target="_blank" rel="noopener">timeanddate 宁波曙暮光 ↗</a></li>
+            <li><a href="https://www.timeanddate.com/sun/china/ningbo?year=2027" target="_blank" rel="noopener">timeanddate 宁波曙暮光 ↗</a></li>
           </ul>
         </div>
       </div>
 
       <div class="site-footer__bottom">
-        <span>© 2026 zsagent01.com · 预报与计算结果仅作航行计划辅助，实际作业须以 VTS、引航及海事主管机关指令为准。</span>
+        <span>© 2027 zsagent01.com · 预报与计算结果仅作航行计划辅助，实际作业须以 VTS、引航及海事主管机关指令为准。</span>
         <a class="site-footer__top-btn" href="#zs-top">↑ 回到顶部</a>
       </div>
     </div>

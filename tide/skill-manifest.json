@@ -1,8 +1,8 @@
 {
   "name": "river-mud-channel-tide",
-  "version": "2026.12.25",
+  "version": "2027.01.01",
   "display_name": "河泥漕通航时间",
-  "description": "根据船舶吃水、日期和2026年河泥漕、2027年虾峙门河泥槽逐小时潮高，以15分钟为单位计算过浅滩与过航槽时间。",
+  "description": "根据船舶吃水、日期和2027年虾峙门河泥槽逐小时潮高，以15分钟为单位计算过浅滩与过航槽时间。",
   "compatible_agents": ["Codex", "OpenClaw", "Hermes", "Agent Skills-compatible runtimes"],
   "package_url": "https://www.zsagent01.com/tide/river-mud-channel-tide.zip",
   "install_script_url": "https://www.zsagent01.com/tide/install-river-mud-channel-tide.sh",

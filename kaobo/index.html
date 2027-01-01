@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>大型船舶靠泊时间窗口 · 2026–2027 定海潮汐 | 舟山船舶代理笔记</title>
-  <meta name="description" content="基于 2026–2027 年定海站潮汐表与宁波舟山港核心港区舟山港域 10 大码头靠泊规则，计算大型船舶靠泊时间窗口与 L1/L2 报告线到线时间。">
+  <title>大型船舶靠泊时间窗口 · 2027 定海潮汐 | 舟山船舶代理笔记</title>
+  <meta name="description" content="基于 2027 年定海站潮汐表与宁波舟山港核心港区舟山港域 10 大码头靠泊规则，计算大型船舶靠泊时间窗口与 L1/L2 报告线到线时间。">
   <meta name="theme-color" content="#F5F2EA">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/json" title="zhoushan-berth-window skill manifest" href="skill-manifest.json">
@@ -14,9 +14,9 @@
       if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
     } catch {}
   </script>
-  <link rel="stylesheet" href="/assets/tool-polish.css?v=20261225-kaobo">
-  <script src="/assets/tool-navigation.js?v=20261225-kaobo" defer></script>
-  <script src="tide-data.js?v=20261225"></script>
+  <link rel="stylesheet" href="/assets/tool-polish.css?v=20270101">
+  <script src="/assets/tool-navigation.js?v=20270101" defer></script>
+  <script src="tide-data.js?v=20270101"></script>
   <style>
     /* ========================================================================
        /kaobo/ — Large Vessel Berth Window Workbench (2026–2027 Dinghai Tide)
@@ -1046,12 +1046,12 @@
 </head>
 <body>
   <main class="kaobo-shell">
-    <!-- 1. Editorial Header + Unified 2026–2027 Date Controls -->
+    <!-- 1. Editorial Header + 2027 Date Controls -->
     <header class="kaobo-hero">
       <div class="kaobo-hero__copy">
         <div class="kaobo-hero__eyebrow">
           <span>02 · 舟山港域大型船舶靠泊窗口</span>
-          <span class="kaobo-hero__tag">2026–2027 定海潮汐</span>
+          <span class="kaobo-hero__tag">2027 定海潮汐</span>
         </div>
         <h1>宁波舟山港舟山港域靠泊时间窗口</h1>
         <p class="kaobo-hero__sub">
@@ -1063,15 +1063,10 @@
         </p>
       </div>
 
-      <div class="kaobo-controls" aria-label="年份与日期选择">
-        <div class="year-switch" role="group" aria-label="潮汐年份">
-          <button type="button" class="year-btn" data-year="2026">2026年</button>
-          <button type="button" class="year-btn" data-year="2027">2027年</button>
-        </div>
-
+      <div class="kaobo-controls" aria-label="2027 年日期选择">
         <div class="date-stepper">
           <button type="button" class="step-btn" id="prev-day" aria-label="前一天" title="前一天">‹</button>
-          <input type="date" class="date-input" id="date-picker" min="2026-01-01" max="2027-12-31" aria-label="选择日期">
+          <input type="date" class="date-input" id="date-picker" min="2027-01-01" max="2027-12-31" aria-label="选择日期">
           <button type="button" class="step-btn" id="next-day" aria-label="后一天" title="后一天">›</button>
         </div>
 
@@ -1103,7 +1098,7 @@
         <div class="panel-kicker">潮汛与基准说明</div>
         <h3>大潮汛 · 中潮汛 · 小潮汛判别</h3>
         <p>大潮汛是指农历初一、十六前二天后三天；小潮汛是指农历初八至十一、廿三至廿六；其余日期为中潮汛。部分大型泊位（如兴中岙山重载 VLCC、老塘山、华泰石油初涨）在大潮汛或冬季存在靠泊限制，请结合左侧码头备注核对。</p>
-        <div class="note-card__meta">参考站：定海 (DINGHAI) · 30°00'N, 122°04'E · 已收录 2026–2027 全年 730 天高低潮数据</div>
+        <div class="note-card__meta">参考站：定海 (DINGHAI) · 30°00'N, 122°04'E · 已收录 2027 全年 365 天高低潮数据</div>
       </div>
 
       <div class="skill-card">
@@ -1129,7 +1124,7 @@
       const INSTALL_COMMAND = 'curl -fsSL https://www.zsagent01.com/kaobo/install-zhoushan-berth-window.sh | bash';
       const TIDE_BY_YEAR = window.DINGHAI_TIDE_DATA || {};
       const SUPPORTED_YEARS = Object.keys(TIDE_BY_YEAR).map(Number).sort((a, b) => a - b);
-      const MIN_DATE = (SUPPORTED_YEARS[0] || 2026) + '-01-01';
+      const MIN_DATE = (SUPPORTED_YEARS[0] || 2027) + '-01-01';
       const MAX_DATE = (SUPPORTED_YEARS[SUPPORTED_YEARS.length - 1] || 2027) + '-12-31';
 
       const DOCKS = [
@@ -1710,7 +1705,7 @@
               </div>
             </div>
             <div class="empty-state">
-              <p>当前已收录 2026–2027 年定海站全年高低潮数据，请选择 2026-01-01 至 2027-12-31 之间的日期。</p>
+              <p>当前仅收录 2027 年定海站全年高低潮数据，请选择 2027-01-01 至 2027-12-31 之间的日期。</p>
               <button type="button" class="today-btn" id="jump-valid">跳转到 2027-01-01</button>
             </div>
           `;

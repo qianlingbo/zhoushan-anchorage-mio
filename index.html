@@ -163,7 +163,7 @@
         <div class="home-hero__grid">
           <div>
             <div class="home-hero__kicker">
-              <span>ZHOUSHAN PORT · 2026</span>
+              <span>ZHOUSHAN PORT · 2027</span>
               <span>·</span>
               <span>持续维护的港航工作桌</span>
             </div>
@@ -206,7 +206,7 @@
             <a class="ops-row" href="/kaobo/">
               <div>
                 <div style="font-size:13.5px;font-weight:600;color:#FFF;">舟山港域大型船舶靠泊窗口</div>
-                <div class="ops-row__label">2026–2027 定海潮汐 · 10 大码头 L1/L2 到线</div>
+                <div class="ops-row__label">2027 定海潮汐 · 10 大码头 L1/L2 到线</div>
               </div>
               <div class="ops-row__val">10 码头<br><span style="font-size:11.5px;color:#58CBB9;">查看今日窗口 →</span></div>
             </a>
@@ -224,7 +224,7 @@
                 <div style="font-size:13.5px;font-weight:600;color:#FFF;">河泥漕过浅滩 / 过航槽判断</div>
                 <div class="ops-row__label">吃水 &gt; 16m · 逐小时潮高与 1h UKC</div>
               </div>
-              <div class="ops-row__val">2026–2027<br><span style="font-size:11.5px;color:#58CBB9;">立即测算 →</span></div>
+              <div class="ops-row__val">2027<br><span style="font-size:11.5px;color:#58CBB9;">立即测算 →</span></div>
             </a>
 
             <a class="ops-row" href="/reportline/">
@@ -299,7 +299,7 @@
             </div>
             <div class="tool-row__desc">快速判断灌门水道可用航窗，减少反复查询。</div>
             <div class="tool-row__right">
-              <span class="badge badge--good" id="idx-gm-pill"><span class="badge__dot"></span>2026 航季</span>
+              <span class="badge badge--good" id="idx-gm-pill"><span class="badge__dot"></span>2027 航季</span>
               <span class="tool-row__arrow" aria-hidden="true">→</span>
             </div>
           </a>
@@ -378,7 +378,7 @@
             <span style="color:#45C689;">● 5 SKILLS LIVE</span>
           </div>
 <pre># 灌门航窗公开 JSON API
-GET https://www.zsagent01.com/guanmen/api/2026-09-01.json
+GET https://www.zsagent01.com/guanmen/api/2027-09-01.json
 
 # 靠泊窗口 Skill 一键安装
 curl -fsSL https://www.zsagent01.com/kaobo/install-zhoushan-berth-window.sh | bash
@@ -534,7 +534,7 @@ curl -fsSL https://www.zsagent01.com/tide/install-river-mud-channel-tide.sh | ba
           const subEl = document.getElementById('snap-gm-sub');
           const pillEl = document.getElementById('idx-gm-pill');
           if (!gm || !Array.isArray(gm.allowedWindows)) {
-            if (valEl) valEl.innerHTML = '查看 2026 航窗 →';
+            if (valEl) valEl.innerHTML = '查看 2027 航窗 →';
             return;
           }
           if (gm.light?.nauticalTwilightStart && gm.light?.nauticalTwilightEnd && subEl) {
