@@ -1,11 +1,11 @@
 {
   "status": "更新完成",
-  "lastUpdated": "2027-01-01 16:15:04",
-  "lastChecked": "2027-01-01 16:15:04",
-  "lastSuccessfulFetch": "2027-01-01 16:15:04",
-  "updateWindow": "2027-01-01T15:00+08:00",
-  "publishTime": "2027年01月01日14时",
-  "publishCode": "2027010114",
+  "lastUpdated": "2027-01-01 20:15:13",
+  "lastChecked": "2027-01-01 20:15:13",
+  "lastSuccessfulFetch": "2027-01-01 20:15:13",
+  "updateWindow": "2027-01-01T18:00+08:00",
+  "publishTime": "2027年01月01日19时",
+  "publishCode": "2027010119",
   "source": "https://www.zs121.com.cn/Portarea/Portarea",
   "apiBase": "https://www.zs121.com.cn/gh/SubjectiveForecast/groundAnchorageNew",
   "sourceUnavailable": false,
@@ -254,9 +254,9 @@
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天多云。明天晴到多云。后天晴到多云。1月4日晴转多云。5日多云。<br><br>",
-      "Time": "2027010114",
-      "PreciseForecastTime": "2027年01月01日14时"
+      "Text": "天气预报：今天、明天、后天晴到多云。1月4日晴到多云。5日多云。<br><br>",
+      "Time": "2027010119",
+      "PreciseForecastTime": "2027年01月01日19时"
     },
     "虾峙门外锚地": {
       "PreciseForecast": [
@@ -502,9 +502,9 @@
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天多云。明天晴到多云。后天晴到多云。1月4日晴转多云。5日多云。<br><br>",
-      "Time": "2027010114",
-      "PreciseForecastTime": "2027年01月01日14时"
+      "Text": "天气预报：今天、明天、后天晴到多云。1月4日晴到多云。5日多云。<br><br>",
+      "Time": "2027010119",
+      "PreciseForecastTime": "2027年01月01日19时"
     },
     "马峙锚地": {
       "PreciseForecast": [
@@ -551,10 +551,10 @@
         {
           "wd_en": "PNW",
           "Vis": ">1000m",
-          "WindWave": "<0.5m",
+          "WindWave": "0.5-1.0m",
           "Riskrating": "3 4 4 3",
-          "WindSpeed": 12.2,
-          "WindSpeedAvg": "9.2",
+          "WindSpeed": 11.0,
+          "WindSpeedAvg": "8.3",
           "Time": "01日20时-23时",
           "WindDirect": "西北风"
         },
@@ -750,9 +750,9 @@
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天多云。明天晴到多云。后天晴到多云。1月4日晴转多云。5日多云。<br><br>",
-      "Time": "2027010114",
-      "PreciseForecastTime": "2027年01月01日14时"
+      "Text": "天气预报：今天、明天、后天晴到多云。1月4日晴到多云。5日多云。<br><br>",
+      "Time": "2027010119",
+      "PreciseForecastTime": "2027年01月01日19时"
     },
     "秀山东锚地": {
       "PreciseForecast": [
@@ -799,7 +799,7 @@
         {
           "wd_en": "PNW",
           "Vis": ">1000m",
-          "WindWave": "<0.5m",
+          "WindWave": "0.5-1.0m",
           "Riskrating": "3 4 4 3",
           "WindSpeed": 13.6,
           "WindSpeedAvg": "10.2",
@@ -998,9 +998,9 @@
         }
       ],
       "DEPARTMENT": "舟山市港航气象台",
-      "Text": "天气预报：今天多云。明天晴到多云。后天晴到多云。1月4日晴转多云。5日多云。<br><br>",
-      "Time": "2027010114",
-      "PreciseForecastTime": "2027年01月01日14时"
+      "Text": "天气预报：今天、明天、后天晴到多云。1月4日晴到多云。5日多云。<br><br>",
+      "Time": "2027010119",
+      "PreciseForecastTime": "2027年01月01日19时"
     }
   }
 }
