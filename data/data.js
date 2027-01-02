@@ -1,11 +1,11 @@
 window.__ANCHOR_DATA__ = {
   "status": "更新完成",
-  "lastUpdated": "2027-01-02 08:27:34",
-  "lastChecked": "2027-01-02 08:27:34",
-  "lastSuccessfulFetch": "2027-01-02 08:27:34",
-  "updateWindow": "2027-01-02T06:00+08:00",
-  "publishTime": "2027年01月02日06时",
-  "publishCode": "2027010206",
+  "lastUpdated": "2027-01-02 14:21:10",
+  "lastChecked": "2027-01-02 14:21:10",
+  "lastSuccessfulFetch": "2027-01-02 14:21:10",
+  "updateWindow": "2027-01-02T12:00+08:00",
+  "publishTime": "2027年01月02日14时",
+  "publishCode": "2027010214",
   "source": "https://www.zs121.com.cn/Portarea/Portarea",
   "apiBase": "https://www.zs121.com.cn/gh/SubjectiveForecast/groundAnchorageNew",
   "sourceUnavailable": false,
@@ -255,8 +255,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天、明天、后天晴到多云。5日多云。6日晴到多云。<br><br>",
-      "Time": "2027010206",
-      "PreciseForecastTime": "2027年01月02日06时"
+      "Time": "2027010214",
+      "PreciseForecastTime": "2027年01月02日14时"
     },
     "虾峙门外锚地": {
       "PreciseForecast": [
@@ -503,8 +503,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天、明天、后天晴到多云。5日多云。6日晴到多云。<br><br>",
-      "Time": "2027010206",
-      "PreciseForecastTime": "2027年01月02日06时"
+      "Time": "2027010214",
+      "PreciseForecastTime": "2027年01月02日14时"
     },
     "马峙锚地": {
       "PreciseForecast": [
@@ -751,8 +751,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天、明天、后天晴到多云。5日多云。6日晴到多云。<br><br>",
-      "Time": "2027010206",
-      "PreciseForecastTime": "2027年01月02日06时"
+      "Time": "2027010214",
+      "PreciseForecastTime": "2027年01月02日14时"
     },
     "秀山东锚地": {
       "PreciseForecast": [
@@ -999,8 +999,8 @@ window.__ANCHOR_DATA__ = {
       ],
       "DEPARTMENT": "舟山市港航气象台",
       "Text": "天气预报：今天、明天、后天晴到多云。5日多云。6日晴到多云。<br><br>",
-      "Time": "2027010206",
-      "PreciseForecastTime": "2027年01月02日06时"
+      "Time": "2027010214",
+      "PreciseForecastTime": "2027年01月02日14时"
     }
   }
 };
